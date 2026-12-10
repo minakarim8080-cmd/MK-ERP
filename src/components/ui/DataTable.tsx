@@ -150,8 +150,9 @@ export function DataTable<T>({
 
   const handleExportCsv = () => {
     const escapeCell = (val: string | number | null | undefined) => {
-      const str = val === null || val === undefined ? "" : String(val);
-      return `"${str.replace(/"/g, '""')}"`;
+      const raw = val === null || val === undefined ? "" : String(val);
+      const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
     };
 
     const headerLine = activeColumns.map((c) => escapeCell(c.header)).join(",");

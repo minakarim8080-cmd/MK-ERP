@@ -9,6 +9,7 @@ export function useTenant() {
     switchError,
     switchTenant,
     hasPermission,
+    isModuleEnabled,
   } = useErpContext();
 
   return {
@@ -20,9 +21,14 @@ export function useTenant() {
     memberships: session.memberships,
     activeMembership: session.activeMembership,
     activeTenant: session.activeTenant,
+    enabledModules: session.enabledModules,
+    unreadNotificationsCount: session.unreadNotificationsCount,
+    isTenantWritable: session.isTenantWritable,
+    subscriptionWarning: session.subscriptionWarning,
     isSwitchingContext,
     switchError,
     switchTenant,
     hasPermission,
+    isModuleEnabled,
   };
 }

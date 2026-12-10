@@ -42,6 +42,7 @@ export interface TenantSettingsRecord {
   };
   payment_gateway_provider?: "none" | "paymob" | "fawry" | "stripe";
   payment_gateway_mode?: "sandbox" | "live";
+  enforce_segregation_of_duties?: boolean;
 }
 
 export interface TenantRecord {
@@ -151,6 +152,7 @@ export interface PendingApprovalItem {
 export interface BranchRecord {
   id: string;
   tenant_id: string;
+  legal_entity_id?: string | null;
   code: string;
   name: string;
   name_ar: string | null;
@@ -159,6 +161,35 @@ export interface BranchRecord {
   is_headquarters: boolean;
   is_active: boolean;
   created_at: string;
+}
+
+export interface LegalEntityRecord {
+  id: string;
+  tenant_id: string;
+  code: string;
+  legal_name_ar: string;
+  legal_name_en: string;
+  tax_registration_number: string | null;
+  commercial_register: string | null;
+  tax_activity_code: string | null;
+  country_code: string;
+  functional_currency: string;
+  is_default: boolean;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface TenantInvitationRecord {
+  id: string;
+  tenant_id: string;
+  email: string;
+  role_id: string;
+  branch_scope: BranchScope;
+  assigned_branch_ids: string[];
+  status: "pending" | "accepted" | "revoked" | "expired";
+  expires_at: string;
+  created_at: string;
+  role_name_ar?: string | null;
 }
 
 export interface ProfileRecord {
@@ -216,6 +247,50 @@ export interface AuditLogRecord {
   created_at: string;
 }
 
+export interface TenantModuleEntitlementRecord {
+  id: string;
+  tenant_id: string;
+  module_key: string;
+  is_enabled: boolean;
+  config: Record<string, unknown>;
+  updated_at: string;
+}
+
+export interface NotificationRecord {
+  id: string;
+  tenant_id: string;
+  recipient_user_id: string | null;
+  branch_id: string | null;
+  category:
+    | "system"
+    | "accounting"
+    | "treasury"
+    | "crm"
+    | "sales"
+    | "purchases"
+    | "inventory"
+    | "approvals"
+    | "ai";
+  severity: "info" | "success" | "warning" | "critical";
+  title_ar: string;
+  title_en: string;
+  body_ar: string | null;
+  body_en: string | null;
+  action_href: string | null;
+  is_read: boolean;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface GlobalSearchHit {
+  entity_type: string;
+  entity_id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  href: string;
+}
+
 export interface ResolvedSessionContext {
   isConfigured: boolean;
   isAuthenticated: boolean;
@@ -228,4 +303,8 @@ export interface ResolvedSessionContext {
   branches: BranchRecord[];
   activeBranchId: string | "all";
   activeBranch: BranchRecord | null;
+  enabledModules: string[];
+  unreadNotificationsCount: number;
+  isTenantWritable: boolean;
+  subscriptionWarning: string | null;
 }

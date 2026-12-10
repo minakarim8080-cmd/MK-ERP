@@ -6,12 +6,16 @@ import {
   Bell,
   Building2,
   Check,
+  CheckCheck,
   ChevronDown,
   Crown,
   FileSpreadsheet,
   FolderTree,
   GitBranch,
   Globe,
+  Handshake,
+  HelpCircle,
+  Loader2,
   LogIn,
   LogOut,
   Menu,
@@ -24,17 +28,25 @@ import {
   Search,
   ShoppingBag,
   ShoppingCart,
+  Sparkles,
   Sun,
   UserCircle2,
   Warehouse,
+  X,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
+import {
+  getNotificationsAction,
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
+} from "@/app/actions/enterprise";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { useBranch } from "@/hooks/useBranch";
 import { useSidebar } from "@/hooks/useSidebar";
 import { useTenant } from "@/hooks/useTenant";
 import { SHELL_STRINGS } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
+import type { NotificationRecord } from "@/types";
 
 type OpenMenu = "tenant" | "branch" | "quickCreate" | "notifications" | "user" | null;
 
@@ -60,6 +72,8 @@ export function Header({ onOpenSearch }: HeaderProps) {
     memberships,
     activeMembership,
     activeTenant,
+    unreadNotificationsCount,
+    subscriptionWarning,
     isSwitchingContext,
     switchError,
     switchTenant,
@@ -74,7 +88,38 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const { openMobileMenu } = useSidebar();
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(unreadNotificationsCount);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setUnreadCount(unreadNotificationsCount);
+  }, [unreadNotificationsCount]);
+
+  // '?' keyboard shortcut opens Help & Shortcuts dialog (when not typing in an input)
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const inField =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (!inField && e.key === "?") {
+        e.preventDefault();
+        setHelpOpen((prev) => !prev);
+      }
+      if (e.key === "Escape") {
+        setHelpOpen(false);
+        setOpenMenu(null);
+      }
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
@@ -89,11 +134,41 @@ export function Header({ onOpenSearch }: HeaderProps) {
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
+  const loadNotifications = async () => {
+    if (!activeTenant) return;
+    setLoadingNotifications(true);
+    try {
+      const rows = await getNotificationsAction();
+      setNotifications(rows);
+      setUnreadCount(rows.filter((n) => !n.is_read).length);
+    } finally {
+      setLoadingNotifications(false);
+    }
+  };
+
   const toggleMenu = (menu: Exclude<OpenMenu, null>) => {
-    setOpenMenu((prev) => (prev === menu ? null : menu));
+    setOpenMenu((prev) => {
+      const next = prev === menu ? null : menu;
+      if (next === "notifications") {
+        void loadNotifications();
+      }
+      return next;
+    });
   };
 
   const quickCreateLinks = [
+    {
+      href: "/ai",
+      labelAr: "تحليل ذكي فوري (AI Center)",
+      labelEn: "AI Executive Assistant",
+      icon: Sparkles,
+    },
+    {
+      href: "/crm",
+      labelAr: "عميل محتمل / فرصة (CRM)",
+      labelEn: "New CRM Lead / Deal",
+      icon: Handshake,
+    },
     {
       href: "/pos",
       labelAr: "كاشير نقطة البيع (POS)",
@@ -443,29 +518,130 @@ export function Header({ onOpenSearch }: HeaderProps) {
               type="button"
               onClick={() => toggleMenu("notifications")}
               aria-label={t.notifications}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
               <Bell className="h-4 w-4" />
+              {unreadCount > 0 ? (
+                <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              ) : null}
             </button>
 
             {openMenu === "notifications" ? (
-              <div className="absolute end-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-                <p className="border-b border-slate-100 pb-2 text-xs font-semibold text-slate-900 dark:border-slate-800 dark:text-slate-100">
-                  {t.notifications}
-                </p>
-                <p className="py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-                  {t.noNotifications}
-                </p>
+              <div className="absolute end-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    {t.notifications}
+                  </p>
+                  {unreadCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await markAllNotificationsReadAction();
+                        setNotifications((prev) =>
+                          prev.map((n) => ({ ...n, is_read: true }))
+                        );
+                        setUnreadCount(0);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline dark:text-brand-300"
+                    >
+                      <CheckCheck className="h-3.5 w-3.5" />
+                      <span>{locale === "ar" ? "تحديد الكل كمقروء" : "Mark all read"}</span>
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                  {loadingNotifications ? (
+                    <div className="flex items-center justify-center py-6 text-slate-400">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <p className="py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+                      {t.noNotifications}
+                    </p>
+                  ) : (
+                    notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={cn(
+                          "py-2.5 transition-colors",
+                          !n.is_read && "bg-brand-50/40 dark:bg-brand-950/20"
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2 px-1">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                              {locale === "ar" ? n.title_ar : n.title_en}
+                            </p>
+                            {(locale === "ar" ? n.body_ar : n.body_en) ? (
+                              <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                                {locale === "ar" ? n.body_ar : n.body_en}
+                              </p>
+                            ) : null}
+                            {n.action_href ? (
+                              <Link
+                                href={n.action_href}
+                                onClick={async () => {
+                                  if (!n.is_read) {
+                                    await markNotificationReadAction(n.id);
+                                  }
+                                  setOpenMenu(null);
+                                }}
+                                className="mt-1 inline-block text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                              >
+                                {locale === "ar" ? "فتح السجل" : "Open record"}
+                              </Link>
+                            ) : null}
+                          </div>
+                          {!n.is_read ? (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await markNotificationReadAction(n.id);
+                                setNotifications((prev) =>
+                                  prev.map((row) =>
+                                    row.id === n.id
+                                      ? { ...row, is_read: true }
+                                      : row
+                                  )
+                                );
+                                setUnreadCount((c) => Math.max(0, c - 1));
+                              }}
+                              title={locale === "ar" ? "تمييز كمقروء" : "Mark read"}
+                              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-brand-700 dark:hover:bg-slate-800"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
                 <Link
                   href="/audit-log"
                   onClick={() => setOpenMenu(null)}
-                  className="block rounded-lg bg-slate-50 py-1.5 text-center text-xs font-medium text-brand-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-brand-300"
+                  className="mt-2 block rounded-lg bg-slate-50 py-1.5 text-center text-xs font-medium text-brand-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-brand-300"
                 >
                   {locale === "ar" ? "عرض سجل التدقيق" : "View Audit Trail"}
                 </Link>
               </div>
             ) : null}
           </div>
+
+          {/* Help & Keyboard Shortcuts */}
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            title={locale === "ar" ? "مركز المساعدة والاختصارات (?)" : "Help & Shortcuts (?)"}
+            aria-label={locale === "ar" ? "مركز المساعدة" : "Help Center"}
+            className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:inline-flex"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </button>
 
           {isPlatformAdmin ? (
             <Link
@@ -529,12 +705,107 @@ export function Header({ onOpenSearch }: HeaderProps) {
         </div>
       </div>
 
+      {subscriptionWarning ? (
+        <div
+          role="status"
+          className="border-t border-amber-200 bg-amber-50 px-6 py-2 text-xs font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-200"
+        >
+          {subscriptionWarning}
+        </div>
+      ) : null}
+
       {switchError ? (
         <div
           role="alert"
           className="border-t border-rose-200 bg-rose-50 px-6 py-2 text-xs font-medium text-rose-700"
         >
           {switchError}
+        </div>
+      ) : null}
+
+      {helpOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="مركز المساعدة واختصارات لوحة المفاتيح"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
+            onClick={() => setHelpOpen(false)}
+          />
+          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="h-5 w-5 text-brand-600" />
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {locale === "ar"
+                    ? "مركز المساعدة واختصارات MK ERP"
+                    : "MK ERP Help & Keyboard Shortcuts"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHelpOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
+                <span className="text-slate-700 dark:text-slate-200">
+                  {locale === "ar"
+                    ? "فتح البحث الشامل ولوحة الأوامر"
+                    : "Open Global Command Search"}
+                </span>
+                <kbd className="rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] dark:border-slate-600 dark:bg-slate-900">
+                  Ctrl / ⌘ + K
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
+                <span className="text-slate-700 dark:text-slate-200">
+                  {locale === "ar"
+                    ? "فتح أو إغلاق نافذة الاختصارات"
+                    : "Toggle Help & Shortcuts"}
+                </span>
+                <kbd className="rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] dark:border-slate-600 dark:bg-slate-900">
+                  ?
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
+                <span className="text-slate-700 dark:text-slate-200">
+                  {locale === "ar" ? "تبديل وضع اللغة (AR/EN)" : "Switch Language"}
+                </span>
+                <span className="font-mono text-[11px] text-slate-500">
+                  RTL ↔ LTR
+                </span>
+              </div>
+              <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-3 text-brand-900 dark:border-brand-900 dark:bg-brand-950/30 dark:text-brand-200">
+                <p className="font-semibold">
+                  {locale === "ar"
+                    ? "تحتاج مساعدة فورية في البيانات؟"
+                    : "Need instant answers from live data?"}
+                </p>
+                <p className="mt-1 text-[11px] opacity-90">
+                  {locale === "ar"
+                    ? "استخدم مركز الذكاء الاصطناعي للاستعلام عن المبيعات، النقدية، الذمم المتأخرة، وربحية الفروع."
+                    : "Use the AI Intelligence Center to query live sales, cash, overdue receivables, and branch profitability."}
+                </p>
+                <Link
+                  href="/ai"
+                  onClick={() => setHelpOpen(false)}
+                  className="mt-2 inline-flex items-center gap-1.5 font-semibold underline"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>
+                    {locale === "ar" ? "الانتقال إلى مركز الذكاء الاصطناعي" : "Open AI Center"}
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       ) : null}
     </header>

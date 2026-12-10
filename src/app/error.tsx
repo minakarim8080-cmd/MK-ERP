@@ -20,7 +20,15 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           حدث خطأ غير متوقع أثناء تحميل الصفحة
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-slate-600">
-          {error.message || "يرجى إعادة المحاولة أو مراجعة سجل الخادم."}
+          تعذّر إتمام الطلب مؤقتًا. يرجى إعادة المحاولة أو تزويد الدعم الفني برقم المرجع{" "}
+          {error.digest ? (
+            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">
+              {error.digest}
+            </code>
+          ) : (
+            "من سجل الخادم"
+          )}
+          .
         </p>
         <button
           type="button"

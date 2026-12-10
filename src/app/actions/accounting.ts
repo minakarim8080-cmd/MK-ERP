@@ -2,13 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getAccountActivitySummary } from "@/lib/accounting/queries";
 import { recordAuditLog } from "@/lib/audit";
 import {
   getSessionContext,
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { AccountTypeCode, JournalSourceModule, NormalBalance } from "@/types";
+import type {
+  AccountActivitySummary,
+  AccountTypeCode,
+  AuditLogRecord,
+  FinancialStatementType,
+  JournalSourceModule,
+  NormalBalance,
+  ValidatedCoaRow,
+} from "@/types";
 
 export interface AccountingActionState {
   status: "idle" | "success" | "error";
@@ -40,23 +49,37 @@ export async function createAccountAction(
 
   const accountCode = String(formData.get("account_code") ?? "").trim();
   const accountNameAr = String(formData.get("account_name_ar") ?? "").trim();
-  const accountNameEn = String(formData.get("account_name_en") ?? "").trim();
+  const accountNameEn =
+    String(formData.get("account_name_en") ?? "").trim() || accountNameAr;
   const accountTypeCode = String(
     formData.get("account_type_code") ?? "asset"
   ) as AccountTypeCode;
   const parentAccountId =
     String(formData.get("parent_account_id") ?? "").trim() || null;
   const isPostable = formData.get("is_postable") === "on";
-  const allowManualEntries = formData.get("allow_manual_entries") === "on";
+  const allowManualEntries =
+    isPostable && formData.get("allow_manual_entries") === "on";
+  const isReconcilable =
+    isPostable && formData.get("is_reconcilable") === "on";
+  const needsReview = formData.get("needs_review") === "on";
+  const reviewNote = String(formData.get("review_note") ?? "").trim() || null;
+  const mainTab = String(formData.get("main_tab") ?? "").trim() || null;
+  const subTab = String(formData.get("sub_tab") ?? "").trim() || null;
+  const notes = String(formData.get("notes") ?? "").trim() || null;
   const normalBalance =
     (String(formData.get("normal_balance") ?? "").trim() as NormalBalance) ||
     DEFAULT_NORMAL_BALANCE[accountTypeCode] ||
     "debit";
+  const financialStatement =
+    (String(formData.get("financial_statement") ?? "").trim() as FinancialStatementType) ||
+    (accountTypeCode === "revenue" || accountTypeCode === "expense"
+      ? "income_statement"
+      : "balance_sheet");
 
-  if (!accountCode || !accountNameAr || !accountNameEn) {
+  if (!accountCode || !accountNameAr) {
     return {
       status: "error",
-      message: "كود الحساب والاسم بالعربية والإنجليزية حقول إلزامية.",
+      message: "كود الحساب واسم الحساب بالعربية حقول إلزامية.",
     };
   }
 
@@ -71,11 +94,19 @@ export async function createAccountAction(
       account_name_ar: accountNameAr,
       account_name_en: accountNameEn,
       normal_balance: normalBalance,
+      financial_statement: financialStatement,
       is_postable: isPostable,
       allow_manual_entries: allowManualEntries,
+      is_reconcilable: isReconcilable,
+      needs_review: needsReview,
+      review_note: reviewNote,
+      main_tab: mainTab,
+      sub_tab: subTab,
+      notes,
+      source_reference: "manual_ui",
       is_active: true,
     })
-    .select("id")
+    .select("id, account_level")
     .single();
 
   if (error) {
@@ -95,12 +126,338 @@ export async function createAccountAction(
     action: "accounting.account_created",
     entityType: "account",
     entityId: created.id,
-    metadata: { account_code: accountCode, account_name_ar: accountNameAr },
+    metadata: {
+      new_values: {
+        account_code: accountCode,
+        account_name_ar: accountNameAr,
+        account_name_en: accountNameEn,
+        account_type_code: accountTypeCode,
+        normal_balance: normalBalance,
+        financial_statement: financialStatement,
+        account_level: created.account_level,
+        is_postable: isPostable,
+      },
+    },
   });
 
   revalidatePath("/accounting");
   revalidatePath("/accounting/accounts");
   return { status: "success", message: `تم إنشاء الحساب (${accountCode}) بنجاح.` };
+}
+
+export async function updateAccountAction(
+  _prevState: AccountingActionState,
+  formData: FormData
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.coa.manage")) {
+    return { status: "error", message: "ليست لديك صلاحية تعديل شجرة الحسابات." };
+  }
+
+  const accountId = String(formData.get("account_id") ?? "").trim();
+  const accountCode = String(formData.get("account_code") ?? "").trim();
+  const accountNameAr = String(formData.get("account_name_ar") ?? "").trim();
+  const accountNameEn =
+    String(formData.get("account_name_en") ?? "").trim() || accountNameAr;
+  const accountTypeCode = String(
+    formData.get("account_type_code") ?? "asset"
+  ) as AccountTypeCode;
+  const parentAccountId =
+    String(formData.get("parent_account_id") ?? "").trim() || null;
+  const isPostable = formData.get("is_postable") === "on";
+  const allowManualEntries =
+    isPostable && formData.get("allow_manual_entries") === "on";
+  const isReconcilable =
+    isPostable && formData.get("is_reconcilable") === "on";
+  const needsReview = formData.get("needs_review") === "on";
+  const reviewNote = String(formData.get("review_note") ?? "").trim() || null;
+  const mainTab = String(formData.get("main_tab") ?? "").trim() || null;
+  const subTab = String(formData.get("sub_tab") ?? "").trim() || null;
+  const notes = String(formData.get("notes") ?? "").trim() || null;
+  const normalBalance =
+    (String(formData.get("normal_balance") ?? "").trim() as NormalBalance) ||
+    DEFAULT_NORMAL_BALANCE[accountTypeCode] ||
+    "debit";
+  const financialStatement =
+    (String(formData.get("financial_statement") ?? "").trim() as FinancialStatementType) ||
+    (accountTypeCode === "revenue" || accountTypeCode === "expense"
+      ? "income_statement"
+      : "balance_sheet");
+
+  if (!accountId || !accountCode || !accountNameAr) {
+    return {
+      status: "error",
+      message: "معرّف الحساب والكود والاسم بالعربية حقول إلزامية.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: existing } = await supabase
+    .from("accounts")
+    .select(
+      "id, account_code, account_name_ar, account_name_en, account_type_code, parent_account_id, normal_balance, financial_statement, is_postable, allow_manual_entries, is_reconcilable, needs_review"
+    )
+    .eq("id", accountId)
+    .eq("tenant_id", ctx.activeTenant.id)
+    .maybeSingle();
+
+  if (!existing) {
+    return { status: "error", message: "الحساب غير موجود داخل الشركة النشطة." };
+  }
+
+  const { error } = await supabase
+    .from("accounts")
+    .update({
+      account_code: accountCode,
+      account_name_ar: accountNameAr,
+      account_name_en: accountNameEn,
+      account_type_code: accountTypeCode,
+      parent_account_id: parentAccountId,
+      normal_balance: normalBalance,
+      financial_statement: financialStatement,
+      is_postable: isPostable,
+      allow_manual_entries: allowManualEntries,
+      is_reconcilable: isReconcilable,
+      needs_review: needsReview,
+      review_note: reviewNote,
+      main_tab: mainTab,
+      sub_tab: subTab,
+      notes,
+    })
+    .eq("id", accountId)
+    .eq("tenant_id", ctx.activeTenant.id);
+
+  if (error) {
+    return {
+      status: "error",
+      message:
+        error.code === "23505"
+          ? "كود الحساب مستخدم بالفعل في شجرة الحسابات."
+          : `تعذّر تحديث الحساب: ${error.message}`,
+    };
+  }
+
+  await recordAuditLog({
+    tenantId: ctx.activeTenant.id,
+    actorUserId: ctx.user.id,
+    actorScope: "tenant",
+    action: "accounting.account_updated",
+    entityType: "account",
+    entityId: accountId,
+    metadata: {
+      previous_values: existing,
+      new_values: {
+        account_code: accountCode,
+        account_name_ar: accountNameAr,
+        account_name_en: accountNameEn,
+        account_type_code: accountTypeCode,
+        parent_account_id: parentAccountId,
+        normal_balance: normalBalance,
+        financial_statement: financialStatement,
+        is_postable: isPostable,
+        is_reconcilable: isReconcilable,
+        needs_review: needsReview,
+      },
+    },
+  });
+
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/accounts");
+  return { status: "success", message: `تم تحديث بيانات الحساب (${accountCode}) بنجاح.` };
+}
+
+export async function applyCoaTemplateAction(
+  templateCode = "mk_standard_ar_eg"
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (
+    !hasTenantPermission(ctx, "accounting.coa.manage") &&
+    !hasTenantPermission(ctx, "accounting.coa.import")
+  ) {
+    return { status: "error", message: "ليست لديك صلاحية تطبيق قوالب الشجرة." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("apply_coa_template_to_tenant", {
+    p_tenant_id: ctx.activeTenant.id,
+    p_template_code: templateCode,
+  });
+
+  if (error) {
+    return { status: "error", message: `تعذّر تطبيق القالب: ${error.message}` };
+  }
+
+  const row = Array.isArray(data)
+    ? (data[0] as { inserted_count?: number; skipped_count?: number } | undefined)
+    : undefined;
+
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/accounts");
+  return {
+    status: "success",
+    message: `تم تطبيق الدليل القياسي: أضيف ${row?.inserted_count ?? 0} حسابًا وتخطي ${row?.skipped_count ?? 0} حسابًا موجودًا مسبقًا.`,
+  };
+}
+
+export async function importCoaBatchAction(
+  rows: ValidatedCoaRow[],
+  sourceLabel = "import_wizard"
+): Promise<{
+  status: "success" | "error";
+  message: string;
+  insertedCount: number;
+  skippedCount: number;
+  errorCount: number;
+  errors: Array<{ account_code: string; error: string }>;
+}> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return {
+      status: "error",
+      message: "جلسة غير مصرح بها.",
+      insertedCount: 0,
+      skippedCount: 0,
+      errorCount: 0,
+      errors: [],
+    };
+  }
+  if (
+    !hasTenantPermission(ctx, "accounting.coa.import") &&
+    !hasTenantPermission(ctx, "accounting.coa.manage")
+  ) {
+    return {
+      status: "error",
+      message: "ليست لديك صلاحية استيراد شجرة الحسابات.",
+      insertedCount: 0,
+      skippedCount: 0,
+      errorCount: 0,
+      errors: [],
+    };
+  }
+
+  const activeRows = rows.filter((r) => !r.excluded);
+  if (activeRows.length === 0) {
+    return {
+      status: "error",
+      message: "لا توجد صفوف صالحة محددة للاستيراد.",
+      insertedCount: 0,
+      skippedCount: 0,
+      errorCount: 0,
+      errors: [],
+    };
+  }
+
+  const blocked = activeRows.filter((r) => r.severity === "error");
+  if (blocked.length > 0) {
+    return {
+      status: "error",
+      message: `يوجد ${blocked.length} صفوف بها أخطاء/تكرارات غير مستبعدة. صحّحها أو استبعدها قبل الحفظ.`,
+      insertedCount: 0,
+      skippedCount: 0,
+      errorCount: blocked.length,
+      errors: [],
+    };
+  }
+
+  const payload = activeRows.map((r) => ({
+    account_code: r.account_code,
+    parent_code: r.parent_code,
+    account_name_ar: r.account_name_ar,
+    account_name_en: r.account_name_en,
+    account_type_code: r.account_type_code,
+    normal_balance: r.normal_balance,
+    financial_statement: r.financial_statement,
+    account_level: r.account_level,
+    is_postable: r.is_postable,
+    allow_manual_entries: r.allow_manual_entries,
+    is_reconcilable: r.is_reconcilable,
+    needs_review: r.severity === "warning" || r.is_uncertain,
+    review_note: r.issues.length > 0 ? r.issues.join(" | ") : null,
+    main_tab: r.main_tab,
+    sub_tab: r.sub_tab,
+    source_reference: r.source_reference,
+  }));
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("import_coa_accounts_batch", {
+    p_tenant_id: ctx.activeTenant.id,
+    p_rows: payload,
+    p_source_label: sourceLabel,
+  });
+
+  if (error) {
+    return {
+      status: "error",
+      message: `تعذّر استيراد الشجرة: ${error.message}`,
+      insertedCount: 0,
+      skippedCount: 0,
+      errorCount: activeRows.length,
+      errors: [],
+    };
+  }
+
+  const resRow = Array.isArray(data)
+    ? (data[0] as
+        | {
+            inserted_count?: number;
+            skipped_count?: number;
+            error_count?: number;
+            errors?: Array<{ account_code: string; error: string }>;
+          }
+        | undefined)
+    : undefined;
+
+  const insertedCount = Number(resRow?.inserted_count ?? 0);
+  const skippedCount = Number(resRow?.skipped_count ?? 0);
+  const errorCount = Number(resRow?.error_count ?? 0);
+
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/accounts");
+
+  return {
+    status: "success",
+    message: `اكتمل الاستيراد: أضيف ${insertedCount} حسابًا، وتخطي ${skippedCount} موجود مسبقًا${errorCount > 0 ? `، وتعذّر ${errorCount}` : ""}.`,
+    insertedCount,
+    skippedCount,
+    errorCount,
+    errors: Array.isArray(resRow?.errors) ? resRow.errors : [],
+  };
+}
+
+export async function fetchAccountActivityAction(accountId: string): Promise<{
+  summary: AccountActivitySummary | null;
+  auditLogs: AuditLogRecord[];
+}> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { summary: null, auditLogs: [] };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const [summary, logsRes] = await Promise.all([
+    getAccountActivitySummary(ctx.activeTenant.id, accountId),
+    supabase
+      .from("audit_logs")
+      .select(
+        "id, tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata, created_at"
+      )
+      .eq("tenant_id", ctx.activeTenant.id)
+      .eq("entity_type", "account")
+      .eq("entity_id", accountId)
+      .order("created_at", { ascending: false })
+      .limit(15),
+  ]);
+
+  return {
+    summary,
+    auditLogs: (logsRes.data ?? []) as AuditLogRecord[],
+  };
 }
 
 export async function toggleAccountStatusAction(

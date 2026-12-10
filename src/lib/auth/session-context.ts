@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { cache } from "react";
 import {
   ACTIVE_BRANCH_COOKIE,
   ACTIVE_TENANT_COOKIE,
@@ -68,6 +69,22 @@ function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : value;
 }
 
+const DEFAULT_ENABLED_MODULES = [
+  "overview",
+  "accounting",
+  "treasury",
+  "crm",
+  "sales",
+  "purchases",
+  "inventory",
+  "pos",
+  "expenses",
+  "hr",
+  "reports",
+  "approvals",
+  "ai_center",
+];
+
 const EMPTY_CONTEXT: ResolvedSessionContext = {
   isConfigured: false,
   isAuthenticated: false,
@@ -80,7 +97,46 @@ const EMPTY_CONTEXT: ResolvedSessionContext = {
   branches: [],
   activeBranchId: "all",
   activeBranch: null,
+  enabledModules: DEFAULT_ENABLED_MODULES,
+  unreadNotificationsCount: 0,
+  isTenantWritable: false,
+  subscriptionWarning: null,
 };
+
+function evaluateSubscriptionAccess(tenant: TenantRecord | null): {
+  isTenantWritable: boolean;
+  subscriptionWarning: string | null;
+} {
+  if (!tenant) {
+    return { isTenantWritable: true, subscriptionWarning: null };
+  }
+  if (!tenant.is_active || tenant.subscription_status === "suspended") {
+    return {
+      isTenantWritable: false,
+      subscriptionWarning:
+        "تم تعليق اشتراك هذه الشركة مؤقتًا — القراءة متاحة فقط حتى إعادة التفعيل أو التجديد.",
+    };
+  }
+  if (tenant.subscription_status === "past_due") {
+    return {
+      isTenantWritable: false,
+      subscriptionWarning:
+        "توجد مستحقات اشتراك متأخرة على هذه الشركة — يرجى مراجعة الفوترة أو إدارة المنصة لتجنب إيقاف العمليات.",
+    };
+  }
+  if (
+    tenant.subscription_status === "trial" &&
+    tenant.trial_ends_at &&
+    new Date(tenant.trial_ends_at).getTime() <= Date.now()
+  ) {
+    return {
+      isTenantWritable: false,
+      subscriptionWarning:
+        "انتهت الفترة التجريبية لهذه الشركة — يرجى الترقية أو التجديد لاستئناف العمليات.",
+    };
+  }
+  return { isTenantWritable: true, subscriptionWarning: null };
+}
 
 /**
  * Resolves the authenticated user, platform admin status, authorized tenant memberships,
@@ -88,8 +144,10 @@ const EMPTY_CONTEXT: ResolvedSessionContext = {
  *
  * SECURITY: Never trusts tenant_id or branch_id cookies without matching them against
  * the user's live RLS-verified memberships and branch records.
+ * Cached per-request via React `cache()` to eliminate duplicate auth/DB roundtrips.
  */
-export async function getSessionContext(): Promise<ResolvedSessionContext> {
+export const getSessionContext = cache(
+  async (): Promise<ResolvedSessionContext> => {
   if (!isSupabaseConfigured()) {
     return EMPTY_CONTEXT;
   }
@@ -244,17 +302,43 @@ export async function getSessionContext(): Promise<ResolvedSessionContext> {
   const activeTenant = activeMembership?.tenant ?? null;
 
   let branches: BranchRecord[] = [];
-  if (activeTenant) {
-    const { data: branchRows } = await supabase
-      .from("branches")
-      .select(
-        "id, tenant_id, code, name, name_ar, location, phone, is_headquarters, is_active, created_at"
-      )
-      .eq("tenant_id", activeTenant.id)
-      .order("is_headquarters", { ascending: false })
-      .order("name", { ascending: true });
+  let enabledModules: string[] = DEFAULT_ENABLED_MODULES;
+  let unreadNotificationsCount = 0;
 
-    branches = (branchRows ?? []) as BranchRecord[];
+  if (activeTenant) {
+    const [branchRes, entitlementsRes, unreadRes] = await Promise.all([
+      supabase
+        .from("branches")
+        .select(
+          "id, tenant_id, legal_entity_id, code, name, name_ar, location, phone, is_headquarters, is_active, created_at"
+        )
+        .eq("tenant_id", activeTenant.id)
+        .order("is_headquarters", { ascending: false })
+        .order("name", { ascending: true }),
+      supabase
+        .from("tenant_module_entitlements")
+        .select("module_key, is_enabled")
+        .eq("tenant_id", activeTenant.id),
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", activeTenant.id)
+        .eq("is_read", false),
+    ]);
+
+    branches = (branchRes.data ?? []) as BranchRecord[];
+
+    const entRows = (entitlementsRes.data ?? []) as Array<{
+      module_key: string;
+      is_enabled: boolean;
+    }>;
+    if (entRows.length > 0) {
+      enabledModules = entRows
+        .filter((e) => e.is_enabled)
+        .map((e) => e.module_key);
+    }
+
+    unreadNotificationsCount = unreadRes.count ?? 0;
   }
 
   let activeBranchId: string | "all" = "all";
@@ -281,6 +365,9 @@ export async function getSessionContext(): Promise<ResolvedSessionContext> {
     }
   }
 
+  const { isTenantWritable, subscriptionWarning } =
+    evaluateSubscriptionAccess(activeTenant);
+
   return {
     isConfigured: true,
     isAuthenticated: true,
@@ -293,8 +380,12 @@ export async function getSessionContext(): Promise<ResolvedSessionContext> {
     branches,
     activeBranchId,
     activeBranch,
+    enabledModules,
+    unreadNotificationsCount,
+    isTenantWritable,
+    subscriptionWarning,
   };
-}
+});
 
 export function hasTenantPermission(
   ctx: ResolvedSessionContext,
@@ -302,4 +393,13 @@ export function hasTenantPermission(
 ): boolean {
   if (!ctx.activeMembership) return false;
   return ctx.activeMembership.permissions.includes(permissionKey);
+}
+
+export function isModuleEnabled(
+  ctx: ResolvedSessionContext,
+  moduleKey: string
+): boolean {
+  if (!ctx.activeTenant) return true;
+  if (moduleKey === "overview" || moduleKey === "accounting") return true;
+  return ctx.enabledModules.includes(moduleKey);
 }

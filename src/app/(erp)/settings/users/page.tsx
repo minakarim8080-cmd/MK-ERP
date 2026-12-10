@@ -1,24 +1,56 @@
 import type { Metadata } from "next";
+import {
+  UsersAndInvitationsManager,
+  type MemberItem,
+  type RoleOption,
+} from "@/components/tenant-admin/UsersAndInvitationsManager";
 import { Badge } from "@/components/ui/Badge";
-import { Card, CardHeader } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
 import {
   getSessionContext,
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type {
+  BranchScope,
+  LegalEntityRecord,
+  TenantInvitationRecord,
+} from "@/types";
 
 export const metadata: Metadata = {
-  title: "المستخدمون والعضويات",
+  title: "المستخدمون والدعوات والكيانات القانونية | MK ERP",
 };
 
-interface MemberRow {
+interface RawMembershipQueryRow {
   id: string;
-  branch_scope: "all" | "assigned";
+  user_id: string;
+  role_id: string;
+  branch_scope: BranchScope;
   status: "invited" | "active" | "suspended";
   created_at: string;
-  profiles: { full_name: string; email: string } | Array<{ full_name: string; email: string }> | null;
-  roles: { code: string; name_ar: string } | Array<{ code: string; name_ar: string }> | null;
+  profiles:
+    | { full_name: string; email: string }
+    | Array<{ full_name: string; email: string }>
+    | null;
+  roles:
+    | { code: string; name_ar: string }
+    | Array<{ code: string; name_ar: string }>
+    | null;
+  membership_branches: Array<{ branch_id: string }> | null;
+}
+
+interface RawInvitationQueryRow {
+  id: string;
+  tenant_id: string;
+  email: string;
+  role_id: string;
+  branch_scope: BranchScope;
+  assigned_branch_ids: string[] | null;
+  status: "pending" | "accepted" | "revoked" | "expired";
+  expires_at: string;
+  created_at: string;
+  roles: { name_ar: string } | Array<{ name_ar: string }> | null;
 }
 
 function pickOne<T>(val: T | T[] | null): T | null {
@@ -29,11 +61,11 @@ function pickOne<T>(val: T | T[] | null): T | null {
 export default async function TenantUsersPage() {
   const session = await getSessionContext();
 
-  if (!session.isConfigured || !session.activeTenant) {
+  if (!session.isConfigured || !session.activeTenant || !session.user) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-slate-900">
-          المستخدمون والعضويات
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+          المستخدمون والدعوات والعضويات
         </h1>
         <SetupNoticeBanner isConfigured={session.isConfigured} />
       </div>
@@ -43,130 +75,152 @@ export default async function TenantUsersPage() {
   const canRead =
     hasTenantPermission(session, "members.read") ||
     hasTenantPermission(session, "members.manage");
+  const canManageMembers = hasTenantPermission(session, "members.manage");
+  const canManageSettings =
+    hasTenantPermission(session, "tenant.settings.manage") ||
+    hasTenantPermission(session, "roles.manage");
 
-  let rows: MemberRow[] = [];
-  if (canRead) {
-    const supabase = await createSupabaseServerClient();
-    const { data } = await supabase
+  if (!canRead) {
+    return (
+      <Card className="p-6 text-sm text-rose-700">
+        ليست لديك صلاحية عرض قائمة مستخدمي الشركة (
+        <code className="font-mono text-xs">members.read</code>).
+      </Card>
+    );
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const tenantId = session.activeTenant.id;
+
+  const [membersRes, invitesRes, rolesRes, legalRes] = await Promise.all([
+    supabase
       .from("memberships")
       .select(
         `
         id,
+        user_id,
+        role_id,
         branch_scope,
         status,
         created_at,
         profiles ( full_name, email ),
-        roles ( code, name_ar )
+        roles ( code, name_ar ),
+        membership_branches ( branch_id )
       `
       )
-      .eq("tenant_id", session.activeTenant.id)
-      .order("created_at", { ascending: true });
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("tenant_invitations")
+      .select(
+        `
+        id,
+        tenant_id,
+        email,
+        role_id,
+        branch_scope,
+        assigned_branch_ids,
+        status,
+        expires_at,
+        created_at,
+        roles ( name_ar )
+      `
+      )
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase
+      .from("roles")
+      .select("id, code, name_ar")
+      .eq("tenant_id", tenantId)
+      .order("is_system", { ascending: false })
+      .order("code", { ascending: true }),
+    supabase
+      .from("legal_entities")
+      .select(
+        "id, tenant_id, code, legal_name_ar, legal_name_en, tax_registration_number, commercial_register, tax_activity_code, country_code, functional_currency, is_default, is_active, created_at"
+      )
+      .eq("tenant_id", tenantId)
+      .order("is_default", { ascending: false })
+      .order("code", { ascending: true }),
+  ]);
 
-    rows = (data ?? []) as unknown as MemberRow[];
-  }
+  const members: MemberItem[] = (
+    (membersRes.data ?? []) as unknown as RawMembershipQueryRow[]
+  ).map((row) => {
+    const profile = pickOne(row.profiles);
+    const role = pickOne(row.roles);
+    return {
+      id: row.id,
+      userId: row.user_id,
+      fullName: profile?.full_name ?? "مستخدم",
+      email: profile?.email ?? "",
+      roleId: row.role_id,
+      roleCode: role?.code ?? "",
+      roleNameAr: role?.name_ar ?? "عضو",
+      branchScope: row.branch_scope,
+      assignedBranchIds: (row.membership_branches ?? []).map(
+        (mb) => mb.branch_id
+      ),
+      status: row.status,
+      createdAt: row.created_at,
+    };
+  });
+
+  const invitations: TenantInvitationRecord[] = (
+    (invitesRes.data ?? []) as unknown as RawInvitationQueryRow[]
+  ).map((inv) => {
+    const r = pickOne(inv.roles);
+    return {
+      id: inv.id,
+      tenant_id: inv.tenant_id,
+      email: inv.email,
+      role_id: inv.role_id,
+      branch_scope: inv.branch_scope,
+      assigned_branch_ids: inv.assigned_branch_ids ?? [],
+      status: inv.status,
+      expires_at: inv.expires_at,
+      created_at: inv.created_at,
+      role_name_ar: r?.name_ar ?? null,
+    };
+  });
+
+  const roles = (rolesRes.data ?? []) as RoleOption[];
+  const legalEntities = (legalRes.data ?? []) as LegalEntityRecord[];
+  const sodEnforced = Boolean(
+    session.activeTenant.settings?.enforce_segregation_of_duties
+  );
 
   return (
     <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            مستخدمو {session.activeTenant.name}
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            مستخدمو ودعوات {session.activeTenant.name}
           </h1>
           <Badge variant="brand">
-            {rows.length} / {session.activeTenant.max_users}
+            {members.filter((m) => m.status === "active").length} /{" "}
+            {session.activeTenant.max_users}
           </Badge>
         </div>
-        <p className="mt-1 text-sm text-slate-600">
-          قائمة العضويات المصرح لها بالوصول إلى هذه الشركة فقط — كل عضو مرتبط
-          بدور وظيفي ونطاق فروع محدد.
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          إصدار دعوات آمنة مربوطة بالبريد الإلكتروني، ضبط الأدوار ونطاق الفروع،
+          تعليق العضويات فورًا، وفصل الكيانات القانونية عن الفروع.
         </p>
       </div>
 
-      <Card className="overflow-hidden">
-        <CardHeader
-          title="عضويات الشركة"
-          subtitle="محمية بسياسات RLS على مستوى tenant_id"
-        />
-
-        {!canRead ? (
-          <div className="p-6 text-sm text-slate-500">
-            ليست لديك صلاحية عرض قائمة مستخدمي الشركة (
-            <code className="font-mono text-xs">members.read</code>).
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-right text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                  <th className="px-5 py-3">المستخدم</th>
-                  <th className="px-4 py-3">البريد الإلكتروني</th>
-                  <th className="px-4 py-3">الدور الوظيفي</th>
-                  <th className="px-4 py-3">نطاق الفروع</th>
-                  <th className="px-5 py-3">الحالة</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="px-5 py-10 text-center text-xs text-slate-500"
-                    >
-                      لا توجد عضويات مسجلة.
-                    </td>
-                  </tr>
-                ) : (
-                  rows.map((row) => {
-                    const profile = pickOne(row.profiles);
-                    const role = pickOne(row.roles);
-                    return (
-                      <tr key={row.id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-3.5 text-xs font-semibold text-slate-900">
-                          {profile?.full_name ?? "—"}
-                        </td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-slate-600">
-                          {profile?.email ?? "—"}
-                        </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-800">
-                          {role?.name_ar ?? "—"}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <Badge
-                            variant={
-                              row.branch_scope === "all" ? "brand" : "slate"
-                            }
-                          >
-                            {row.branch_scope === "all"
-                              ? "جميع الفروع"
-                              : "فروع مخصصة"}
-                          </Badge>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <Badge
-                            variant={
-                              row.status === "active"
-                                ? "emerald"
-                                : row.status === "invited"
-                                  ? "amber"
-                                  : "rose"
-                            }
-                          >
-                            {row.status === "active"
-                              ? "نشط"
-                              : row.status === "invited"
-                                ? "مدعو"
-                                : "موقوف"}
-                          </Badge>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+      <UsersAndInvitationsManager
+        currentUserId={session.user.id}
+        maxUsers={session.activeTenant.max_users}
+        sodEnforced={sodEnforced}
+        members={members}
+        invitations={invitations}
+        roles={roles}
+        branches={session.branches}
+        legalEntities={legalEntities}
+        canManageMembers={canManageMembers}
+        canManageSettings={canManageSettings}
+      />
     </div>
   );
 }

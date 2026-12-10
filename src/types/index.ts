@@ -5,3 +5,5 @@ export * from "./treasury";
 export * from "./parties";
 export * from "./commercial";
 export * from "./operations";
+export * from "./crm";
+export * from "./ai";

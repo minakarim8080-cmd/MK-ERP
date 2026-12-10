@@ -9,6 +9,10 @@ import {
   getContextCookieOptions,
 } from "@/lib/auth/cookies";
 import { getSessionContext } from "@/lib/auth/session-context";
+import {
+  checkSlidingWindowRateLimit,
+  getClientIpAddress,
+} from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface OnboardingActionState {
@@ -23,6 +27,19 @@ export async function onboardNewTenantAction(
   const ctx = await getSessionContext();
   if (!ctx.isAuthenticated || !ctx.user) {
     return { status: "error", message: "يجب تسجيل الدخول أولًا لإنشاء شركة." };
+  }
+
+  const ip = await getClientIpAddress();
+  const rl = checkSlidingWindowRateLimit({
+    key: `saas:onboard:${ip}:${ctx.user.id}`,
+    maxRequests: 5,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return {
+      status: "error",
+      message: `تم الوصول للحد المؤقت لتأسيس الشركات. حاول مرة أخرى بعد ${rl.retryAfterSeconds} ثانية.`,
+    };
   }
 
   const companyName = String(formData.get("company_name") ?? "").trim();

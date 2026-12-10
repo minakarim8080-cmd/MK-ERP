@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AccountingSubNav } from "@/components/accounting/AccountingSubNav";
-import { ChartOfAccountsManager } from "@/components/accounting/ChartOfAccountsManager";
+import { CoaWorkbench } from "@/components/accounting/coa/CoaWorkbench";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
 import { getChartOfAccountsData } from "@/lib/accounting/queries";
 import {
@@ -18,7 +18,9 @@ export default async function ChartOfAccountsPage() {
   if (!session.isConfigured || !session.activeTenant) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-slate-900">شجرة الحسابات</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+          شجرة الحسابات
+        </h1>
         <SetupNoticeBanner isConfigured={session.isConfigured} />
       </div>
     );
@@ -26,25 +28,32 @@ export default async function ChartOfAccountsPage() {
 
   const data = await getChartOfAccountsData(session.activeTenant.id);
   const canManage = hasTenantPermission(session, "accounting.coa.manage");
+  const canImport = hasTenantPermission(session, "accounting.coa.import");
+  const canExport = hasTenantPermission(session, "accounting.coa.export");
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           شجرة الحسابات — {session.activeTenant.name}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          إدارة الحسابات الهرمية باللغتين العربية والإنجليزية ومنع الترحيل على
-          الحسابات الرئيسية أو الموقوفة.
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          إدارة شجرة الحسابات الهرمية، والتحقق من جودة الاستيراد، وتتبع
+          التدقيق المحاسبي ومنع الترحيل على الحسابات التجميعية أو الموقوفة.
         </p>
       </div>
 
       <AccountingSubNav />
 
-      <ChartOfAccountsManager
+      <CoaWorkbench
         accounts={data.accounts}
         accountTypes={data.accountTypes}
+        templates={data.templates}
+        auditLogs={data.auditLogs}
+        currencyCode={session.activeTenant.currency_code}
         canManage={canManage}
+        canImport={canImport}
+        canExport={canExport}
       />
     </div>
   );

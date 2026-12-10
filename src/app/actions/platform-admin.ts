@@ -32,10 +32,16 @@ export async function createTenantAction(
   formData: FormData
 ): Promise<PlatformActionState> {
   const ctx = await getSessionContext();
-  if (!ctx.isAuthenticated || !ctx.user || !ctx.isPlatformAdmin) {
+  if (
+    !ctx.isAuthenticated ||
+    !ctx.user ||
+    !ctx.isPlatformAdmin ||
+    ctx.platformAdminRole !== "super_admin"
+  ) {
     return {
       status: "error",
-      message: "غير مصرح: هذه العملية محصورة بمسؤولي منصة MK ERP فقط.",
+      message:
+        "غير مصرح: هذه العملية محصورة بالمدير الأعلى لمنصة MK ERP (super_admin).",
     };
   }
 
@@ -72,6 +78,21 @@ export async function createTenantAction(
     .eq("code", planCode)
     .maybeSingle();
 
+  const maxBranches = plan?.max_branches ?? 3;
+  const branchNames = initialBranchesRaw
+    .split(/[،,\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const branchesToCreate =
+    branchNames.length > 0 ? branchNames : ["Main Branch"];
+
+  if (branchesToCreate.length > maxBranches) {
+    return {
+      status: "error",
+      message: `عدد الفروع المطلوبة (${branchesToCreate.length}) يتجاوز حد الباقة المختارة (${maxBranches}).`,
+    };
+  }
+
   const trialEndsAt =
     subscriptionStatus === "trial"
       ? new Date(
@@ -88,7 +109,7 @@ export async function createTenantAction(
       plan_id: plan?.id ?? null,
       subscription_status: subscriptionStatus,
       trial_ends_at: trialEndsAt,
-      max_branches: plan?.max_branches ?? 3,
+      max_branches: maxBranches,
       max_users: plan?.max_users ?? 15,
       currency_code: "EGP",
       locale: "ar",
@@ -108,19 +129,44 @@ export async function createTenantAction(
   }
 
   // Provision default RBAC roles & permissions via PostgreSQL function
-  await admin.rpc("provision_tenant_defaults", { p_tenant_id: tenant.id });
+  const { error: provErr } = await admin.rpc("provision_tenant_defaults", {
+    p_tenant_id: tenant.id,
+  });
+  if (provErr) {
+    await admin.from("tenants").delete().eq("id", tenant.id);
+    return {
+      status: "error",
+      message: `تعذّر تهيئة صلاحيات الشركة: ${provErr.message}`,
+    };
+  }
 
-  // Provision dynamic initial branches from comma-separated input (or 1 Main branch)
-  const branchNames = initialBranchesRaw
-    .split(/[،,\n]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
+  // Provision default legal entity for the newly provisioned tenant
+  const { data: legalEntity, error: leErr } = await admin
+    .from("legal_entities")
+    .insert({
+      tenant_id: tenant.id,
+      code: "LE-01",
+      legal_name_ar: legalName || tenant.name,
+      legal_name_en: legalName || tenant.name,
+      country_code: "EG",
+      functional_currency: "EGP",
+      is_default: true,
+      is_active: true,
+    })
+    .select("id")
+    .single();
 
-  const branchesToCreate =
-    branchNames.length > 0 ? branchNames : ["Main Branch"];
+  if (leErr) {
+    await admin.from("tenants").delete().eq("id", tenant.id);
+    return {
+      status: "error",
+      message: `تعذّر إنشاء الكيان القانوني للشركة: ${leErr.message}`,
+    };
+  }
 
   const branchPayload = branchesToCreate.map((branchName, index) => ({
     tenant_id: tenant.id,
+    legal_entity_id: legalEntity?.id ?? null,
     code: `BR-${String(index + 1).padStart(2, "0")}`,
     name: branchName,
     name_ar: branchName,
@@ -128,7 +174,14 @@ export async function createTenantAction(
     is_active: true,
   }));
 
-  await admin.from("branches").insert(branchPayload);
+  const { error: branchErr } = await admin.from("branches").insert(branchPayload);
+  if (branchErr) {
+    await admin.from("tenants").delete().eq("id", tenant.id);
+    return {
+      status: "error",
+      message: `تعذّر إنشاء الفروع المبدئية: ${branchErr.message}`,
+    };
+  }
 
   await recordAuditLog({
     tenantId: tenant.id,
@@ -158,43 +211,49 @@ export async function updateTenantSubscriptionAction(
   subscriptionStatus: SubscriptionStatus
 ): Promise<PlatformActionState> {
   const ctx = await getSessionContext();
-  if (!ctx.isAuthenticated || !ctx.user || !ctx.isPlatformAdmin) {
+  if (
+    !ctx.isAuthenticated ||
+    !ctx.user ||
+    !ctx.isPlatformAdmin ||
+    (ctx.platformAdminRole !== "super_admin" &&
+      ctx.platformAdminRole !== "billing_admin")
+  ) {
     return {
       status: "error",
-      message: "غير مصرح: هذه العملية محصورة بمسؤولي المنصة فقط.",
+      message:
+        "غير مصرح: تغيير حالة الاشتراك مقصور على مسؤولي المنصة (super_admin / billing_admin).",
     };
   }
 
-  if (!isSupabaseAdminConfigured()) {
-    return {
-      status: "error",
-      message: "يلزم ضبط SUPABASE_SERVICE_ROLE_KEY على الخادم.",
-    };
-  }
-
-  const admin = createSupabaseAdminClient();
-  const { error } = await admin
+  const supabase = await createSupabaseServerClient();
+  const { data: current } = await supabase
     .from("tenants")
-    .update({ subscription_status: subscriptionStatus })
-    .eq("id", tenantId);
+    .select("plan_id, max_branches, max_users, trial_ends_at")
+    .eq("id", tenantId)
+    .maybeSingle();
+
+  if (!current) {
+    return { status: "error", message: "الشركة غير موجودة." };
+  }
+
+  const { error } = await supabase.rpc("platform_update_tenant_subscription", {
+    p_tenant_id: tenantId,
+    p_plan_id: current.plan_id,
+    p_subscription_status: subscriptionStatus,
+    p_max_branches: current.max_branches,
+    p_max_users: current.max_users,
+    p_trial_ends_at: current.trial_ends_at,
+    p_notes: "Quick status update from Platform Console",
+  });
 
   if (error) {
     return { status: "error", message: `تعذّر تحديث الحالة: ${error.message}` };
   }
 
-  await recordAuditLog({
-    tenantId,
-    actorUserId: ctx.user.id,
-    actorScope: "platform",
-    action: "platform.tenant_subscription_updated",
-    entityType: "tenant",
-    entityId: tenantId,
-    metadata: { subscription_status: subscriptionStatus },
-  });
-
   revalidatePath("/platform");
   revalidatePath("/platform/tenants");
-  return { status: "success", message: "تم تحديث حالة اشتراك الشركة بنجاح." };
+  revalidatePath("/platform/plans");
+  return { status: "success", message: "تم تحديث حالة اشتراك الشركة وتسجيل الحدث بنجاح." };
 }
 
 /**
@@ -206,10 +265,17 @@ export async function manageTenantSubscriptionAction(
   formData: FormData
 ): Promise<PlatformActionState> {
   const ctx = await getSessionContext();
-  if (!ctx.isAuthenticated || !ctx.user || !ctx.isPlatformAdmin) {
+  if (
+    !ctx.isAuthenticated ||
+    !ctx.user ||
+    !ctx.isPlatformAdmin ||
+    (ctx.platformAdminRole !== "super_admin" &&
+      ctx.platformAdminRole !== "billing_admin")
+  ) {
     return {
       status: "error",
-      message: "غير مصرح: هذه العملية محصورة بمسؤولي منصة MK ERP فقط.",
+      message:
+        "غير مصرح: هذه العملية مقصورة على مسؤولي المنصة (super_admin / billing_admin).",
     };
   }
 

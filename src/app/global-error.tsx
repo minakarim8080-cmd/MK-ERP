@@ -15,7 +15,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             تعذّر تحميل التطبيق مؤقتًا
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-slate-600">
-            {error.message || "يرجى تحديث الصفحة أو إعادة تشغيل الخادم."}
+            يرجى تحديث الصفحة أو إعادة المحاولة.{" "}
+            {error.digest ? `المرجع: ${error.digest}` : ""}
           </p>
           <button
             type="button"

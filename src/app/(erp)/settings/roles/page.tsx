@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
+import {
+  RolesMatrixManager,
+  type RoleWithPermsItem,
+} from "@/components/tenant-admin/RolesMatrixManager";
 import { Badge } from "@/components/ui/Badge";
-import { Card, CardHeader } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
-import { getSessionContext } from "@/lib/auth/session-context";
+import {
+  getSessionContext,
+  hasTenantPermission,
+} from "@/lib/auth/session-context";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { PermissionRecord } from "@/types";
 
 export const metadata: Metadata = {
-  title: "الأدوار والصلاحيات",
+  title: "الأدوار والصلاحيات (RBAC) | MK ERP",
 };
 
-interface RoleWithPermissions {
+interface RawRoleRow {
   id: string;
   code: string;
+  name: string;
   name_ar: string;
   description_ar: string | null;
   is_system: boolean;
@@ -24,7 +33,7 @@ export default async function TenantRolesPage() {
   if (!session.isConfigured || !session.activeTenant) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
           الأدوار والصلاحيات (RBAC)
         </h1>
         <SetupNoticeBanner isConfigured={session.isConfigured} />
@@ -32,70 +41,71 @@ export default async function TenantRolesPage() {
     );
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("roles")
-    .select(
-      "id, code, name_ar, description_ar, is_system, role_permissions ( permission_key )"
-    )
-    .eq("tenant_id", session.activeTenant.id)
-    .order("is_system", { ascending: false })
-    .order("code", { ascending: true });
+  const canRead =
+    hasTenantPermission(session, "roles.read") ||
+    hasTenantPermission(session, "roles.manage");
 
-  const roles = (data ?? []) as unknown as RoleWithPermissions[];
+  if (!canRead) {
+    return (
+      <Card className="p-6 text-sm text-rose-700">
+        ليست لديك صلاحية عرض الأدوار والصلاحيات (
+        <code className="font-mono text-xs">roles.read</code>).
+      </Card>
+    );
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const [rolesRes, permsRes] = await Promise.all([
+    supabase
+      .from("roles")
+      .select(
+        "id, code, name, name_ar, description_ar, is_system, role_permissions ( permission_key )"
+      )
+      .eq("tenant_id", session.activeTenant.id)
+      .order("is_system", { ascending: false })
+      .order("code", { ascending: true }),
+    supabase
+      .from("permissions")
+      .select("key, module, description, description_ar")
+      .order("module", { ascending: true })
+      .order("key", { ascending: true }),
+  ]);
+
+  const roles: RoleWithPermsItem[] = (
+    (rolesRes.data ?? []) as unknown as RawRoleRow[]
+  ).map((r) => ({
+    id: r.id,
+    code: r.code,
+    name: r.name,
+    name_ar: r.name_ar,
+    description_ar: r.description_ar,
+    is_system: r.is_system,
+    permissions: (r.role_permissions ?? []).map((p) => p.permission_key),
+  }));
+
+  const allPermissions = (permsRes.data ?? []) as PermissionRecord[];
+  const canManageRoles = hasTenantPermission(session, "roles.manage");
 
   return (
     <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             أدوار وصلاحيات {session.activeTenant.name}
           </h1>
-          <Badge variant="brand">Tenant RBAC</Badge>
+          <Badge variant="brand">Granular RBAC ({allPermissions.length} صلاحية)</Badge>
         </div>
-        <p className="mt-1 text-sm text-slate-600">
-          تُنشأ الأدوار القياسية تلقائيًا لكل شركة جديدة عبر{" "}
-          <code className="font-mono text-xs">provision_tenant_defaults</code>{" "}
-          وتُطبّق على مستوى PostgreSQL RLS والخادم.
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          إنشاء أدوار وظيفية مخصّصة بمصفوفة صلاحيات دقيقة تُفرض على الخادم وعلى
+          مستوى PostgreSQL RLS.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {roles.map((role) => {
-          const permKeys = (role.role_permissions ?? []).map(
-            (p) => p.permission_key
-          );
-          return (
-            <Card key={role.id}>
-              <CardHeader
-                title={role.name_ar}
-                subtitle={role.description_ar ?? role.code}
-                action={
-                  <Badge variant={role.is_system ? "brand" : "slate"}>
-                    {role.is_system ? "دور قياسي" : "مخصّص"}
-                  </Badge>
-                }
-              />
-              <div className="flex flex-wrap gap-1.5 p-5">
-                {permKeys.length === 0 ? (
-                  <span className="text-xs text-slate-400">
-                    لا توجد صلاحيات مرتبطة.
-                  </span>
-                ) : (
-                  permKeys.map((key) => (
-                    <span
-                      key={key}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-700"
-                    >
-                      {key}
-                    </span>
-                  ))
-                )}
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+      <RolesMatrixManager
+        roles={roles}
+        allPermissions={allPermissions}
+        canManageRoles={canManageRoles}
+      />
     </div>
   );
 }

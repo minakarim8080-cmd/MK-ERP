@@ -6,6 +6,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "نظرة عامة",
     titleEn: "Overview",
     defaultOpen: true,
+    moduleKey: "overview",
     items: [
       {
         id: "dashboard",
@@ -13,6 +14,34 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         labelEn: "Dashboard",
         href: "/",
         icon: "LayoutDashboard",
+        moduleKey: "overview",
+      },
+      {
+        id: "ai-center",
+        label: "مركز الذكاء الاصطناعي",
+        labelEn: "AI Intelligence Center",
+        href: "/ai",
+        icon: "Sparkles",
+        requiredPermission: "ai.access",
+        moduleKey: "ai_center",
+      },
+    ],
+  },
+  {
+    id: "crm",
+    title: "إدارة علاقات العملاء (CRM)",
+    titleEn: "CRM & Pipeline",
+    defaultOpen: true,
+    moduleKey: "crm",
+    items: [
+      {
+        id: "crm-workbench",
+        label: "العملاء المحتملون والفرص",
+        labelEn: "Leads & Sales Pipeline",
+        href: "/crm",
+        icon: "Handshake",
+        requiredPermission: "crm.read",
+        moduleKey: "crm",
       },
     ],
   },
@@ -21,6 +50,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "المحاسبة المالية",
     titleEn: "Accounting",
     defaultOpen: true,
+    moduleKey: "accounting",
     items: [
       {
         id: "accounting-dashboard",
@@ -85,6 +115,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "الخزائن والبنوك",
     titleEn: "Treasury & Banking",
     defaultOpen: true,
+    moduleKey: "treasury",
     items: [
       {
         id: "treasury-overview",
@@ -173,6 +204,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/pos",
         icon: "MonitorSmartphone",
         requiredPermission: "pos.access",
+        moduleKey: "pos",
       },
       {
         id: "sales-register",
@@ -181,6 +213,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/sales",
         icon: "ShoppingCart",
         requiredPermission: "sales.read",
+        moduleKey: "sales",
       },
       {
         id: "sales-new",
@@ -189,6 +222,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/sales/new",
         icon: "ReceiptText",
         requiredPermission: "sales.create",
+        moduleKey: "sales",
       },
       {
         id: "purchases-register",
@@ -197,6 +231,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/purchases",
         icon: "ShoppingBag",
         requiredPermission: "purchases.read",
+        moduleKey: "purchases",
       },
       {
         id: "purchases-new",
@@ -205,6 +240,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/purchases/new",
         icon: "ReceiptText",
         requiredPermission: "purchases.create",
+        moduleKey: "purchases",
       },
     ],
   },
@@ -213,6 +249,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "المخزون والمستودعات",
     titleEn: "Inventory & Warehouses",
     defaultOpen: true,
+    moduleKey: "inventory",
     items: [
       {
         id: "inventory-valuation",
@@ -261,6 +298,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/expenses",
         icon: "Receipt",
         requiredPermission: "expenses.read",
+        moduleKey: "expenses",
       },
       {
         id: "hr",
@@ -269,6 +307,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/hr",
         icon: "Briefcase",
         requiredPermission: "hr.read",
+        moduleKey: "hr",
       },
     ],
   },
@@ -277,6 +316,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "التقارير المالية (IFRS)",
     titleEn: "IFRS Reports & Analytics",
     defaultOpen: true,
+    moduleKey: "reports",
     items: [
       {
         id: "reports",
@@ -311,6 +351,14 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         requiredPermission: "branches.read",
       },
       {
+        id: "settings-modules",
+        label: "وحدات النظام المفعّلة",
+        labelEn: "Module Entitlements",
+        href: "/settings/modules",
+        icon: "SlidersHorizontal",
+        requiredPermission: "modules.manage",
+      },
+      {
         id: "settings-users",
         label: "المستخدمون والموظفون",
         labelEn: "Users & Employees",
@@ -341,6 +389,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "الاعتمادات وسير العمل",
     titleEn: "Approvals & Workflows",
     defaultOpen: true,
+    moduleKey: "approvals",
     items: [
       {
         id: "approvals",
@@ -348,6 +397,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         labelEn: "Approvals Center",
         href: "/approvals",
         icon: "ShieldCheck",
+        moduleKey: "approvals",
       },
     ],
   },

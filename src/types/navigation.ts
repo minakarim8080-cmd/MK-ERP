@@ -32,7 +32,11 @@ export type NavIconName =
   | "ScaleIcon"
   | "MonitorSmartphone"
   | "Receipt"
-  | "Briefcase";
+  | "Briefcase"
+  | "Handshake"
+  | "Sparkles"
+  | "SlidersHorizontal"
+  | "HelpCircle";
 
 export interface NavItem {
   id: string;
@@ -42,6 +46,7 @@ export interface NavItem {
   icon: NavIconName;
   badge?: string;
   requiredPermission?: string;
+  moduleKey?: string;
 }
 
 export interface NavSection {
@@ -49,6 +54,7 @@ export interface NavSection {
   title: string;
   titleEn?: string;
   defaultOpen?: boolean;
+  moduleKey?: string;
   items: NavItem[];
 }
 

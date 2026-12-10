@@ -23,6 +23,8 @@ import {
   FileSpreadsheet,
   FolderTree,
   GitBranch,
+  Handshake,
+  HelpCircle,
   KeyRound,
   Landmark,
   LayoutDashboard,
@@ -36,6 +38,8 @@ import {
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
+  SlidersHorizontal,
+  Sparkles,
   Star,
   Truck,
   UserCog,
@@ -89,6 +93,10 @@ const ICON_MAP: Record<NavIconName, LucideIcon> = {
   MonitorSmartphone,
   Receipt,
   Briefcase,
+  Handshake,
+  Sparkles,
+  SlidersHorizontal,
+  HelpCircle,
 };
 
 export function Sidebar() {
@@ -102,8 +110,13 @@ export function Sidebar() {
     toggleSidebarCollapsed,
     closeMobileMenu,
   } = useSidebar();
-  const { activeTenant, isPlatformAdmin, isAuthenticated, hasPermission } =
-    useTenant();
+  const {
+    activeTenant,
+    isPlatformAdmin,
+    isAuthenticated,
+    hasPermission,
+    isModuleEnabled,
+  } = useTenant();
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -216,7 +229,13 @@ export function Sidebar() {
 
           {/* Expandable Module Groups */}
           {TENANT_NAV_SECTIONS.map((section) => {
+            if (section.moduleKey && !isModuleEnabled(section.moduleKey)) {
+              return null;
+            }
             const visibleItems = section.items.filter((item) => {
+              if (item.moduleKey && !isModuleEnabled(item.moduleKey)) {
+                return false;
+              }
               if (!item.requiredPermission || !isAuthenticated) return true;
               return hasPermission(item.requiredPermission);
             });

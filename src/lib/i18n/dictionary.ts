@@ -47,6 +47,9 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
   "/settings/users": { ar: "المستخدمون والعضويات", en: "Users & Memberships" },
   "/settings/roles": { ar: "الأدوار والصلاحيات", en: "Roles & Permissions" },
   "/onboarding": { ar: "تأسيس شركة جديدة", en: "Company Onboarding" },
+  "/crm": { ar: "إدارة علاقات العملاء (CRM)", en: "CRM & Sales Pipeline" },
+  "/ai": { ar: "مركز الذكاء الاصطناعي", en: "AI Intelligence Center" },
+  "/settings/modules": { ar: "وحدات النظام المفعّلة", en: "Module Entitlements" },
   "/platform": { ar: "إدارة منصة MK ERP", en: "Platform Administration" },
   "/platform/tenants": { ar: "الشركات المشتركة", en: "Platform Tenants" },
   "/platform/plans": { ar: "الباقات والاشتراكات", en: "Subscription Plans" },
@@ -133,6 +136,9 @@ export function getRouteLabel(pathname: string, locale: UiLocale): string {
   }
   if (pathname.startsWith("/parties/suppliers/")) {
     return locale === "ar" ? "كشف حساب المورد" : "Supplier Statement";
+  }
+  if (pathname.startsWith("/invite/")) {
+    return locale === "ar" ? "قبول دعوة الانضمام" : "Accept Invitation";
   }
   return pathname;
 }

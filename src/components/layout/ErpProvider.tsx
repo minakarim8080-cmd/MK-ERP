@@ -22,6 +22,7 @@ interface ErpContextValue {
   switchTenant: (tenantId: string) => void;
   switchBranch: (branchId: string) => void;
   hasPermission: (permissionKey: string) => boolean;
+  isModuleEnabled: (moduleKey?: string) => boolean;
   isSidebarCollapsed: boolean;
   isMobileMenuOpen: boolean;
   toggleSidebarCollapsed: () => void;
@@ -82,6 +83,15 @@ export function ErpProvider({ initialSession, children }: ErpProviderProps) {
     [initialSession.activeMembership]
   );
 
+  const isModuleEnabled = useCallback(
+    (moduleKey?: string) => {
+      if (!moduleKey || !initialSession.activeTenant) return true;
+      if (moduleKey === "overview" || moduleKey === "accounting") return true;
+      return initialSession.enabledModules.includes(moduleKey);
+    },
+    [initialSession.activeTenant, initialSession.enabledModules]
+  );
+
   const value = useMemo<ErpContextValue>(
     () => ({
       session: initialSession,
@@ -90,6 +100,7 @@ export function ErpProvider({ initialSession, children }: ErpProviderProps) {
       switchTenant,
       switchBranch,
       hasPermission,
+      isModuleEnabled,
       isSidebarCollapsed,
       isMobileMenuOpen,
       toggleSidebarCollapsed,
@@ -103,6 +114,7 @@ export function ErpProvider({ initialSession, children }: ErpProviderProps) {
       switchTenant,
       switchBranch,
       hasPermission,
+      isModuleEnabled,
       isSidebarCollapsed,
       isMobileMenuOpen,
       toggleSidebarCollapsed,

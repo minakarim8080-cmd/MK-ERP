@@ -26,7 +26,7 @@ export async function recordAuditLog(input: RecordAuditLogInput): Promise<void> 
         ? createSupabaseAdminClient()
         : await createSupabaseServerClient();
 
-    await client.from("audit_logs").insert({
+    const { error } = await client.from("audit_logs").insert({
       tenant_id: input.tenantId,
       branch_id: input.branchId ?? null,
       actor_user_id: input.actorUserId,
@@ -36,7 +36,11 @@ export async function recordAuditLog(input: RecordAuditLogInput): Promise<void> 
       entity_id: input.entityId ?? null,
       metadata: input.metadata ?? {},
     });
-  } catch {
-    // Audit logging failures should never leak internal stack traces to the client.
+    if (error) {
+      console.error("MK ERP Audit Log Write Failed:", error.message);
+    }
+  } catch (err) {
+    // Audit logging failures should never crash user actions or leak stack traces to the browser.
+    console.error("MK ERP Audit Log Exception:", err instanceof Error ? err.message : "unknown");
   }
 }

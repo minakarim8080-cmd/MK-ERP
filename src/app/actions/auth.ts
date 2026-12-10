@@ -6,6 +6,10 @@ import {
   ACTIVE_BRANCH_COOKIE,
   ACTIVE_TENANT_COOKIE,
 } from "@/lib/auth/cookies";
+import {
+  checkSlidingWindowRateLimit,
+  getClientIpAddress,
+} from "@/lib/security/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -36,6 +40,19 @@ export async function signInAction(
     return { error: "يرجى إدخال البريد الإلكتروني وكلمة المرور." };
   }
 
+  const ip = await getClientIpAddress();
+  const rl = checkSlidingWindowRateLimit({
+    key: `auth:login:${ip}:${email.toLowerCase()}`,
+    maxRequests: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+
+  if (!rl.allowed) {
+    return {
+      error: `تم تجاوز الحد المسموح لمحاولات تسجيل الدخول. يرجى الانتظار ${rl.retryAfterSeconds} ثانية قبل إعادة المحاولة.`,
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -43,6 +60,10 @@ export async function signInAction(
   });
 
   if (error) {
+    console.warn("MK ERP Sign-In Rejected:", {
+      ip,
+      emailDomain: email.split("@")[1] ?? "unknown",
+    });
     return {
       error: "تعذّر تسجيل الدخول. تأكد من صحة البريد الإلكتروني وكلمة المرور.",
     };

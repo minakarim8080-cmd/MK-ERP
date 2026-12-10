@@ -2,9 +2,12 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
+  AccountActivitySummary,
   AccountCategoryRecord,
   AccountRecord,
   AccountTypeRecord,
+  AuditLogRecord,
+  CoaTemplateRecord,
   CostCenterAnalysisRow,
   CostCenterRecord,
   FiscalPeriodRecord,
@@ -89,29 +92,85 @@ export async function getAccountingOverview(tenantId: string) {
 export async function getChartOfAccountsData(tenantId: string) {
   const supabase = await createSupabaseServerClient();
 
-  const [typesRes, categoriesRes, accountsRes] = await Promise.all([
-    supabase
-      .from("account_types")
-      .select("code, name_en, name_ar, normal_balance, display_order")
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("account_categories")
-      .select("id, tenant_id, account_type_code, code, name_ar, name_en")
-      .eq("tenant_id", tenantId)
-      .order("code", { ascending: true }),
-    supabase
-      .from("accounts")
-      .select(
-        "id, tenant_id, account_type_code, category_id, parent_account_id, account_code, account_name_ar, account_name_en, normal_balance, is_postable, allow_manual_entries, is_active, notes"
-      )
-      .eq("tenant_id", tenantId)
-      .order("account_code", { ascending: true }),
-  ]);
+  const [typesRes, categoriesRes, accountsRes, templatesRes, templateCountsRes, auditRes] =
+    await Promise.all([
+      supabase
+        .from("account_types")
+        .select("code, name_en, name_ar, normal_balance, display_order")
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("account_categories")
+        .select("id, tenant_id, account_type_code, code, name_ar, name_en")
+        .eq("tenant_id", tenantId)
+        .order("code", { ascending: true }),
+      supabase
+        .from("accounts")
+        .select(
+          "id, tenant_id, account_type_code, category_id, parent_account_id, account_code, account_name_ar, account_name_en, normal_balance, financial_statement, account_level, is_postable, allow_manual_entries, is_reconcilable, is_system_account, is_active, needs_review, review_note, main_tab, sub_tab, source_reference, notes, created_at, updated_at"
+        )
+        .eq("tenant_id", tenantId)
+        .order("account_code", { ascending: true }),
+      supabase
+        .from("coa_templates")
+        .select(
+          "id, code, name_ar, name_en, description_ar, country_code, standard_code, is_default, is_active"
+        )
+        .eq("is_active", true)
+        .order("is_default", { ascending: false }),
+      supabase.from("coa_template_accounts").select("template_id"),
+      supabase
+        .from("audit_logs")
+        .select(
+          "id, tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata, created_at"
+        )
+        .eq("tenant_id", tenantId)
+        .eq("entity_type", "account")
+        .order("created_at", { ascending: false })
+        .limit(40),
+    ]);
+
+  const countMap = new Map<string, number>();
+  for (const row of (templateCountsRes.data ?? []) as Array<{ template_id: string }>) {
+    countMap.set(row.template_id, (countMap.get(row.template_id) ?? 0) + 1);
+  }
+
+  const templates: CoaTemplateRecord[] = (
+    (templatesRes.data ?? []) as CoaTemplateRecord[]
+  ).map((t) => ({
+    ...t,
+    accounts_count: countMap.get(t.id) ?? 0,
+  }));
 
   return {
     accountTypes: (typesRes.data ?? []) as AccountTypeRecord[],
     categories: (categoriesRes.data ?? []) as AccountCategoryRecord[],
     accounts: (accountsRes.data ?? []) as AccountRecord[],
+    templates,
+    auditLogs: (auditRes.data ?? []) as AuditLogRecord[],
+  };
+}
+
+export async function getAccountActivitySummary(
+  tenantId: string,
+  accountId: string
+): Promise<AccountActivitySummary | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("get_coa_account_summary", {
+    p_tenant_id: tenantId,
+    p_account_id: accountId,
+  });
+
+  const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
+  if (!row) return null;
+
+  return {
+    posted_lines_count: Number(row.posted_lines_count ?? 0),
+    draft_lines_count: Number(row.draft_lines_count ?? 0),
+    total_debit: Number(row.total_debit ?? 0),
+    total_credit: Number(row.total_credit ?? 0),
+    net_balance: Number(row.net_balance ?? 0),
+    children_count: Number(row.children_count ?? 0),
+    last_entry_date: row.last_entry_date ? String(row.last_entry_date) : null,
   };
 }
 
