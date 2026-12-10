@@ -1,0 +1,305 @@
+import "server-only";
+
+import { cookies } from "next/headers";
+import {
+  ACTIVE_BRANCH_COOKIE,
+  ACTIVE_TENANT_COOKIE,
+} from "@/lib/auth/cookies";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type {
+  BranchRecord,
+  BranchScope,
+  MembershipStatus,
+  PlatformAdminRole,
+  ProfileRecord,
+  ResolvedSessionContext,
+  SubscriptionStatus,
+  TenantMembershipSummary,
+  TenantRecord,
+  TenantSettingsRecord,
+} from "@/types";
+
+interface RawPlan {
+  code: string;
+  name: string;
+  name_ar: string;
+}
+
+interface RawTenant {
+  id: string;
+  slug: string;
+  name: string;
+  legal_name: string | null;
+  plan_id: string | null;
+  subscription_status: SubscriptionStatus;
+  trial_ends_at: string | null;
+  max_branches: number;
+  max_users: number;
+  currency_code: string;
+  locale: "ar" | "en";
+  timezone: string;
+  settings: TenantSettingsRecord | null;
+  is_active: boolean;
+  created_at: string;
+  subscription_plans: RawPlan | RawPlan[] | null;
+}
+
+interface RawRole {
+  id: string;
+  code: string;
+  name_ar: string;
+  role_permissions: Array<{ permission_key: string }> | null;
+}
+
+interface RawMembershipRow {
+  id: string;
+  tenant_id: string;
+  role_id: string;
+  branch_scope: BranchScope;
+  default_branch_id: string | null;
+  status: MembershipStatus;
+  tenants: RawTenant | RawTenant[] | null;
+  roles: RawRole | RawRole[] | null;
+}
+
+function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
+  if (!value) return null;
+  return Array.isArray(value) ? (value[0] ?? null) : value;
+}
+
+const EMPTY_CONTEXT: ResolvedSessionContext = {
+  isConfigured: false,
+  isAuthenticated: false,
+  user: null,
+  isPlatformAdmin: false,
+  platformAdminRole: null,
+  memberships: [],
+  activeMembership: null,
+  activeTenant: null,
+  branches: [],
+  activeBranchId: "all",
+  activeBranch: null,
+};
+
+/**
+ * Resolves the authenticated user, platform admin status, authorized tenant memberships,
+ * active tenant (strictly verified against PostgreSQL RLS), and accessible branches.
+ *
+ * SECURITY: Never trusts tenant_id or branch_id cookies without matching them against
+ * the user's live RLS-verified memberships and branch records.
+ */
+export async function getSessionContext(): Promise<ResolvedSessionContext> {
+  if (!isSupabaseConfigured()) {
+    return EMPTY_CONTEXT;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+
+  if (!authUser) {
+    return {
+      ...EMPTY_CONTEXT,
+      isConfigured: true,
+      isAuthenticated: false,
+    };
+  }
+
+  const cookieStore = await cookies();
+  const requestedTenantId = cookieStore.get(ACTIVE_TENANT_COOKIE)?.value ?? null;
+  const requestedBranchId = cookieStore.get(ACTIVE_BRANCH_COOKIE)?.value ?? null;
+
+  const [profileRes, platformAdminRes, membershipsRes] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "id, email, full_name, phone, avatar_url, locale, default_tenant_id, is_active"
+      )
+      .eq("id", authUser.id)
+      .maybeSingle(),
+    supabase
+      .from("platform_admins")
+      .select("role, is_active")
+      .eq("user_id", authUser.id)
+      .eq("is_active", true)
+      .maybeSingle(),
+    supabase
+      .from("memberships")
+      .select(
+        `
+        id,
+        tenant_id,
+        role_id,
+        branch_scope,
+        default_branch_id,
+        status,
+        tenants (
+          id,
+          slug,
+          name,
+          legal_name,
+          plan_id,
+          subscription_status,
+          trial_ends_at,
+          max_branches,
+          max_users,
+          currency_code,
+          locale,
+          timezone,
+          settings,
+          is_active,
+          created_at,
+          subscription_plans ( code, name, name_ar )
+        ),
+        roles (
+          id,
+          code,
+          name_ar,
+          role_permissions ( permission_key )
+        )
+      `
+      )
+      .eq("user_id", authUser.id)
+      .eq("status", "active"),
+  ]);
+
+  const profile: ProfileRecord = profileRes.data
+    ? (profileRes.data as ProfileRecord)
+    : {
+        id: authUser.id,
+        email: authUser.email ?? "",
+        full_name:
+          (typeof authUser.user_metadata?.full_name === "string" &&
+            authUser.user_metadata.full_name) ||
+          authUser.email?.split("@")[0] ||
+          "مستخدم MK ERP",
+        phone: null,
+        avatar_url: null,
+        locale: "ar",
+        default_tenant_id: null,
+        is_active: true,
+      };
+
+  const platformAdminRow = platformAdminRes.data as {
+    role: PlatformAdminRole;
+    is_active: boolean;
+  } | null;
+
+  const rawMemberships = (membershipsRes.data ?? []) as unknown as RawMembershipRow[];
+
+  const memberships: TenantMembershipSummary[] = rawMemberships
+    .map((row): TenantMembershipSummary | null => {
+      const tenantRaw = unwrapOne(row.tenants);
+      const roleRaw = unwrapOne(row.roles);
+      if (!tenantRaw || !roleRaw || !tenantRaw.is_active) {
+        return null;
+      }
+
+      const planRaw = unwrapOne(tenantRaw.subscription_plans);
+      const tenant: TenantRecord = {
+        id: tenantRaw.id,
+        slug: tenantRaw.slug,
+        name: tenantRaw.name,
+        legal_name: tenantRaw.legal_name,
+        plan_id: tenantRaw.plan_id,
+        subscription_status: tenantRaw.subscription_status,
+        trial_ends_at: tenantRaw.trial_ends_at,
+        max_branches: tenantRaw.max_branches,
+        max_users: tenantRaw.max_users,
+        currency_code: tenantRaw.currency_code,
+        locale: tenantRaw.locale,
+        timezone: tenantRaw.timezone,
+        settings: (tenantRaw.settings ?? {}) as TenantSettingsRecord,
+        is_active: tenantRaw.is_active,
+        created_at: tenantRaw.created_at,
+        plan: planRaw,
+      };
+
+      return {
+        membershipId: row.id,
+        tenantId: row.tenant_id,
+        roleId: roleRaw.id,
+        roleCode: roleRaw.code,
+        roleNameAr: roleRaw.name_ar,
+        branchScope: row.branch_scope,
+        defaultBranchId: row.default_branch_id,
+        status: row.status,
+        permissions: (roleRaw.role_permissions ?? []).map(
+          (item) => item.permission_key
+        ),
+        tenant,
+      };
+    })
+    .filter((item): item is TenantMembershipSummary => item !== null);
+
+  // Strictly match requested tenant cookie against verified active memberships
+  const activeMembership =
+    memberships.find((m) => m.tenantId === requestedTenantId) ??
+    memberships.find((m) => m.tenantId === profile.default_tenant_id) ??
+    memberships[0] ??
+    null;
+
+  const activeTenant = activeMembership?.tenant ?? null;
+
+  let branches: BranchRecord[] = [];
+  if (activeTenant) {
+    const { data: branchRows } = await supabase
+      .from("branches")
+      .select(
+        "id, tenant_id, code, name, name_ar, location, phone, is_headquarters, is_active, created_at"
+      )
+      .eq("tenant_id", activeTenant.id)
+      .order("is_headquarters", { ascending: false })
+      .order("name", { ascending: true });
+
+    branches = (branchRows ?? []) as BranchRecord[];
+  }
+
+  let activeBranchId: string | "all" = "all";
+  let activeBranch: BranchRecord | null = null;
+
+  if (activeMembership && branches.length > 0) {
+    if (requestedBranchId && requestedBranchId !== "all") {
+      const matched = branches.find((b) => b.id === requestedBranchId) ?? null;
+      if (matched) {
+        activeBranchId = matched.id;
+        activeBranch = matched;
+      }
+    }
+
+    if (activeBranchId === "all" && activeMembership.branchScope === "assigned") {
+      const fallback =
+        branches.find((b) => b.id === activeMembership.defaultBranchId) ??
+        branches[0] ??
+        null;
+      if (fallback) {
+        activeBranchId = fallback.id;
+        activeBranch = fallback;
+      }
+    }
+  }
+
+  return {
+    isConfigured: true,
+    isAuthenticated: true,
+    user: profile,
+    isPlatformAdmin: Boolean(platformAdminRow?.is_active),
+    platformAdminRole: platformAdminRow?.is_active ? platformAdminRow.role : null,
+    memberships,
+    activeMembership,
+    activeTenant,
+    branches,
+    activeBranchId,
+    activeBranch,
+  };
+}
+
+export function hasTenantPermission(
+  ctx: ResolvedSessionContext,
+  permissionKey: string
+): boolean {
+  if (!ctx.activeMembership) return false;
+  return ctx.activeMembership.permissions.includes(permissionKey);
+}

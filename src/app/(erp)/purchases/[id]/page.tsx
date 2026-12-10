@@ -1,0 +1,169 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import {
+  formatAmountOnly,
+  formatMoney,
+  JOURNAL_STATUS_LABELS,
+} from "@/lib/accounting/format";
+import {
+  getSessionContext,
+  hasTenantPermission,
+} from "@/lib/auth/session-context";
+import { getPurchaseInvoiceDetail } from "@/lib/commercial/queries";
+
+export default async function PurchaseInvoiceDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return (
+      <Card>
+        <p className="text-sm text-slate-600">يرجى تسجيل الدخول أولًا.</p>
+      </Card>
+    );
+  }
+
+  const detail = await getPurchaseInvoiceDetail(ctx.activeTenant.id, id);
+  if (!detail) notFound();
+
+  const { invoice, lines } = detail;
+  const statusMeta = JOURNAL_STATUS_LABELS[invoice.status] ?? {
+    label: invoice.status,
+    variant: "slate" as const,
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-mono text-xl font-bold text-slate-900 dark:text-slate-100">
+              {invoice.invoice_number ?? "فاتورة مشتريات (مسودة)"}
+            </h1>
+            <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+            <Badge variant="slate">
+              {invoice.payment_mode === "credit" ? "آجل" : "نقدي"}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-slate-500">
+            المورد: {invoice.supplier_name_ar} • التاريخ: {invoice.invoice_date} • المستودع:{" "}
+            {invoice.warehouse_name_ar ?? "—"}
+          </p>
+        </div>
+
+        <Link
+          href="/purchases"
+          className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        >
+          <ArrowRight className="h-4 w-4" />
+          <span>العودة للمشتريات</span>
+        </Link>
+      </div>
+
+      <InvoiceDetailActions
+        mode="purchases"
+        invoiceId={invoice.id}
+        status={invoice.status}
+        invoiceDate={invoice.invoice_date}
+        canPost={hasTenantPermission(ctx, "purchases.post")}
+        canReverse={hasTenantPermission(ctx, "purchases.reverse")}
+      />
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card>
+          <p className="text-xs text-slate-500">الصافي قبل الضريبة</p>
+          <p className="mt-1 font-mono text-lg font-bold tabular-nums">
+            {formatMoney(invoice.subtotal, invoice.currency_code)}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs text-slate-500">الإجمالي شامل الضريبة</p>
+          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-brand-700 dark:text-brand-300">
+            {formatMoney(invoice.grand_total, invoice.currency_code)}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs text-slate-500">الربط المحاسبي (GL)</p>
+          <div className="mt-1.5 flex flex-wrap gap-2 text-xs">
+            {invoice.journal_entry_id ? (
+              <Link
+                href={`/accounting/journals/${invoice.journal_entry_id}`}
+                className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline dark:text-brand-300"
+              >
+                <span>قيد الترحيل</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <span className="text-slate-400">لم يُرحل بعد</span>
+            )}
+            {invoice.reversal_journal_entry_id ? (
+              <Link
+                href={`/accounting/journals/${invoice.reversal_journal_entry_id}`}
+                className="inline-flex items-center gap-1 font-semibold text-amber-700 hover:underline"
+              >
+                <span>القيد العكسي</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            ) : null}
+          </div>
+        </Card>
+      </div>
+
+      <Card>
+        <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-slate-100">
+          بنود فاتورة المشتريات
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-start text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+                <th className="py-2 text-start">#</th>
+                <th className="py-2 text-start">الصنف</th>
+                <th className="py-2 text-end">الكمية</th>
+                <th className="py-2 text-end">تكلفة الوحدة</th>
+                <th className="py-2 text-end">الخصم</th>
+                <th className="py-2 text-end">ضريبة المدخلات</th>
+                <th className="py-2 text-end">الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {lines.map((l) => (
+                <tr key={l.id}>
+                  <td className="py-2.5 font-mono text-slate-400">{l.line_number}</td>
+                  <td className="py-2.5">
+                    <p className="font-medium text-slate-900 dark:text-slate-100">
+                      {l.item_name_ar}
+                    </p>
+                    <p className="font-mono text-[10px] text-slate-500">{l.item_sku}</p>
+                  </td>
+                  <td className="py-2.5 text-end font-mono tabular-nums">
+                    {formatAmountOnly(l.qty)}
+                  </td>
+                  <td className="py-2.5 text-end font-mono tabular-nums">
+                    {formatMoney(l.unit_cost, invoice.currency_code)}
+                  </td>
+                  <td className="py-2.5 text-end font-mono tabular-nums">
+                    {formatMoney(l.discount_amount, invoice.currency_code)}
+                  </td>
+                  <td className="py-2.5 text-end font-mono tabular-nums">
+                    {formatMoney(l.line_tax, invoice.currency_code)} ({l.tax_rate}%)
+                  </td>
+                  <td className="py-2.5 text-end font-mono font-bold tabular-nums">
+                    {formatMoney(l.line_total, invoice.currency_code)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}

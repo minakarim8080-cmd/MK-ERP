@@ -1,0 +1,618 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { recordAuditLog } from "@/lib/audit";
+import {
+  getSessionContext,
+  hasTenantPermission,
+} from "@/lib/auth/session-context";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { AccountTypeCode, JournalSourceModule, NormalBalance } from "@/types";
+
+export interface AccountingActionState {
+  status: "idle" | "success" | "error";
+  message: string | null;
+}
+
+const DEFAULT_NORMAL_BALANCE: Record<AccountTypeCode, NormalBalance> = {
+  asset: "debit",
+  expense: "debit",
+  liability: "credit",
+  equity: "credit",
+  revenue: "credit",
+};
+
+// ----------------------------------------------------------------------------
+// Chart of Accounts Actions
+// ----------------------------------------------------------------------------
+export async function createAccountAction(
+  _prevState: AccountingActionState,
+  formData: FormData
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.coa.manage")) {
+    return { status: "error", message: "ليست لديك صلاحية إدارة شجرة الحسابات." };
+  }
+
+  const accountCode = String(formData.get("account_code") ?? "").trim();
+  const accountNameAr = String(formData.get("account_name_ar") ?? "").trim();
+  const accountNameEn = String(formData.get("account_name_en") ?? "").trim();
+  const accountTypeCode = String(
+    formData.get("account_type_code") ?? "asset"
+  ) as AccountTypeCode;
+  const parentAccountId =
+    String(formData.get("parent_account_id") ?? "").trim() || null;
+  const isPostable = formData.get("is_postable") === "on";
+  const allowManualEntries = formData.get("allow_manual_entries") === "on";
+  const normalBalance =
+    (String(formData.get("normal_balance") ?? "").trim() as NormalBalance) ||
+    DEFAULT_NORMAL_BALANCE[accountTypeCode] ||
+    "debit";
+
+  if (!accountCode || !accountNameAr || !accountNameEn) {
+    return {
+      status: "error",
+      message: "كود الحساب والاسم بالعربية والإنجليزية حقول إلزامية.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: created, error } = await supabase
+    .from("accounts")
+    .insert({
+      tenant_id: ctx.activeTenant.id,
+      account_type_code: accountTypeCode,
+      parent_account_id: parentAccountId,
+      account_code: accountCode,
+      account_name_ar: accountNameAr,
+      account_name_en: accountNameEn,
+      normal_balance: normalBalance,
+      is_postable: isPostable,
+      allow_manual_entries: allowManualEntries,
+      is_active: true,
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    return {
+      status: "error",
+      message:
+        error.code === "23505"
+          ? "كود الحساب مستخدم بالفعل في شجرة الحسابات."
+          : `تعذّر إنشاء الحساب: ${error.message}`,
+    };
+  }
+
+  await recordAuditLog({
+    tenantId: ctx.activeTenant.id,
+    actorUserId: ctx.user.id,
+    actorScope: "tenant",
+    action: "accounting.account_created",
+    entityType: "account",
+    entityId: created.id,
+    metadata: { account_code: accountCode, account_name_ar: accountNameAr },
+  });
+
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/accounts");
+  return { status: "success", message: `تم إنشاء الحساب (${accountCode}) بنجاح.` };
+}
+
+export async function toggleAccountStatusAction(
+  accountId: string,
+  nextActive: boolean
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.coa.manage")) {
+    return { status: "error", message: "ليست لديك صلاحية تعديل الحسابات." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("accounts")
+    .update({ is_active: nextActive })
+    .eq("id", accountId)
+    .eq("tenant_id", ctx.activeTenant.id);
+
+  if (error) {
+    return { status: "error", message: `تعذّر تحديث الحساب: ${error.message}` };
+  }
+
+  await recordAuditLog({
+    tenantId: ctx.activeTenant.id,
+    actorUserId: ctx.user.id,
+    actorScope: "tenant",
+    action: nextActive ? "accounting.account_activated" : "accounting.account_deactivated",
+    entityType: "account",
+    entityId: accountId,
+    metadata: { is_active: nextActive },
+  });
+
+  revalidatePath("/accounting/accounts");
+  return {
+    status: "success",
+    message: nextActive ? "تم تفعيل الحساب." : "تم إيقاف الحساب.",
+  };
+}
+
+// ----------------------------------------------------------------------------
+// Cost Center Actions
+// ----------------------------------------------------------------------------
+export async function createCostCenterAction(
+  _prevState: AccountingActionState,
+  formData: FormData
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.cost_centers.manage")) {
+    return { status: "error", message: "ليست لديك صلاحية إدارة مراكز التكلفة." };
+  }
+
+  const code = String(formData.get("code") ?? "").trim().toUpperCase();
+  const nameAr = String(formData.get("name_ar") ?? "").trim();
+  const nameEn = String(formData.get("name_en") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim() || null;
+
+  if (!code || !nameAr || !nameEn) {
+    return { status: "error", message: "الكود والاسم بالعربية والإنجليزية مطلوبة." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: created, error } = await supabase
+    .from("cost_centers")
+    .insert({
+      tenant_id: ctx.activeTenant.id,
+      code,
+      name_ar: nameAr,
+      name_en: nameEn,
+      description,
+      is_active: true,
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    return {
+      status: "error",
+      message:
+        error.code === "23505"
+          ? "كود مركز التكلفة مستخدم بالفعل."
+          : `تعذّر إنشاء مركز التكلفة: ${error.message}`,
+    };
+  }
+
+  await recordAuditLog({
+    tenantId: ctx.activeTenant.id,
+    actorUserId: ctx.user.id,
+    actorScope: "tenant",
+    action: "accounting.cost_center_created",
+    entityType: "cost_center",
+    entityId: created.id,
+    metadata: { code, name_ar: nameAr },
+  });
+
+  revalidatePath("/cost-centers");
+  revalidatePath("/accounting");
+  return { status: "success", message: `تم إنشاء مركز التكلفة (${code}) بنجاح.` };
+}
+
+export async function toggleCostCenterStatusAction(
+  costCenterId: string,
+  nextActive: boolean
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.cost_centers.manage")) {
+    return { status: "error", message: "ليست لديك صلاحية تعديل مراكز التكلفة." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("cost_centers")
+    .update({ is_active: nextActive })
+    .eq("id", costCenterId)
+    .eq("tenant_id", ctx.activeTenant.id);
+
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+
+  revalidatePath("/cost-centers");
+  return {
+    status: "success",
+    message: nextActive ? "تم تفعيل مركز التكلفة." : "تم إيقاف مركز التكلفة.",
+  };
+}
+
+// ----------------------------------------------------------------------------
+// Fiscal Years & Periods Actions
+// ----------------------------------------------------------------------------
+export async function createFiscalYearAction(
+  _prevState: AccountingActionState,
+  formData: FormData
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.fiscal.manage")) {
+    return { status: "error", message: "ليست لديك صلاحية إنشاء السنوات المالية." };
+  }
+
+  const code = String(formData.get("code") ?? "").trim();
+  const nameAr = String(formData.get("name_ar") ?? "").trim();
+  const startDate = String(formData.get("start_date") ?? "").trim();
+  const endDate = String(formData.get("end_date") ?? "").trim();
+
+  if (!code || !nameAr || !startDate || !endDate) {
+    return { status: "error", message: "جميع حقول السنة المالية مطلوبة." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("create_fiscal_year_with_periods", {
+    p_tenant_id: ctx.activeTenant.id,
+    p_code: code,
+    p_name_ar: nameAr,
+    p_start_date: startDate,
+    p_end_date: endDate,
+  });
+
+  if (error) {
+    return { status: "error", message: `تعذّر إنشاء السنة المالية: ${error.message}` };
+  }
+
+  revalidatePath("/accounting/fiscal-years");
+  revalidatePath("/accounting");
+  return {
+    status: "success",
+    message: `تم إنشاء السنة المالية ${code} مع الفترات الشهرية بنجاح.`,
+  };
+}
+
+export async function closeFiscalPeriodAction(
+  periodId: string
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("close_fiscal_period", {
+    p_period_id: periodId,
+  });
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  revalidatePath("/accounting/fiscal-years");
+  return { status: "success", message: "تم إغلاق الفترة المحاسبية بنجاح." };
+}
+
+export async function reopenFiscalPeriodAction(
+  periodId: string,
+  reason: string
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("reopen_fiscal_period", {
+    p_period_id: periodId,
+    p_reason: reason,
+  });
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  revalidatePath("/accounting/fiscal-years");
+  return { status: "success", message: "تمت إعادة فتح الفترة وتسجيل السبب في سجل التدقيق." };
+}
+
+export async function lockFiscalPeriodAction(
+  periodId: string
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("lock_fiscal_period", {
+    p_period_id: periodId,
+  });
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  revalidatePath("/accounting/fiscal-years");
+  return { status: "success", message: "تم قفل الفترة المحاسبية نهائيًا." };
+}
+
+// ----------------------------------------------------------------------------
+// Journal Entry Creation, Approval, Atomic Posting & Reversal Actions
+// ----------------------------------------------------------------------------
+export interface CreateJournalLineInput {
+  accountId: string;
+  branchId: string | null;
+  costCenterId: string | null;
+  description: string;
+  currencyCode: string;
+  exchangeRate: string;
+  debit: string;
+  credit: string;
+}
+
+export interface CreateJournalInput {
+  entryDate: string;
+  description: string;
+  referenceNumber: string;
+  sourceModule: Extract<JournalSourceModule, "manual" | "opening_balance">;
+  postImmediately: boolean;
+  idempotencyKey: string;
+  lines: CreateJournalLineInput[];
+}
+
+export async function createJournalEntryAction(
+  input: CreateJournalInput
+): Promise<{ ok: boolean; message: string; journalId?: string }> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { ok: false, message: "جلسة غير مصرح بها." };
+  }
+  if (!hasTenantPermission(ctx, "accounting.journals.create")) {
+    return { ok: false, message: "ليست لديك صلاحية إنشاء قيود يومية." };
+  }
+  if (
+    input.postImmediately &&
+    !hasTenantPermission(ctx, "accounting.journals.post")
+  ) {
+    return { ok: false, message: "ليست لديك صلاحية ترحيل القيود اليومية." };
+  }
+
+  if (!input.entryDate || !input.description.trim()) {
+    return { ok: false, message: "تاريخ القيد والبيان العام حقول إلزامية." };
+  }
+
+  if (!Array.isArray(input.lines) || input.lines.length < 2) {
+    return { ok: false, message: "يجب أن يحتوي القيد على سطرين على الأقل." };
+  }
+
+  let sanitizedLines;
+  try {
+    sanitizedLines = input.lines.map((line, index) => {
+      const debitNum = Number(line.debit || 0);
+      const creditNum = Number(line.credit || 0);
+      const rateNum = Number(line.exchangeRate || 1);
+
+      if (!line.accountId) {
+        throw new Error(`يرجى اختيار الحساب في السطر رقم ${index + 1}.`);
+      }
+      if (!Number.isFinite(debitNum) || !Number.isFinite(creditNum) || debitNum < 0 || creditNum < 0) {
+        throw new Error(`المبالغ السالبة غير مسموح بها (السطر رقم ${index + 1}).`);
+      }
+      if (debitNum > 0 && creditNum > 0) {
+        throw new Error(`لا يمكن إدخال مدين ودائن معًا في نفس السطر (السطر رقم ${index + 1}).`);
+      }
+      if (debitNum === 0 && creditNum === 0) {
+        throw new Error(`يجب إدخال قيمة مدين أو دائن أكبر من صفر (السطر رقم ${index + 1}).`);
+      }
+      if (!Number.isFinite(rateNum) || rateNum <= 0) {
+        throw new Error(`سعر الصرف يجب أن يكون أكبر من صفر (السطر رقم ${index + 1}).`);
+      }
+
+      return {
+        tenant_id: ctx.activeTenant!.id,
+        line_number: index + 1,
+        account_id: line.accountId,
+        branch_id: line.branchId || null,
+        cost_center_id: line.costCenterId || null,
+        description: line.description?.trim() || null,
+        currency_code: (line.currencyCode || ctx.activeTenant!.currency_code || "EGP")
+          .trim()
+          .toUpperCase()
+          .slice(0, 3),
+        exchange_rate: rateNum.toFixed(6),
+        debit: debitNum.toFixed(4),
+        credit: creditNum.toFixed(4),
+      };
+    });
+  } catch (validationError) {
+    return {
+      ok: false,
+      message:
+        validationError instanceof Error
+          ? validationError.message
+          : "بيانات سطور القيد غير صالحة.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+
+  // 1. Insert draft header (enforced by RLS + trigger: always status='draft')
+  const { data: createdHeader, error: headerError } = await supabase
+    .from("journal_entries")
+    .insert({
+      tenant_id: ctx.activeTenant.id,
+      entry_date: input.entryDate,
+      description: input.description.trim(),
+      reference_number: input.referenceNumber.trim() || null,
+      source_module: input.sourceModule,
+      status: "draft",
+      created_by: ctx.user.id,
+      idempotency_key: input.idempotencyKey || null,
+    })
+    .select("id")
+    .single();
+
+  if (headerError || !createdHeader) {
+    return {
+      ok: false,
+      message:
+        headerError?.code === "23505"
+          ? "تم إرسال هذا القيد بالفعل (تم منع التكرار)."
+          : `تعذّر حفظ مسودة القيد: ${headerError?.message ?? "خطأ غير متوقع"}`,
+    };
+  }
+
+  // 2. Insert journal lines (trigger computes base_debit/base_credit in NUMERIC)
+  const linesPayload = sanitizedLines.map((l) => ({
+    ...l,
+    journal_entry_id: createdHeader.id,
+  }));
+
+  const { error: linesError } = await supabase
+    .from("journal_entry_lines")
+    .insert(linesPayload);
+
+  if (linesError) {
+    // Clean up orphaned draft header on line validation failure
+    await supabase
+      .from("journal_entries")
+      .delete()
+      .eq("id", createdHeader.id)
+      .eq("tenant_id", ctx.activeTenant.id);
+    return {
+      ok: false,
+      message: `خطأ في سطور القيد: ${linesError.message}`,
+    };
+  }
+
+  // 3. Optionally post atomically through the PostgreSQL posting engine RPC
+  if (input.postImmediately) {
+    const { error: postError } = await supabase.rpc("post_journal_entry", {
+      p_journal_entry_id: createdHeader.id,
+    });
+
+    if (postError) {
+      revalidatePath("/accounting/journals");
+      return {
+        ok: false,
+        journalId: createdHeader.id,
+        message: `تم حفظ القيد كمسودة، لكن فشل الترحيل: ${postError.message}`,
+      };
+    }
+  }
+
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/journals");
+  revalidatePath("/accounting/trial-balance");
+  revalidatePath("/accounting/general-ledger");
+
+  return {
+    ok: true,
+    journalId: createdHeader.id,
+    message: input.postImmediately
+      ? "تم إنشاء القيد وترحيله ذريًا بنجاح."
+      : "تم حفظ مسودة القيد بنجاح.",
+  };
+}
+
+export async function approveJournalEntryAction(
+  journalId: string
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("approve_journal_entry", {
+    p_journal_entry_id: journalId,
+  });
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  revalidatePath(`/accounting/journals/${journalId}`);
+  revalidatePath("/accounting/journals");
+  return { status: "success", message: "تم اعتماد القيد بنجاح." };
+}
+
+export async function postJournalEntryAction(
+  journalId: string
+): Promise<AccountingActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("post_journal_entry", {
+    p_journal_entry_id: journalId,
+  });
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  const entryNumber = Array.isArray(data)
+    ? (data[0]?.entry_number as string | undefined)
+    : undefined;
+
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/journals");
+  revalidatePath(`/accounting/journals/${journalId}`);
+  revalidatePath("/accounting/trial-balance");
+  revalidatePath("/accounting/general-ledger");
+  return {
+    status: "success",
+    message: entryNumber
+      ? `تم ترحيل القيد بنجاح برقم ${entryNumber}.`
+      : "تم ترحيل القيد بنجاح.",
+  };
+}
+
+export async function reverseJournalEntryAction(
+  journalId: string,
+  reversalDate: string,
+  reason: string
+): Promise<{ status: "success" | "error"; message: string; reversalId?: string }> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("reverse_journal_entry", {
+    p_journal_entry_id: journalId,
+    p_reversal_date: reversalDate,
+    p_reason: reason,
+  });
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  const row = Array.isArray(data) ? data[0] : null;
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/journals");
+  revalidatePath(`/accounting/journals/${journalId}`);
+  revalidatePath("/accounting/trial-balance");
+  revalidatePath("/accounting/general-ledger");
+  return {
+    status: "success",
+    reversalId: row?.reversal_entry_id ? String(row.reversal_entry_id) : undefined,
+    message: row?.reversal_entry_number
+      ? `تم عكس القيد وإنشاء القيد العكسي ${row.reversal_entry_number} بنجاح.`
+      : "تم عكس القيد بنجاح.",
+  };
+}
+
+export async function deleteDraftJournalEntryAction(
+  journalId: string
+): Promise<void> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.activeTenant) return;
+
+  const supabase = await createSupabaseServerClient();
+  await supabase
+    .from("journal_entries")
+    .delete()
+    .eq("id", journalId)
+    .eq("tenant_id", ctx.activeTenant.id)
+    .eq("status", "draft");
+
+  revalidatePath("/accounting/journals");
+  redirect("/accounting/journals");
+}
