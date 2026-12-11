@@ -50,6 +50,7 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
   "/reports": { ar: "التقارير والتحليلات", en: "Reports & Analytics" },
   "/audit-log": { ar: "سجل التدقيق والرقابة", en: "Audit Log" },
   "/settings/company": { ar: "إعدادات الشركة", en: "Company Settings" },
+  "/settings/billing": { ar: "الاشتراك والفوترة", en: "Subscription & Billing" },
   "/settings/tax-eta": {
     ar: "الضرائب والفاتورة الإلكترونية (ETA)",
     en: "Tax & ETA e-Invoicing",

@@ -257,25 +257,45 @@ export function OnboardingWizard({ plans, userEmail }: OnboardingWizardProps) {
                     <span>حتى {plan.max_users} مستخدم</span>
                     <span>•</span>
                     <span className="font-mono">
-                      {Number(plan.monthly_price_egp ?? 0).toFixed(0)} EGP / شهر
+                      {Number(plan.monthly_price_egp ?? 0).toFixed(0)} {plan.currency_code ?? "EGP"} / شهر
+                      {plan.annual_price_egp
+                        ? ` (${Number(plan.annual_price_egp).toFixed(0)} سنويًا)`
+                        : ""}
                     </span>
                   </div>
                 </button>
               );
             })}
 
-            <button
-              type="submit"
-              disabled={isPending}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
-            >
-              <Rocket className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {isPending
-                  ? "جاري تأسيس الشركة والأدوار..."
-                  : "تأسيس الشركة وبدء الفترة التجريبية"}
-              </span>
-            </button>
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:bg-slate-800/60 dark:text-slate-400">
+              بالبدء، تُنشأ شركتك مجانًا طوال الفترة التجريبية الموضحة لكل باقة، دون خصم تلقائي أثناء التجربة، ويمكنك الترقية أو الإلغاء في أي وقت من صفحة الاشتراك والفوترة.
+            </p>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="submit"
+                name="next_step"
+                value="dashboard"
+                disabled={isPending}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
+              >
+                <Rocket className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {isPending
+                    ? "جاري التأسيس..."
+                    : "تأسيس الشركة وبدء التجربة"}
+                </span>
+              </button>
+              <button
+                type="submit"
+                name="next_step"
+                value="billing"
+                disabled={isPending}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-300 bg-brand-50 px-4 py-3 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100 disabled:opacity-50 dark:border-brand-700 dark:bg-brand-950/40 dark:text-brand-200"
+              >
+                <span>تأسيس والمتابعة للدفع (Sandbox)</span>
+              </button>
+            </div>
           </div>
         </Card>
       </div>

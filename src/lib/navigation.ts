@@ -377,6 +377,14 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         requiredPermission: "tenant.read",
       },
       {
+        id: "settings-billing",
+        label: "الاشتراك والفوترة",
+        labelEn: "Subscription & Billing",
+        href: "/settings/billing",
+        icon: "CreditCard",
+        requiredPermission: "tenant.read",
+      },
+      {
         id: "settings-tax-eta",
         label: "الضرائب والفاتورة الإلكترونية (ETA)",
         labelEn: "Egyptian Tax & ETA",

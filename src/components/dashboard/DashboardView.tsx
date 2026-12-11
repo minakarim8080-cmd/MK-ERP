@@ -34,7 +34,9 @@ const SUBSCRIPTION_LABELS: Record<string, string> = {
   trial: "فترة تجريبية",
   active: "نشط",
   past_due: "متأخر السداد",
+  grace_period: "مهلة سماح",
   suspended: "موقوف",
+  canceled: "ملغى",
   archived: "مؤرشف",
 };
 

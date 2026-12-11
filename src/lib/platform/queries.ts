@@ -2,6 +2,7 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
+  PlatformBillingOverviewMetrics,
   PlatformSystemHealth,
   PlatformTenantUsageRow,
   SubscriptionEventRecord,
@@ -68,4 +69,26 @@ export async function getSubscriptionEvents(
       plan_name_ar: planRef?.name_ar ?? null,
     };
   });
+}
+
+export async function getPlatformBillingOverview(): Promise<PlatformBillingOverviewMetrics | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("get_platform_billing_overview");
+  const raw = data as Record<string, unknown> | null;
+  if (!raw) return null;
+
+  return {
+    mrr_egp: Number(raw.mrr_egp ?? 0),
+    arr_egp: Number(raw.arr_egp ?? 0),
+    collected_30d_egp: Number(raw.collected_30d_egp ?? 0),
+    total_collected_egp: Number(raw.total_collected_egp ?? 0),
+    open_invoices_count: Number(raw.open_invoices_count ?? 0),
+    open_invoices_egp: Number(raw.open_invoices_egp ?? 0),
+    failed_invoices_count: Number(raw.failed_invoices_count ?? 0),
+    dunning_tenants_count: Number(raw.dunning_tenants_count ?? 0),
+    suspended_tenants_count: Number(raw.suspended_tenants_count ?? 0),
+    canceled_tenants_count: Number(raw.canceled_tenants_count ?? 0),
+    invalid_webhooks_count: Number(raw.invalid_webhooks_count ?? 0),
+    processed_webhooks_count: Number(raw.processed_webhooks_count ?? 0),
+  };
 }

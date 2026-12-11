@@ -32,7 +32,7 @@ export default async function OnboardingPage() {
   const { data } = await supabase
     .from("subscription_plans")
     .select(
-      "id, code, name, name_ar, description_ar, max_branches, max_users, trial_days, monthly_price_egp, features, is_active"
+      "id, code, name, name_ar, description_ar, max_branches, max_users, trial_days, monthly_price_egp, annual_price_egp, currency_code, grace_period_days, allowed_modules, features, is_active"
     )
     .eq("is_active", true)
     .order("max_branches", { ascending: true });

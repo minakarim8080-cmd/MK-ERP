@@ -19,7 +19,7 @@ export default async function PlatformTenantsPage() {
     supabase
       .from("subscription_plans")
       .select(
-        "id, code, name, name_ar, description_ar, max_branches, max_users, trial_days, monthly_price_egp, features, is_active"
+        "id, code, name, name_ar, description_ar, max_branches, max_users, trial_days, monthly_price_egp, annual_price_egp, currency_code, billing_interval, grace_period_days, allowed_modules, version_number, features, is_active"
       )
       .order("max_branches", { ascending: true }),
   ]);

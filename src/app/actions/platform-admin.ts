@@ -324,3 +324,122 @@ export async function manageTenantSubscriptionAction(
     message: "تم تحديث باقة الاشتراك والحدود وتسجيل الحدث بنجاح.",
   };
 }
+
+export async function upsertSubscriptionPlanAction(input: {
+  planId: string | null;
+  code: string;
+  name: string;
+  nameAr: string;
+  descriptionAr: string;
+  monthlyPriceEgp: number;
+  annualPriceEgp: number;
+  currencyCode: string;
+  billingInterval: "monthly" | "annual";
+  trialDays: number;
+  gracePeriodDays: number;
+  maxBranches: number;
+  maxUsers: number;
+  allowedModules: string[];
+  isActive: boolean;
+  changeReason: string;
+}): Promise<PlatformActionState> {
+  const ctx = await getSessionContext();
+  if (
+    !ctx.isAuthenticated ||
+    !ctx.user ||
+    !ctx.isPlatformAdmin ||
+    (ctx.platformAdminRole !== "super_admin" &&
+      ctx.platformAdminRole !== "billing_admin")
+  ) {
+    return {
+      status: "error",
+      message:
+        "غير مصرح: تعديل الباقات والأسعار مقصور على (super_admin / billing_admin) فقط.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("platform_upsert_subscription_plan", {
+    p_plan_id: input.planId,
+    p_code: input.code,
+    p_name: input.name,
+    p_name_ar: input.nameAr,
+    p_description_ar: input.descriptionAr || null,
+    p_monthly_price_egp: input.monthlyPriceEgp,
+    p_annual_price_egp: input.annualPriceEgp,
+    p_currency_code: input.currencyCode || "EGP",
+    p_billing_interval: input.billingInterval,
+    p_trial_days: Math.floor(input.trialDays),
+    p_grace_period_days: Math.floor(input.gracePeriodDays),
+    p_max_branches: Math.floor(input.maxBranches),
+    p_max_users: Math.floor(input.maxUsers),
+    p_allowed_modules: input.allowedModules,
+    p_features: [],
+    p_is_active: input.isActive,
+    p_change_reason:
+      input.changeReason.trim() || "تحديث كتالوج الباقات من لوحة إدارة المنصة",
+  });
+
+  if (error) {
+    return {
+      status: "error",
+      message: `تعذّر حفظ الباقة: ${error.message}`,
+    };
+  }
+
+  revalidatePath("/platform");
+  revalidatePath("/platform/plans");
+  revalidatePath("/platform/tenants");
+  revalidatePath("/platform/audit");
+  revalidatePath("/settings/billing");
+  revalidatePath("/onboarding");
+
+  return {
+    status: "success",
+    message:
+      "تم حفظ الباقة وتسجيل إصدار التسعير التاريخي غير القابل للتعديل بنجاح.",
+  };
+}
+
+export async function runPlatformDunningSweepAction(): Promise<PlatformActionState> {
+  const ctx = await getSessionContext();
+  if (
+    !ctx.isAuthenticated ||
+    !ctx.user ||
+    !ctx.isPlatformAdmin ||
+    (ctx.platformAdminRole !== "super_admin" &&
+      ctx.platformAdminRole !== "billing_admin")
+  ) {
+    return {
+      status: "error",
+      message:
+        "غير مصرح: تشغيل فحص التحصيل وتعليق المتأخرين مقصور على (super_admin / billing_admin).",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("evaluate_tenant_dunning_escalation", {
+    p_tenant_id: null,
+  });
+
+  if (error) {
+    return {
+      status: "error",
+      message: `تعذّر تنفيذ فحص التحصيل: ${error.message}`,
+    };
+  }
+
+  const suspendedCount = Number(data ?? 0);
+  revalidatePath("/platform");
+  revalidatePath("/platform/plans");
+  revalidatePath("/platform/tenants");
+  revalidatePath("/platform/audit");
+
+  return {
+    status: "success",
+    message:
+      suspendedCount > 0
+        ? `تم تعليق ${suspendedCount} شركة انتهت مهلة السماح الخاصة بها تلقائيًا.`
+        : "لا توجد شركات انتهت مهلة السماح الخاصة بها حاليًا.",
+  };
+}

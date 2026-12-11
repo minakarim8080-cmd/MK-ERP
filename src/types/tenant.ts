@@ -2,7 +2,9 @@ export type SubscriptionStatus =
   | "trial"
   | "active"
   | "past_due"
+  | "grace_period"
   | "suspended"
+  | "canceled"
   | "archived";
 
 export type PlatformAdminRole =
@@ -24,7 +26,15 @@ export interface SubscriptionPlanRecord {
   max_users: number;
   trial_days: number;
   monthly_price_egp: number;
-  features: Record<string, unknown>;
+  annual_price_egp?: number;
+  setup_fee_egp?: number;
+  currency_code?: string;
+  billing_interval?: "monthly" | "annual";
+  grace_period_days?: number;
+  allowed_modules?: string[];
+  version_number?: number;
+  price_effective_from?: string;
+  features: Record<string, unknown> | string[];
   is_active: boolean;
 }
 
@@ -60,6 +70,16 @@ export interface TenantRecord {
   timezone: string;
   is_active: boolean;
   created_at: string;
+  billing_cycle?: "monthly" | "annual";
+  current_period_start?: string | null;
+  current_period_end?: string | null;
+  grace_ends_at?: string | null;
+  canceled_at?: string | null;
+  cancel_at_period_end?: boolean;
+  locked_price_egp?: number | null;
+  locked_plan_version?: number | null;
+  billing_email?: string | null;
+  billing_phone?: string | null;
   settings?: TenantSettingsRecord;
   plan?: Pick<SubscriptionPlanRecord, "code" | "name" | "name_ar"> | null;
 }
@@ -112,7 +132,16 @@ export interface SubscriptionEventRecord {
     | "status_changed"
     | "quota_adjusted"
     | "renewed"
-    | "suspended";
+    | "suspended"
+    | "checkout_started"
+    | "checkout_completed"
+    | "payment_failed"
+    | "grace_started"
+    | "canceled"
+    | "reactivated"
+    | "invoice_issued"
+    | "refunded"
+    | string;
   plan_id: string | null;
   previous_status: string | null;
   new_status: string | null;

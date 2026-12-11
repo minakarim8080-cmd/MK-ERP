@@ -50,6 +50,7 @@ export async function onboardNewTenantAction(
   const branchNameEn =
     String(formData.get("branch_name_en") ?? "").trim() || "Main Branch";
   const planCode = String(formData.get("plan_code") ?? "business").trim();
+  const nextDestination = String(formData.get("next_step") ?? "dashboard").trim();
   const currencyCode = String(formData.get("currency_code") ?? "EGP")
     .trim()
     .toUpperCase();
@@ -102,5 +103,5 @@ export async function onboardNewTenantAction(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(nextDestination === "billing" ? "/settings/billing?welcome=1" : "/");
 }

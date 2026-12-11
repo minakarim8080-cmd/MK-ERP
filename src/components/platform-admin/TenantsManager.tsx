@@ -30,7 +30,9 @@ const SUBSCRIPTION_META: Record<
   trial: { label: "تجريبي", variant: "amber" },
   active: { label: "نشط", variant: "emerald" },
   past_due: { label: "متأخر السداد", variant: "rose" },
+  grace_period: { label: "مهلة سماح", variant: "amber" },
   suspended: { label: "موقوف", variant: "rose" },
+  canceled: { label: "ملغى", variant: "rose" },
   archived: { label: "مؤرشف", variant: "slate" },
 };
 
@@ -250,7 +252,9 @@ export function TenantsManager({ tenants, plans }: TenantsManagerProps) {
                   <option value="trial">تجريبي (trial)</option>
                   <option value="active">نشط (active)</option>
                   <option value="past_due">متأخر السداد (past_due)</option>
+                  <option value="grace_period">مهلة سماح (grace_period)</option>
                   <option value="suspended">موقوف (suspended)</option>
+                  <option value="canceled">ملغى (canceled)</option>
                   <option value="archived">مؤرشف (archived)</option>
                 </select>
               </div>

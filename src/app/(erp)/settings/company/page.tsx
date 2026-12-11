@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CompanyProfileForm } from "@/components/tenant-admin/CompanyProfileForm";
 import { TaxAndCompliancePanel } from "@/components/tenant-admin/TaxAndCompliancePanel";
 import { Badge } from "@/components/ui/Badge";
@@ -128,6 +129,14 @@ export default async function CompanySettingsPage() {
               <dd className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                 {usedUsers} / {tenant.max_users}
               </dd>
+            </div>
+            <div className="pt-3">
+              <Link
+                href="/settings/billing"
+                className="flex w-full items-center justify-center rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-800"
+              >
+                إدارة الباقة والفوترة والترقية
+              </Link>
             </div>
           </dl>
         </Card>

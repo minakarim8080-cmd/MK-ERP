@@ -40,6 +40,16 @@ interface RawTenant {
   currency_code: string;
   locale: "ar" | "en";
   timezone: string;
+  billing_cycle?: "monthly" | "annual";
+  current_period_start?: string | null;
+  current_period_end?: string | null;
+  grace_ends_at?: string | null;
+  canceled_at?: string | null;
+  cancel_at_period_end?: boolean;
+  locked_price_egp?: number | null;
+  locked_plan_version?: number | null;
+  billing_email?: string | null;
+  billing_phone?: string | null;
   settings: TenantSettingsRecord | null;
   is_active: boolean;
   created_at: string;
@@ -110,18 +120,43 @@ function evaluateSubscriptionAccess(tenant: TenantRecord | null): {
   if (!tenant) {
     return { isTenantWritable: true, subscriptionWarning: null };
   }
-  if (!tenant.is_active || tenant.subscription_status === "suspended") {
+  if (
+    !tenant.is_active ||
+    tenant.subscription_status === "suspended" ||
+    tenant.subscription_status === "canceled" ||
+    tenant.subscription_status === "archived"
+  ) {
     return {
       isTenantWritable: false,
       subscriptionWarning:
-        "تم تعليق اشتراك هذه الشركة مؤقتًا — القراءة متاحة فقط حتى إعادة التفعيل أو التجديد.",
+        tenant.subscription_status === "canceled"
+          ? "تم إلغاء اشتراك هذه الشركة — وضع القراءة وتصدير البيانات والفوترة متاح فقط حتى إعادة التفعيل من صفحة الاشتراك."
+          : "تم تعليق اشتراك هذه الشركة مؤقتًا — القراءة وتصدير البيانات والفوترة متاحة فقط حتى إعادة التفعيل أو السداد.",
+    };
+  }
+  if (tenant.subscription_status === "grace_period") {
+    const expired =
+      tenant.grace_ends_at &&
+      new Date(tenant.grace_ends_at).getTime() <= Date.now();
+    if (expired) {
+      return {
+        isTenantWritable: false,
+        subscriptionWarning:
+          "انتهت مهلة السماح الخاصة بالفوترة — تم قفل إنشاء المستندات الجديدة حتى سداد الفاتورة من صفحة الاشتراك.",
+      };
+    }
+    return {
+      isTenantWritable: true,
+      subscriptionWarning: tenant.grace_ends_at
+        ? `الشركة في مهلة سماح سداد تنتهي في ${new Date(tenant.grace_ends_at).toLocaleDateString("ar-EG")} — يرجى إتمام الدفع من صفحة الفوترة لتجنب الإيقاف.`
+        : "الشركة في مهلة سماح سداد — يرجى إتمام الدفع من صفحة الفوترة لتجنب الإيقاف.",
     };
   }
   if (tenant.subscription_status === "past_due") {
     return {
-      isTenantWritable: false,
+      isTenantWritable: true,
       subscriptionWarning:
-        "توجد مستحقات اشتراك متأخرة على هذه الشركة — يرجى مراجعة الفوترة أو إدارة المنصة لتجنب إيقاف العمليات.",
+        "توجد مستحقات اشتراك متأخرة على هذه الشركة — يرجى مراجعة صفحة الاشتراك والفوترة لتجنب إيقاف العمليات.",
     };
   }
   if (
@@ -132,7 +167,7 @@ function evaluateSubscriptionAccess(tenant: TenantRecord | null): {
     return {
       isTenantWritable: false,
       subscriptionWarning:
-        "انتهت الفترة التجريبية لهذه الشركة — يرجى الترقية أو التجديد لاستئناف العمليات.",
+        "انتهت الفترة التجريبية لهذه الشركة — يرجى الترقية أو التجديد من صفحة الفوترة لاستئناف العمليات.",
     };
   }
   return { isTenantWritable: true, subscriptionWarning: null };
@@ -206,6 +241,16 @@ export const getSessionContext = cache(
           currency_code,
           locale,
           timezone,
+          billing_cycle,
+          current_period_start,
+          current_period_end,
+          grace_ends_at,
+          canceled_at,
+          cancel_at_period_end,
+          locked_price_egp,
+          locked_plan_version,
+          billing_email,
+          billing_phone,
           settings,
           is_active,
           created_at,
@@ -269,6 +314,17 @@ export const getSessionContext = cache(
         currency_code: tenantRaw.currency_code,
         locale: tenantRaw.locale,
         timezone: tenantRaw.timezone,
+        billing_cycle: tenantRaw.billing_cycle,
+        current_period_start: tenantRaw.current_period_start,
+        current_period_end: tenantRaw.current_period_end,
+        grace_ends_at: tenantRaw.grace_ends_at,
+        canceled_at: tenantRaw.canceled_at,
+        cancel_at_period_end: tenantRaw.cancel_at_period_end,
+        locked_price_egp:
+          tenantRaw.locked_price_egp != null ? Number(tenantRaw.locked_price_egp) : null,
+        locked_plan_version: tenantRaw.locked_plan_version ?? null,
+        billing_email: tenantRaw.billing_email ?? null,
+        billing_phone: tenantRaw.billing_phone ?? null,
         settings: (tenantRaw.settings ?? {}) as TenantSettingsRecord,
         is_active: tenantRaw.is_active,
         created_at: tenantRaw.created_at,

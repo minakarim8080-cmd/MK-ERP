@@ -14,9 +14,11 @@ import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactio
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import {
+  getPlatformBillingOverview,
   getPlatformSystemHealth,
   getSubscriptionEvents,
 } from "@/lib/platform/queries";
+import { formatMoney } from "@/lib/accounting/format";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AuditLogRecord } from "@/types";
@@ -32,6 +34,14 @@ const EVENT_LABELS: Record<string, string> = {
   quota_adjusted: "تعديل الحدود",
   renewed: "تجديد / تفعيل",
   suspended: "إيقاف مؤقت",
+  checkout_started: "بدء دفع",
+  checkout_completed: "اكتمال دفع",
+  payment_failed: "فشل سداد",
+  grace_started: "بدء مهلة سماح",
+  canceled: "إلغاء اشتراك",
+  reactivated: "إعادة تفعيل",
+  invoice_issued: "إصدار فاتورة",
+  refunded: "استرداد",
 };
 
 export default async function PlatformOverviewPage() {
@@ -39,20 +49,22 @@ export default async function PlatformOverviewPage() {
 
   const supabase = await createSupabaseServerClient();
 
-  const [health, subEvents, plansRes, auditRes] = await Promise.all([
-    getPlatformSystemHealth(),
-    getSubscriptionEvents(8),
-    supabase
-      .from("subscription_plans")
-      .select("id", { count: "exact", head: true }),
-    supabase
-      .from("audit_logs")
-      .select(
-        "id, tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata, created_at"
-      )
-      .order("created_at", { ascending: false })
-      .limit(10),
-  ]);
+  const [health, billingOverview, subEvents, plansRes, auditRes] =
+    await Promise.all([
+      getPlatformSystemHealth(),
+      getPlatformBillingOverview(),
+      getSubscriptionEvents(8),
+      supabase
+        .from("subscription_plans")
+        .select("id", { count: "exact", head: true }),
+      supabase
+        .from("audit_logs")
+        .select(
+          "id, tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata, created_at"
+        )
+        .order("created_at", { ascending: false })
+        .limit(10),
+    ]);
 
   const dbSizeMb = health
     ? (health.db_size_bytes / (1024 * 1024)).toFixed(2)
@@ -85,9 +97,9 @@ export default async function PlatformOverviewPage() {
       href: "/platform/audit",
     },
     {
-      label: "باقات الاشتراك المعرّفة",
-      value: plansRes.count ?? 0,
-      sub: "جاهزية SaaS متكاملة للخطط والحدود",
+      label: "الإيراد الشهري المتكرر (MRR)",
+      value: `${formatMoney(billingOverview?.mrr_egp ?? 0)} EGP`,
+      sub: `التحصيل (30ي): ${formatMoney(billingOverview?.collected_30d_egp ?? 0)} • باقات: ${plansRes.count ?? 0}`,
       icon: CreditCard,
       href: "/platform/plans",
     },
