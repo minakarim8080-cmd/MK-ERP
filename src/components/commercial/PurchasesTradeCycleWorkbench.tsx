@@ -136,7 +136,7 @@ export function PurchasesTradeCycleWorkbench({
       .filter((l) => l.qty > 0);
 
     if (lines.length === 0) {
-      pushToast({ title: "مكتمل", description: "تم استلام كامل أمر الشراء بالفعل.", variant: "warning" });
+      pushToast({ title: "مكتمل", description: "تم استلام كامل أمر الشراء بالفعل.", variant: "info" });
       return;
     }
 

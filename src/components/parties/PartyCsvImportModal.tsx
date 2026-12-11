@@ -120,7 +120,7 @@ export function PartyCsvImportModal({ partyType }: PartyCsvImportModalProps) {
       pushToast({
         title: dryRun ? "نتيجة الفحص الأولي" : "تم الاستيراد بنجاح",
         description: res.message,
-        variant: res.data && res.data.error_rows > 0 ? "warning" : "success",
+        variant: res.data && res.data.error_rows > 0 ? "info" : "success",
       });
       if (!dryRun && res.data && res.data.error_rows === 0 && res.data.inserted_count > 0) {
         setOpen(false);

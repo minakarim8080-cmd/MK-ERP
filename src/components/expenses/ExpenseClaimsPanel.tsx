@@ -121,7 +121,7 @@ export function ExpenseClaimsPanel({
       decision === "reject"
         ? window.prompt("أدخل سبب الرفض (3 أحرف على الأقل):") ?? ""
         : undefined;
-    if (decision === "reject" && reason.trim().length < 3) return;
+    if (decision === "reject" && (!reason || reason.trim().length < 3)) return;
 
     startTransition(async () => {
       const res = await decideExpenseClaimAction({ claimId, decision, reason });

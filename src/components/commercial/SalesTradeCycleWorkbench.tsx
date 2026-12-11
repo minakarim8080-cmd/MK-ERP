@@ -232,7 +232,7 @@ export function SalesTradeCycleWorkbench({
       .filter((l) => l.qty > 0);
 
     if (remainingLines.length === 0) {
-      pushToast({ title: "مكتمل", description: "تم تسليم كافة كميات الأمر مسبقًا.", variant: "warning" });
+      pushToast({ title: "مكتمل", description: "تم تسليم كافة كميات الأمر مسبقًا.", variant: "info" });
       return;
     }
 

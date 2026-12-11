@@ -1,6 +1,4 @@
-import type { ItemTrackingMode } from "./commercial";
-
-export type PartyType = "customer" | "supplier";
+import type { PartyType } from "./parties";
 
 export interface PartyCsvImportRow {
   row_number?: number;
@@ -295,5 +293,3 @@ export type AccessNoticeVariant =
   | "read_only_subscription"
   | "closed_period"
   | "empty_module";
-
-export type { ItemTrackingMode };
