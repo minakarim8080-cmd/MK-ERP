@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/parties";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { PartyCsvImportModal } from "@/components/parties/PartyCsvImportModal";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { formatMoney } from "@/lib/accounting/format";
 import type { AccountRecord, SupplierRecord } from "@/types";
@@ -110,7 +111,12 @@ export function SuppliersManager({
         <CardHeader
           title="دليل الموردين والمصانع (Suppliers Directory)"
           subtitle="أرصدة الموردين مشتقة لحظيًا من القيود والسندات المرحّلة"
-          action={<Badge variant="brand">{suppliers.length} مورد</Badge>}
+          action={
+            <div className="flex items-center gap-2">
+              {canManage ? <PartyCsvImportModal partyType="supplier" /> : null}
+              <Badge variant="brand">{suppliers.length} مورد</Badge>
+            </div>
+          }
         />
         <DataTable
           rows={suppliers}

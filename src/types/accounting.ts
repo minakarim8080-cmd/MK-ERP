@@ -17,7 +17,16 @@ export type JournalSourceModule =
   | "manual"
   | "opening_balance"
   | "reversal"
-  | "system";
+  | "system"
+  | "treasury"
+  | "sales"
+  | "purchases"
+  | "inventory"
+  | "pos"
+  | "expenses"
+  | "payroll"
+  | "fx_revaluation"
+  | "bank_reconciliation";
 
 export interface AccountTypeRecord {
   code: AccountTypeCode;

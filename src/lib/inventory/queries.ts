@@ -44,7 +44,7 @@ export async function getItemsCatalog(tenantId: string): Promise<ItemRecord[]> {
     supabase
       .from("items")
       .select(
-        "id, tenant_id, category_id, base_uom_id, sku, barcode, name_ar, name_en, item_type, valuation_method, default_sale_price, default_purchase_cost, default_tax_rate, min_stock_level, inventory_gl_account_id, cogs_gl_account_id, sales_gl_account_id, is_active, notes"
+        "id, tenant_id, category_id, base_uom_id, sku, barcode, name_ar, name_en, item_type, valuation_method, tracking_mode, has_expiry, default_sale_price, default_purchase_cost, default_tax_rate, min_stock_level, inventory_gl_account_id, cogs_gl_account_id, sales_gl_account_id, is_active, notes"
       )
       .eq("tenant_id", tenantId)
       .order("sku", { ascending: true }),

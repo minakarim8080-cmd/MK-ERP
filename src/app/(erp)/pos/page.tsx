@@ -78,6 +78,7 @@ export default async function PosPage() {
         canManageTerminals={hasTenantPermission(ctx, "pos.terminals.manage")}
         canManageShifts={hasTenantPermission(ctx, "pos.shifts.manage")}
         canCheckout={hasTenantPermission(ctx, "pos.checkout")}
+        canVoid={hasTenantPermission(ctx, "pos.void")}
       />
     </div>
   );

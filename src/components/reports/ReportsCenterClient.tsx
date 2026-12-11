@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  Activity,
   Building2,
   CheckCircle2,
   Landmark,
@@ -18,6 +19,7 @@ import type {
   BranchComparisonRow,
   CashFlowRow,
   IncomeStatementRow,
+  TenantOperationsHealthSummary,
 } from "@/types";
 
 interface ReportsCenterClientProps {
@@ -28,6 +30,7 @@ interface ReportsCenterClientProps {
   balanceSheet: BalanceSheetRow[];
   cashFlow: CashFlowRow[];
   branchComparison: BranchComparisonRow[];
+  operationsHealth?: TenantOperationsHealthSummary | null;
 }
 
 export function ReportsCenterClient({
@@ -38,8 +41,9 @@ export function ReportsCenterClient({
   balanceSheet,
   cashFlow,
   branchComparison,
+  operationsHealth,
 }: ReportsCenterClientProps) {
-  const [tab, setTab] = useState<"is" | "bs" | "cf" | "branches">("is");
+  const [tab, setTab] = useState<"is" | "bs" | "cf" | "branches" | "ops">("is");
 
   const revenues = incomeStatement.filter((r) => r.account_type_code === "revenue");
   const expenses = incomeStatement.filter((r) => r.account_type_code === "expense");
@@ -321,6 +325,7 @@ export function ReportsCenterClient({
             { id: "bs", label: "المركز المالي (IAS 1 Balance Sheet)", icon: Scale },
             { id: "cf", label: "التدفقات النقدية (IAS 7 Cash Flow)", icon: Landmark },
             { id: "branches", label: "مقارنة أداء الفروع", icon: Building2 },
+            { id: "ops", label: "صحة العمليات وسجل التصدير", icon: Activity },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -450,6 +455,107 @@ export function ReportsCenterClient({
             emptyMessage="لا توجد بيانات فروع متاحة للمقارنة."
           />
         </Card>
+      ) : null}
+
+      {tab === "ops" ? (
+        <div className="space-y-4">
+          {operationsHealth ? (
+            <>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                <Card>
+                  <p className="text-[11px] text-slate-500">ETA مرفوض / معلّق</p>
+                  <p className="mt-1 font-mono text-xl font-bold text-rose-700 dark:text-rose-400">
+                    {operationsHealth.eta_failed_or_retry_count}
+                  </p>
+                </Card>
+                <Card>
+                  <p className="text-[11px] text-slate-500">تسويات بنكية مفتوحة</p>
+                  <p className="mt-1 font-mono text-xl font-bold text-amber-700 dark:text-amber-400">
+                    {operationsHealth.unreconciled_bank_imports_count}
+                  </p>
+                </Card>
+                <Card>
+                  <p className="text-[11px] text-slate-500">تحويلات بالطريق</p>
+                  <p className="mt-1 font-mono text-xl font-bold text-brand-700 dark:text-brand-300">
+                    {operationsHealth.in_transit_transfers_count}
+                  </p>
+                </Card>
+                <Card>
+                  <p className="text-[11px] text-slate-500">مطالبات مصروفات معلقة</p>
+                  <p className="mt-1 font-mono text-xl font-bold">
+                    {operationsHealth.pending_expense_claims_count}
+                  </p>
+                </Card>
+                <Card>
+                  <p className="text-[11px] text-slate-500">ورديات POS مفتوحة</p>
+                  <p className="mt-1 font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400">
+                    {operationsHealth.open_pos_shifts_count}
+                  </p>
+                </Card>
+                <Card>
+                  <p className="text-[11px] text-slate-500">جرد فعلي غير مرحّل</p>
+                  <p className="mt-1 font-mono text-xl font-bold">
+                    {operationsHealth.draft_stocktakes_count}
+                  </p>
+                </Card>
+              </div>
+
+              <Card>
+                <div className="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    أحدث عمليات تصدير التقارير الموثّقة في سجل التدقيق
+                  </h3>
+                </div>
+                <div className="overflow-x-auto p-4">
+                  <table className="w-full text-start text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+                        <th className="py-2 text-start">الوقت</th>
+                        <th className="py-2 text-start">المستخدم</th>
+                        <th className="py-2 text-start">التقرير</th>
+                        <th className="py-2 text-center">الصيغة</th>
+                        <th className="py-2 text-end">الصفوف</th>
+                        <th className="py-2 text-end">Correlation ID</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {operationsHealth.recent_exports.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-6 text-center text-slate-400">
+                            لم يتم تسجيل عمليات تصدير بعد.
+                          </td>
+                        </tr>
+                      ) : (
+                        operationsHealth.recent_exports.map((ex) => (
+                          <tr key={ex.id}>
+                            <td className="py-2 font-mono text-[11px]">
+                              {ex.created_at.slice(0, 16).replace("T", " ")}
+                            </td>
+                            <td className="py-2 font-semibold">{ex.actor_name}</td>
+                            <td className="py-2 font-mono">{ex.report_key}</td>
+                            <td className="py-2 text-center">
+                              <Badge variant="slate">{ex.format.toUpperCase()}</Badge>
+                            </td>
+                            <td className="py-2 text-end font-mono">{ex.row_count}</td>
+                            <td className="py-2 text-end font-mono text-[10px] text-slate-400">
+                              {ex.correlation_id ?? "—"}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </>
+          ) : (
+            <Card>
+              <p className="p-6 text-center text-xs text-slate-500">
+                بيانات صحة العمليات غير متاحة لصلاحيتك الحالية.
+              </p>
+            </Card>
+          )}
+        </div>
       ) : null}
     </div>
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { CreditCard, FileBadge2, Percent, Plus, Save } from "lucide-react";
+import Link from "next/link";
+import { CreditCard, ExternalLink, FileBadge2, Percent, Plus, Save } from "lucide-react";
 import {
   createTaxRateAction,
   type CommercialActionState,
@@ -138,7 +139,16 @@ export function TaxAndCompliancePanel({
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 جاهزية الربط مع منظومة الفاتورة الإلكترونية (ETA Readiness)
               </p>
-              <Badge variant="amber">وضع التجهيز فقط</Badge>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/settings/tax-eta"
+                  className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-50"
+                >
+                  <span>مركز الضرائب وETA الكامل</span>
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+                <Badge variant="amber">وضع التجهيز فقط</Badge>
+              </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>

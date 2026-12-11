@@ -9,6 +9,7 @@ import {
   getCashFlowReport,
   getIncomeStatementReport,
 } from "@/lib/reports/queries";
+import { getTenantOperationsHealth } from "@/lib/operations/phase4-queries";
 
 export const metadata: Metadata = {
   title: "مركز التقارير المالية والتحليلات (IFRS)",
@@ -37,12 +38,13 @@ export default async function ReportsPage({
   const toDate = sp.to || today;
   const tenantId = ctx.activeTenant.id;
 
-  const [incomeStatement, balanceSheet, cashFlow, branchComparison] =
+  const [incomeStatement, balanceSheet, cashFlow, branchComparison, operationsHealth] =
     await Promise.all([
       getIncomeStatementReport(tenantId, fromDate, toDate, ctx.activeBranchId),
       getBalanceSheetReport(tenantId, toDate, ctx.activeBranchId),
       getCashFlowReport(tenantId, fromDate, toDate, ctx.activeBranchId),
       getBranchComparisonReport(tenantId, fromDate, toDate),
+      getTenantOperationsHealth(tenantId),
     ]);
 
   return (
@@ -67,6 +69,7 @@ export default async function ReportsPage({
         balanceSheet={balanceSheet}
         cashFlow={cashFlow}
         branchComparison={branchComparison}
+        operationsHealth={operationsHealth}
       />
     </div>
   );

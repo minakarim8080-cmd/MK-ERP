@@ -7,7 +7,7 @@ import {
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { ItemType } from "@/types";
+import type { ItemTrackingMode, ItemType, ValuationMethod } from "@/types";
 
 export interface InventoryActionState {
   status: "idle" | "success" | "error";
@@ -113,6 +113,13 @@ export async function createItemAction(
   const nameAr = String(formData.get("name_ar") ?? "").trim();
   const nameEn = String(formData.get("name_en") ?? "").trim();
   const itemType = (String(formData.get("item_type") ?? "stocked") as ItemType);
+  const rawVal = String(formData.get("valuation_method") ?? "weighted_average").trim();
+  const valuationMethod: ValuationMethod = rawVal === "fifo" ? "fifo" : "weighted_average";
+  const rawTrack = String(formData.get("tracking_mode") ?? "none").trim();
+  const trackingMode: ItemTrackingMode =
+    rawTrack === "lot" || rawTrack === "serial" ? rawTrack : "none";
+  const hasExpiryRaw = formData.get("has_expiry");
+  const hasExpiry = hasExpiryRaw === "true" || hasExpiryRaw === "on" || hasExpiryRaw === "1";
   const categoryId = String(formData.get("category_id") ?? "").trim() || null;
   const baseUomId = String(formData.get("base_uom_id") ?? "").trim() || null;
   const salePrice = Number(formData.get("default_sale_price") ?? 0);
@@ -139,7 +146,9 @@ export async function createItemAction(
       name_ar: nameAr,
       name_en: nameEn,
       item_type: itemType,
-      valuation_method: "weighted_average",
+      valuation_method: valuationMethod,
+      tracking_mode: trackingMode,
+      has_expiry: hasExpiry,
       default_sale_price: Number.isFinite(salePrice) && salePrice >= 0 ? salePrice.toFixed(4) : "0.0000",
       default_purchase_cost:
         Number.isFinite(purchaseCost) && purchaseCost >= 0 ? purchaseCost.toFixed(4) : "0.0000",

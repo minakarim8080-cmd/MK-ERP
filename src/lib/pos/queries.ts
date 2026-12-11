@@ -73,7 +73,7 @@ export async function getRecentPosOrders(
   const { data } = await supabase
     .from("pos_orders")
     .select(
-      "id, tenant_id, shift_id, terminal_id, order_number, order_date, payment_method, cash_paid, card_paid, credit_amount, subtotal, discount_total, tax_total, grand_total, total_cogs, status, journal_entry_id, created_at"
+      "id, tenant_id, shift_id, terminal_id, order_number, order_date, payment_method, cash_paid, card_paid, credit_amount, subtotal, discount_total, tax_total, grand_total, total_cogs, status, order_type, original_order_id, refund_reason, journal_entry_id, created_at"
     )
     .eq("tenant_id", tenantId)
     .order("created_at", { ascending: false })

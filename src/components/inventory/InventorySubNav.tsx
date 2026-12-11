@@ -8,6 +8,7 @@ const INVENTORY_TABS = [
   { label: "تقييم المخزون (IAS 2)", href: "/inventory", exact: true },
   { label: "دليل الأصناف والباركود", href: "/inventory/items", exact: false },
   { label: "المستودعات والجرد الافتتاحي", href: "/inventory/warehouses", exact: false },
+  { label: "الجرد الفعلي وبضاعة بالطريق", href: "/inventory/stocktaking", exact: false },
   { label: "التحويلات وسجل الحركات", href: "/inventory/transfers", exact: false },
 ];
 

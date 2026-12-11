@@ -9,8 +9,10 @@ import {
   MonitorSmartphone,
   Plus,
   Printer,
+  RotateCcw,
   Trash2,
   Wallet,
+  Wifi,
 } from "lucide-react";
 import {
   closePosShiftAction,
@@ -19,6 +21,7 @@ import {
   postPosSaleAction,
   type PosActionState,
 } from "@/app/actions/pos";
+import { refundPosOrderAction } from "@/app/actions/phase4-operations";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
@@ -60,6 +63,7 @@ interface PosWorkbenchProps {
   canManageTerminals: boolean;
   canManageShifts: boolean;
   canCheckout: boolean;
+  canVoid?: boolean;
 }
 
 export function PosWorkbench({
@@ -76,6 +80,7 @@ export function PosWorkbench({
   canManageTerminals,
   canManageShifts,
   canCheckout,
+  canVoid = false,
 }: PosWorkbenchProps) {
   const { pushToast } = useUiPreferences();
   const [isPending, startTransition] = useTransition();
@@ -103,6 +108,36 @@ export function PosWorkbench({
   const [countedCash, setCountedCash] = useState("0");
   const [closingNotes, setClosingNotes] = useState("");
   const [showCloseShift, setShowCloseShift] = useState(false);
+  const [refundOrderTarget, setRefundOrderTarget] = useState<PosOrderRecord | null>(null);
+  const [refundReason, setRefundReason] = useState("");
+
+  const handleRefundOrder = () => {
+    if (!refundOrderTarget || !activeShift || refundReason.trim().length < 3) {
+      pushToast({
+        title: "بيانات غير مكتملة",
+        description: "يتطلب المرتجع وجود وردية مفتوحة وسبب تدقيقي واضح (3 أحرف على الأقل).",
+        variant: "error",
+      });
+      return;
+    }
+    startTransition(async () => {
+      const res = await refundPosOrderAction({
+        orderId: refundOrderTarget.id,
+        activeShiftId: activeShift.id,
+        refundDate: new Date().toISOString().slice(0, 10),
+        reason: refundReason,
+      });
+      pushToast({
+        title: res.status === "success" ? "تم المرتجع" : "تعذّر المرتجع",
+        description: res.message,
+        variant: res.status === "success" ? "success" : "error",
+      });
+      if (res.status === "success") {
+        setRefundOrderTarget(null);
+        setRefundReason("");
+      }
+    });
+  };
 
   const [searchTerm, setSearchTerm] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -333,6 +368,20 @@ export function PosWorkbench({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="emerald">
+              <span className="inline-flex items-center gap-1">
+                <Wifi className="h-3 w-3" />
+                متصل مباشر بالخادم — Live Sync
+              </span>
+            </Badge>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>طباعة إيصال / ملخص</span>
+            </button>
             {activeShift && canManageShifts ? (
               <button
                 type="button"
@@ -597,34 +646,65 @@ export function PosWorkbench({
                   <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
                     <th className="py-2 text-start">رقم الفاتورة</th>
                     <th className="py-2 text-start">الدفع</th>
+                    <th className="py-2 text-center">الحالة</th>
                     <th className="py-2 text-end">الإجمالي</th>
-                    <th className="py-2 text-end">القيد</th>
+                    <th className="py-2 text-end">القيد / المرتجع</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {recentOrders.slice(0, 8).map((o) => (
-                    <tr key={o.id}>
-                      <td className="py-2 font-mono font-semibold">{o.order_number}</td>
-                      <td className="py-2">
-                        <Badge variant="slate">{o.payment_method}</Badge>
-                      </td>
-                      <td className="py-2 text-end font-mono font-bold tabular-nums">
-                        {formatMoney(o.grand_total, currencyCode)}
-                      </td>
-                      <td className="py-2 text-end">
-                        {o.journal_entry_id ? (
-                          <Link
-                            href={`/accounting/journals/${o.journal_entry_id}`}
-                            className="text-brand-700 hover:underline dark:text-brand-300"
-                          >
-                            عرض القيد
-                          </Link>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                  {recentOrders.slice(0, 8).map((o) => {
+                    const isRefundRow = o.order_type === "refund";
+                    const canRefundThis =
+                      canVoid &&
+                      Boolean(activeShift) &&
+                      !isRefundRow &&
+                      o.status === "completed";
+                    return (
+                      <tr key={o.id}>
+                        <td className="py-2 font-mono font-semibold">{o.order_number}</td>
+                        <td className="py-2">
+                          <Badge variant="slate">{o.payment_method}</Badge>
+                        </td>
+                        <td className="py-2 text-center">
+                          {isRefundRow ? (
+                            <Badge variant="amber">مرتجع</Badge>
+                          ) : o.status === "refunded" ? (
+                            <Badge variant="rose">تم رده</Badge>
+                          ) : (
+                            <Badge variant="emerald">مكتمل</Badge>
+                          )}
+                        </td>
+                        <td className="py-2 text-end font-mono font-bold tabular-nums">
+                          {isRefundRow ? "-" : ""}
+                          {formatMoney(o.grand_total, currencyCode)}
+                        </td>
+                        <td className="py-2 text-end">
+                          <div className="inline-flex items-center gap-2">
+                            {canRefundThis ? (
+                              <button
+                                type="button"
+                                onClick={() => setRefundOrderTarget(o)}
+                                className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+                              >
+                                <RotateCcw className="h-3 w-3" />
+                                <span>مرتجع</span>
+                              </button>
+                            ) : null}
+                            {o.journal_entry_id ? (
+                              <Link
+                                href={`/accounting/journals/${o.journal_entry_id}`}
+                                className="text-brand-700 hover:underline dark:text-brand-300"
+                              >
+                                عرض القيد
+                              </Link>
+                            ) : (
+                              "—"
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -808,6 +888,45 @@ export function PosWorkbench({
           </Card>
         </div>
       </div>
+
+      {refundOrderTarget ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              مرتجع فاتورة نقطة البيع {refundOrderTarget.order_number}
+            </h3>
+            <p className="text-xs text-slate-500">
+              سيتم رد إجمالي {formatMoney(refundOrderTarget.grand_total, currencyCode)} وعكس القيد المحاسبي وإرجاع الأصناف للمخزون.
+            </p>
+            <input
+              value={refundReason}
+              onChange={(e) => setRefundReason(e.target.value)}
+              placeholder="سبب المرتجع (مطلوب في سجل التدقيق) *"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRefundOrderTarget(null);
+                  setRefundReason("");
+                }}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 dark:border-slate-700"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleRefundOrder}
+                className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+              >
+                {isPending ? "جاري التنفيذ..." : "تأكيد المرتجع"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

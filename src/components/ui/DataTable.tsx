@@ -10,6 +10,7 @@ import {
   Printer,
   Search,
 } from "lucide-react";
+import { logReportExportAction } from "@/app/actions/phase4-operations";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { SHELL_STRINGS } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   getRowId: (row: T) => string;
   exportFilename?: string;
+  exportReportKey?: string;
   emptyMessage?: string;
   isLoading?: boolean;
   errorMessage?: string | null;
@@ -43,6 +45,7 @@ export function DataTable<T>({
   columns,
   getRowId,
   exportFilename = "mk-erp-export",
+  exportReportKey,
   emptyMessage,
   isLoading = false,
   errorMessage = null,
@@ -169,6 +172,13 @@ export function DataTable<T>({
     link.download = `${exportFilename}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+
+    void logReportExportAction({
+      reportKey: exportReportKey ?? exportFilename,
+      format: "csv",
+      rowCount: filteredAndSorted.length,
+      filters: search.trim() ? { search: search.trim() } : {},
+    });
 
     pushToast({
       title: locale === "ar" ? "تم تصدير البيانات" : "Export completed",

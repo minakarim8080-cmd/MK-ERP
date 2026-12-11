@@ -58,7 +58,10 @@ export interface PosOrderRecord {
   tax_total: number;
   grand_total: number;
   total_cogs: number;
-  status: "completed" | "voided";
+  status: "completed" | "voided" | "refunded";
+  order_type?: "sale" | "refund";
+  original_order_id?: string | null;
+  refund_reason?: string | null;
   journal_entry_id: string | null;
   created_at: string;
 }

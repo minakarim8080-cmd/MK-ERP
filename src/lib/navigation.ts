@@ -101,6 +101,14 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         requiredPermission: "accounting.fiscal.read",
       },
       {
+        id: "accounting-currencies",
+        label: "العملات وأسعار الصرف",
+        labelEn: "Currencies & FX",
+        href: "/accounting/currencies",
+        icon: "Scale",
+        requiredPermission: "accounting.coa.read",
+      },
+      {
         id: "cost-centers",
         label: "مراكز التكلفة",
         labelEn: "Cost Centers",
@@ -207,6 +215,15 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         moduleKey: "pos",
       },
       {
+        id: "sales-orders",
+        label: "عروض الأسعار وأوامر البيع",
+        labelEn: "Quotes, Orders & Deliveries",
+        href: "/sales/orders",
+        icon: "ReceiptText",
+        requiredPermission: "sales.read",
+        moduleKey: "sales",
+      },
+      {
         id: "sales-register",
         label: "فواتير المبيعات",
         labelEn: "Sales Invoices",
@@ -223,6 +240,15 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         icon: "ReceiptText",
         requiredPermission: "sales.create",
         moduleKey: "sales",
+      },
+      {
+        id: "purchases-orders",
+        label: "أوامر الشراء والاستلام (GRN)",
+        labelEn: "Purchase Orders & GRN",
+        href: "/purchases/orders",
+        icon: "ReceiptText",
+        requiredPermission: "purchases.read",
+        moduleKey: "purchases",
       },
       {
         id: "purchases-register",
@@ -273,6 +299,14 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         labelEn: "Warehouses & Stocktaking",
         href: "/inventory/warehouses",
         icon: "Building2",
+        requiredPermission: "inventory.read",
+      },
+      {
+        id: "inventory-stocktaking",
+        label: "الجرد الفعلي والدفعات والطريق",
+        labelEn: "Stocktaking, Lots & In-Transit",
+        href: "/inventory/stocktaking",
+        icon: "Boxes",
         requiredPermission: "inventory.read",
       },
       {
@@ -341,6 +375,14 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/settings/company",
         icon: "Settings",
         requiredPermission: "tenant.read",
+      },
+      {
+        id: "settings-tax-eta",
+        label: "الضرائب والفاتورة الإلكترونية (ETA)",
+        labelEn: "Egyptian Tax & ETA",
+        href: "/settings/tax-eta",
+        icon: "ReceiptText",
+        requiredPermission: "accounting.reports.read",
       },
       {
         id: "settings-branches",

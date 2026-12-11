@@ -7,3 +7,5 @@ export * from "./commercial";
 export * from "./operations";
 export * from "./crm";
 export * from "./ai";
+export * from "./finance-phase3";
+export * from "./phase4-operations";

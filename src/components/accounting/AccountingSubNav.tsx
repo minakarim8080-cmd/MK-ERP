@@ -11,6 +11,7 @@ const ACCOUNTING_TABS = [
   { label: "الأستاذ العام", href: "/accounting/general-ledger", exact: false },
   { label: "ميزان المراجعة", href: "/accounting/trial-balance", exact: false },
   { label: "السنوات والفترات", href: "/accounting/fiscal-years", exact: false },
+  { label: "العملات وأسعار الصرف", href: "/accounting/currencies", exact: false },
   { label: "مراكز التكلفة", href: "/cost-centers", exact: false },
 ];
 

@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/parties";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { PartyCsvImportModal } from "@/components/parties/PartyCsvImportModal";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { formatMoney } from "@/lib/accounting/format";
 import type {
@@ -129,7 +130,12 @@ export function CustomersManager({
         <CardHeader
           title="دليل العملاء (Customers Directory)"
           subtitle="أرصدة العملاء مشتقة مباشرة من دفتر الأستاذ المساعد والقيود المرحّلة"
-          action={<Badge variant="brand">{customers.length} عميل</Badge>}
+          action={
+            <div className="flex items-center gap-2">
+              {canManage ? <PartyCsvImportModal partyType="customer" /> : null}
+              <Badge variant="brand">{customers.length} عميل</Badge>
+            </div>
+          }
         />
         <DataTable
           rows={customers}

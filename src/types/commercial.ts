@@ -1,5 +1,6 @@
 export type ItemType = "stocked" | "service" | "non_stock";
-export type ValuationMethod = "weighted_average" | "fifo" | "standard";
+export type ValuationMethod = "weighted_average" | "fifo";
+export type ItemTrackingMode = "none" | "lot" | "serial";
 export type InventoryMovementType =
   | "opening_stock"
   | "purchase_receipt"
@@ -16,10 +17,13 @@ export type InvoicePaymentMode = "credit" | "cash";
 export type InvoiceStatus = "draft" | "posted" | "reversed";
 export type EInvoiceStatus =
   | "not_submitted"
+  | "draft"
   | "ready"
   | "submitted"
   | "accepted"
-  | "rejected";
+  | "rejected"
+  | "retry_pending"
+  | "cancelled";
 
 export interface ItemCategoryRecord {
   id: string;
@@ -53,6 +57,8 @@ export interface ItemRecord {
   name_en: string;
   item_type: ItemType;
   valuation_method: ValuationMethod;
+  tracking_mode?: ItemTrackingMode;
+  has_expiry?: boolean;
   default_sale_price: number;
   default_purchase_cost: number;
   default_tax_rate: number;
@@ -129,6 +135,15 @@ export interface TaxRateRecord {
   input_tax_gl_account_id: string | null;
   is_default: boolean;
   is_active: boolean;
+  tax_type_code?: string;
+  tax_subtype_code?: string;
+  is_exempt?: boolean;
+  exemption_reason_code?: string | null;
+  exemption_reason_ar?: string | null;
+  effective_from?: string;
+  effective_to?: string | null;
+  applies_to?: "sales" | "purchases" | "both";
+  rounding_mode?: "line" | "invoice";
 }
 
 export interface SalesInvoiceRecord {
@@ -153,6 +168,9 @@ export interface SalesInvoiceRecord {
   inventory_gl_account_id: string | null;
   currency_code: string;
   exchange_rate: number;
+  purchase_order_id?: string | null;
+  goods_receipt_id?: string | null;
+  stock_received_via_grn?: boolean;
   subtotal: number;
   discount_total: number;
   tax_total: number;
@@ -161,6 +179,10 @@ export interface SalesInvoiceRecord {
   status: InvoiceStatus;
   e_invoice_status: EInvoiceStatus;
   e_invoice_uuid: string | null;
+  sales_order_id?: string | null;
+  delivery_note_id?: string | null;
+  stock_fulfilled_via_delivery?: boolean;
+  original_invoice_id?: string | null;
   reference_number: string | null;
   notes: string | null;
   journal_entry_id: string | null;
@@ -211,6 +233,9 @@ export interface PurchaseInvoiceRecord {
   tax_gl_account_id: string | null;
   currency_code: string;
   exchange_rate: number;
+  purchase_order_id?: string | null;
+  goods_receipt_id?: string | null;
+  stock_received_via_grn?: boolean;
   subtotal: number;
   discount_total: number;
   tax_total: number;

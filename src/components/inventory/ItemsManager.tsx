@@ -142,9 +142,19 @@ export function ItemsManager({
       header: "النوع",
       accessor: (r) => ITEM_TYPE_LABEL[r.item_type] ?? r.item_type,
       render: (r) => (
-        <Badge variant={r.item_type === "stocked" ? "brand" : "slate"}>
-          {ITEM_TYPE_LABEL[r.item_type] ?? r.item_type}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-1">
+          <Badge variant={r.item_type === "stocked" ? "brand" : "slate"}>
+            {ITEM_TYPE_LABEL[r.item_type] ?? r.item_type}
+          </Badge>
+          <Badge variant={r.valuation_method === "fifo" ? "amber" : "slate"}>
+            {r.valuation_method === "fifo" ? "FIFO" : "WAC"}
+          </Badge>
+          {r.tracking_mode && r.tracking_mode !== "none" ? (
+            <Badge variant="emerald">
+              {r.tracking_mode === "lot" ? "تشغيلة" : "سيريال"}
+            </Badge>
+          ) : null}
+        </div>
       ),
     },
     {
@@ -392,6 +402,38 @@ export function ItemsManager({
                 </select>
               </div>
             </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                طريقة التقييم المحاسبي (IAS 2)
+              </label>
+              <select
+                name="valuation_method"
+                defaultValue="weighted_average"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              >
+                <option value="weighted_average">المتوسط المرجح (Weighted Average)</option>
+                <option value="fifo">الوارد أولًا يُصرف أولًا (FIFO)</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                تتبع المخزون (Lot / Serial)
+              </label>
+              <select
+                name="tracking_mode"
+                defaultValue="none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              >
+                <option value="none">بدون تتبع دفعات</option>
+                <option value="lot">رقم تشغيلة / دفعة (Lot)</option>
+                <option value="serial">رقم تسلسلي (Serial)</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-2 self-end rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+              <input type="checkbox" name="has_expiry" value="true" />
+              <span>يتطلب تاريخ صلاحية عند الاستلام (Expiry)</span>
+            </label>
 
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">

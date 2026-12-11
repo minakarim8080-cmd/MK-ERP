@@ -1,4 +1,5 @@
 import { ExpensesManager } from "@/components/expenses/ExpensesManager";
+import { ExpenseClaimsPanel } from "@/components/expenses/ExpenseClaimsPanel";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { formatMoney } from "@/lib/accounting/format";
@@ -14,6 +15,7 @@ import {
   getExpenseCategories,
   getExpenseVouchers,
 } from "@/lib/expenses/queries";
+import { getExpenseClaimsData } from "@/lib/operations/phase4-queries";
 import { getTreasuryAccounts } from "@/lib/treasury/queries";
 
 export default async function ExpensesPage() {
@@ -27,10 +29,11 @@ export default async function ExpensesPage() {
   }
 
   const tenantId = ctx.activeTenant.id;
-  const [categories, vouchers, coa, costCenters, treasuryAccounts] =
+  const [categories, vouchers, claims, coa, costCenters, treasuryAccounts] =
     await Promise.all([
       getExpenseCategories(tenantId),
       getExpenseVouchers(tenantId, ctx.activeBranchId),
+      getExpenseClaimsData(tenantId),
       getChartOfAccountsData(tenantId),
       getCostCenters(tenantId),
       getTreasuryAccounts(tenantId),
@@ -76,6 +79,22 @@ export default async function ExpensesPage() {
         canApprove={hasTenantPermission(ctx, "expenses.approve")}
         canPost={hasTenantPermission(ctx, "expenses.post")}
         canReverse={hasTenantPermission(ctx, "expenses.reverse")}
+      />
+
+      <ExpenseClaimsPanel
+        currencyCode={ctx.activeTenant.currency_code}
+        claims={claims}
+        categories={categories}
+        expenseAccounts={expenseAccounts}
+        treasuryAccounts={treasuryAccounts}
+        branches={ctx.branches}
+        costCenters={costCenters}
+        canSubmit={
+          hasTenantPermission(ctx, "expenses.claims.manage") ||
+          hasTenantPermission(ctx, "expenses.create")
+        }
+        canApprove={hasTenantPermission(ctx, "expenses.approve")}
+        canPost={hasTenantPermission(ctx, "expenses.post")}
       />
     </div>
   );

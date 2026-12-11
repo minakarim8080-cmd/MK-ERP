@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
+import { InvoiceEtaPanel } from "@/components/commercial/InvoiceEtaPanel";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import {
@@ -14,6 +15,7 @@ import {
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { getSalesInvoiceDetail } from "@/lib/commercial/queries";
+import { getInvoiceEtaSubmissions } from "@/lib/finance/phase3-queries";
 
 export default async function SalesInvoiceDetailPage({
   params,
@@ -30,7 +32,10 @@ export default async function SalesInvoiceDetailPage({
     );
   }
 
-  const detail = await getSalesInvoiceDetail(ctx.activeTenant.id, id);
+  const [detail, etaSubmissions] = await Promise.all([
+    getSalesInvoiceDetail(ctx.activeTenant.id, id),
+    getInvoiceEtaSubmissions(ctx.activeTenant.id, id),
+  ]);
   if (!detail) notFound();
 
   const { invoice, lines } = detail;
@@ -73,6 +78,15 @@ export default async function SalesInvoiceDetailPage({
         invoiceDate={invoice.invoice_date}
         canPost={hasTenantPermission(ctx, "sales.post")}
         canReverse={hasTenantPermission(ctx, "sales.reverse")}
+      />
+
+      <InvoiceEtaPanel
+        invoiceId={invoice.id}
+        invoiceStatus={invoice.status}
+        eInvoiceStatus={invoice.e_invoice_status}
+        eInvoiceUuid={invoice.e_invoice_uuid}
+        submissions={etaSubmissions}
+        canSubmitEta={hasTenantPermission(ctx, "eta.submit")}
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">

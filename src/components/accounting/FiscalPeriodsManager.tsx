@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { CalendarRange, Lock, LockOpen, Plus, ShieldOff } from "lucide-react";
+import { CalendarRange, ClipboardCheck, Lock, LockOpen, Plus, ShieldOff } from "lucide-react";
 import {
   closeFiscalPeriodAction,
   createFiscalYearAction,
@@ -9,10 +9,15 @@ import {
   reopenFiscalPeriodAction,
   type AccountingActionState,
 } from "@/app/actions/accounting";
+import { fetchPeriodCloseChecklistAction } from "@/app/actions/phase3-finance";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { FISCAL_STATUS_LABELS } from "@/lib/accounting/format";
-import type { FiscalPeriodRecord, FiscalYearRecord } from "@/types";
+import type {
+  FiscalPeriodRecord,
+  FiscalYearRecord,
+  PeriodCloseChecklistResult,
+} from "@/types";
 
 const INITIAL_STATE: AccountingActionState = { status: "idle", message: null };
 
@@ -41,7 +46,22 @@ export function FiscalPeriodsManager({
     null
   );
   const [reopenReason, setReopenReason] = useState("");
+  const [checklist, setChecklist] = useState<PeriodCloseChecklistResult | null>(
+    null
+  );
   const [isPending, startTransition] = useTransition();
+
+  const handleInspectChecklist = (periodId: string) => {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await fetchPeriodCloseChecklistAction(periodId);
+      if (res.status === "success" && res.data) {
+        setChecklist(res.data);
+      } else {
+        setFeedback({ type: "error", text: res.message });
+      }
+    });
+  };
 
   const runAction = (fn: () => Promise<AccountingActionState>) => {
     setFeedback(null);
@@ -134,7 +154,21 @@ export function FiscalPeriodsManager({
                               <Badge variant={st.variant}>{st.label}</Badge>
                             </td>
                             <td className="px-5 py-3">
-                              <div className="flex flex-wrap items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                {period.status === "open" ? (
+                                  <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() =>
+                                      handleInspectChecklist(period.id)
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <ClipboardCheck className="h-3.5 w-3.5" />
+                                    <span>فحص الجاهزية</span>
+                                  </button>
+                                ) : null}
+
                                 {period.status === "open" && canManage ? (
                                   <button
                                     type="button"
@@ -208,6 +242,55 @@ export function FiscalPeriodsManager({
                                   >
                                     تأكيد
                                   </button>
+                                </div>
+                              ) : null}
+
+                              {checklist?.out_period_id === period.id ? (
+                                <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+                                  <div className="mb-2 flex items-center justify-between">
+                                    <span className="font-bold text-slate-800">
+                                      قائمة فحص الإقفال ({checklist.period_name_ar})
+                                    </span>
+                                    <Badge
+                                      variant={
+                                        checklist.is_ready_to_close
+                                          ? "emerald"
+                                          : "amber"
+                                      }
+                                    >
+                                      {checklist.is_ready_to_close
+                                        ? "جاهزة للإقفال"
+                                        : "توجد بنود معلّقة"}
+                                    </Badge>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-3">
+                                    <div>
+                                      قيود مسودة:{" "}
+                                      <strong>{checklist.draft_journals_count}</strong>
+                                    </div>
+                                    <div>
+                                      مبيعات مسودة:{" "}
+                                      <strong>{checklist.draft_sales_count}</strong>
+                                    </div>
+                                    <div>
+                                      مشتريات مسودة:{" "}
+                                      <strong>{checklist.draft_purchases_count}</strong>
+                                    </div>
+                                    <div>
+                                      سندات مسودة:{" "}
+                                      <strong>{checklist.draft_vouchers_count}</strong>
+                                    </div>
+                                    <div>
+                                      سطور بنك غير مطابقة:{" "}
+                                      <strong>{checklist.unreconciled_bank_lines_count}</strong>
+                                    </div>
+                                    <div>
+                                      توازن الميزان:{" "}
+                                      <strong>
+                                        {checklist.is_balanced ? "متوازن" : "غير متوازن"}
+                                      </strong>
+                                    </div>
+                                  </div>
                                 </div>
                               ) : null}
                             </td>
