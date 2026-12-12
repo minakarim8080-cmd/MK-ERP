@@ -47,7 +47,7 @@ const MODULE_OPTIONS: Array<{ key: string; label: string; locked?: boolean }> = 
   { key: "reports", label: "التقارير المالية (IFRS)" },
   { key: "ai_center", label: "الذكاء الاصطناعي" },
   { key: "payroll", label: "الرواتب (متقدم)" },
-  { key: "fixed_assets", label: "الأصول الثابتة (متقدم)" },
+  { key: "assets", label: "الأصول الثابتة (IAS 16)" },
   { key: "manufacturing", label: "التصنيع (متقدم)" },
 ];
 

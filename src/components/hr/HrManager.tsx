@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { Edit3, Plus, X } from "lucide-react";
 import {
   createDepartmentAction,
   createEmployeeAction,
   createEmployeeAdjustmentAction,
   type OperationsActionState,
 } from "@/app/actions/expenses";
+import { updateEmployeePayrollProfileAction } from "@/app/actions/hr-payroll";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
@@ -15,9 +16,11 @@ import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { formatMoney } from "@/lib/accounting/format";
 import type {
   BranchRecord,
+  CostCenterRecord,
   DepartmentRecord,
   EmployeeAdjustmentRecord,
   EmployeeRecord,
+  EmployeeStatus,
 } from "@/types";
 
 const INITIAL_STATE: OperationsActionState = { status: "idle", message: null };
@@ -28,7 +31,9 @@ interface HrManagerProps {
   employees: EmployeeRecord[];
   adjustments: EmployeeAdjustmentRecord[];
   branches: BranchRecord[];
+  costCenters?: CostCenterRecord[];
   canManage: boolean;
+  isTenantWritable?: boolean;
 }
 
 const ADJ_LABELS: Record<string, string> = {
@@ -43,11 +48,71 @@ export function HrManager({
   employees,
   adjustments,
   branches,
+  costCenters = [],
   canManage,
+  isTenantWritable = true,
 }: HrManagerProps) {
   const { pushToast } = useUiPreferences();
   const [panel, setPanel] = useState<"employee" | "dept" | "adj" | null>(null);
+  const [editingEmp, setEditingEmp] = useState<EmployeeRecord | null>(null);
+  const [isProfilePending, startProfileTransition] = useTransition();
+  const [editBaseSalary, setEditBaseSalary] = useState(0);
+  const [editHousing, setEditHousing] = useState(0);
+  const [editTransport, setEditTransport] = useState(0);
+  const [editOther, setEditOther] = useState(0);
+  const [editSiEmp, setEditSiEmp] = useState(11);
+  const [editSiEr, setEditSiEr] = useState(18.75);
+  const [editTax, setEditTax] = useState(0);
+  const [editPayMethod, setEditPayMethod] = useState<"bank" | "cash">("bank");
+  const [editIban, setEditIban] = useState("");
+  const [editQuota, setEditQuota] = useState(21);
+  const [editCcId, setEditCcId] = useState("");
+  const [editStatus, setEditStatus] = useState<EmployeeStatus>("active");
   const today = new Date().toISOString().slice(0, 10);
+
+  const openEditProfile = (emp: EmployeeRecord) => {
+    setEditingEmp(emp);
+    setEditBaseSalary(emp.base_salary);
+    setEditHousing(emp.housing_allowance ?? 0);
+    setEditTransport(emp.transport_allowance ?? 0);
+    setEditOther(emp.other_allowance ?? 0);
+    setEditSiEmp(emp.social_insurance_employee_pct ?? 11);
+    setEditSiEr(emp.social_insurance_employer_pct ?? 18.75);
+    setEditTax(emp.income_tax_fixed ?? 0);
+    setEditPayMethod(emp.payment_method ?? "bank");
+    setEditIban(emp.bank_account_iban ?? "");
+    setEditQuota(emp.annual_leave_quota_days ?? 21);
+    setEditCcId(emp.cost_center_id ?? "");
+    setEditStatus(emp.status);
+  };
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEmp) return;
+    startProfileTransition(async () => {
+      const res = await updateEmployeePayrollProfileAction({
+        employeeId: editingEmp.id,
+        baseSalary: editBaseSalary,
+        housingAllowance: editHousing,
+        transportAllowance: editTransport,
+        otherAllowance: editOther,
+        socialInsuranceEmployeePct: editSiEmp,
+        socialInsuranceEmployerPct: editSiEr,
+        incomeTaxFixed: editTax,
+        paymentMethod: editPayMethod,
+        bankAccountIban: editIban,
+        annualLeaveQuotaDays: editQuota,
+        costCenterId: editCcId || null,
+        status: editStatus,
+      });
+      pushToast({
+        title: res.status === "success" ? "تم التحديث" : "خطأ",
+        description: res.message,
+        variant: res.status === "success" ? "success" : "error",
+      });
+      if (res.status === "success") setEditingEmp(null);
+    });
+  };
 
   const [empState, empAction, empPending] = useActionState(
     createEmployeeAction,
@@ -111,24 +176,57 @@ export function HrManager({
     },
     {
       id: "salary",
-      header: "الراتب الأساسي",
-      accessor: (r) => r.base_salary,
+      header: "الأساسي / البدلات",
+      accessor: (r) =>
+        r.base_salary +
+        (r.housing_allowance ?? 0) +
+        (r.transport_allowance ?? 0) +
+        (r.other_allowance ?? 0),
       sortable: true,
       align: "end",
-      render: (r) => (
-        <span className="font-mono text-xs font-semibold tabular-nums">
-          {formatMoney(r.base_salary, currencyCode)}
-        </span>
-      ),
+      render: (r) => {
+        const allow =
+          (r.housing_allowance ?? 0) +
+          (r.transport_allowance ?? 0) +
+          (r.other_allowance ?? 0);
+        return (
+          <div className="text-end">
+            <span className="font-mono text-xs font-semibold tabular-nums">
+              {formatMoney(r.base_salary, currencyCode)}
+            </span>
+            {allow > 0 ? (
+              <p className="font-mono text-[10px] text-emerald-600">
+                +{formatMoney(allow, currencyCode)} بدلات
+              </p>
+            ) : null}
+          </div>
+        );
+      },
     },
     {
       id: "status",
       header: "الحالة",
       accessor: (r) => r.status,
       render: (r) => (
-        <Badge variant={r.status === "active" ? "emerald" : "slate"}>
-          {r.status === "active" ? "نشط" : r.status}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant={r.status === "active" ? "emerald" : "slate"}>
+            {r.status === "active"
+              ? "نشط"
+              : r.status === "on_leave"
+                ? "في إجازة"
+                : "منتهي الخدمة"}
+          </Badge>
+          {canManage && isTenantWritable ? (
+            <button
+              type="button"
+              onClick={() => openEditProfile(r)}
+              className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+            >
+              <Edit3 className="h-3 w-3" />
+              البدلات والهيكل
+            </button>
+          ) : null}
+        </div>
       ),
     },
   ];
@@ -350,6 +448,87 @@ export function HrManager({
           emptyMessage="لا يوجد موظفون مسجلون بعد."
         />
       </Card>
+
+      {editingEmp ? (
+        <Card>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              هيكل الراتب والبدلات والتأمينات — {editingEmp.full_name_ar} ({editingEmp.employee_code})
+            </h3>
+            <button
+              type="button"
+              onClick={() => setEditingEmp(null)}
+              className="text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <form onSubmit={handleSaveProfile} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">الراتب الأساسي</label>
+              <input type="number" step="0.01" min="0" value={editBaseSalary} onChange={(e) => setEditBaseSalary(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">بدل سكن</label>
+              <input type="number" step="0.01" min="0" value={editHousing} onChange={(e) => setEditHousing(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">بدل انتقال</label>
+              <input type="number" step="0.01" min="0" value={editTransport} onChange={(e) => setEditTransport(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">بدلات أخرى</label>
+              <input type="number" step="0.01" min="0" value={editOther} onChange={(e) => setEditOther(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">تأمينات الموظف (%)</label>
+              <input type="number" step="0.25" min="0" max="100" value={editSiEmp} onChange={(e) => setEditSiEmp(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">تأمينات الشركة (%)</label>
+              <input type="number" step="0.25" min="0" max="100" value={editSiEr} onChange={(e) => setEditSiEr(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">ضريبة كسب عمل شهرية</label>
+              <input type="number" step="0.01" min="0" value={editTax} onChange={(e) => setEditTax(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">رصيد الإجازة السنوية (يوم)</label>
+              <input type="number" step="0.5" min="0" value={editQuota} onChange={(e) => setEditQuota(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">طريقة الصرف</label>
+              <select value={editPayMethod} onChange={(e) => setEditPayMethod(e.target.value as "bank" | "cash")} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800">
+                <option value="bank">تحويل بنكي</option>
+                <option value="cash">نقدي</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">الحساب البنكي / IBAN</label>
+              <input type="text" value={editIban} onChange={(e) => setEditIban(e.target.value)} placeholder="EG..." className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">مركز التكلفة</label>
+              <select value={editCcId} onChange={(e) => setEditCcId(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800">
+                <option value="">حسب القسم / بدون</option>
+                {costCenters.map((cc) => (
+                  <option key={cc.id} value={cc.id}>{cc.code} — {cc.name_ar}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end gap-2">
+              <select value={editStatus} onChange={(e) => setEditStatus(e.target.value as EmployeeStatus)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800">
+                <option value="active">نشط</option>
+                <option value="on_leave">في إجازة</option>
+                <option value="terminated">منتهي الخدمة</option>
+              </select>
+              <button type="submit" disabled={isProfilePending} className="whitespace-nowrap rounded-lg bg-brand-700 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
+                {isProfilePending ? "حفظ..." : "حفظ الهيكل"}
+              </button>
+            </div>
+          </form>
+        </Card>
+      ) : null}
 
       <Card>
         <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-slate-100">

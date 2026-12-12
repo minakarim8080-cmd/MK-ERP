@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
 import { InvoiceEtaPanel } from "@/components/commercial/InvoiceEtaPanel";
+import {
+  BrandedPrintFooter,
+  BrandedPrintLetterhead,
+} from "@/components/print/BrandedPrintLetterhead";
+import { PrintDocumentButton } from "@/components/print/PrintDocumentButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import {
@@ -46,6 +51,21 @@ export default async function SalesInvoiceDetailPage({
 
   return (
     <div className="space-y-6">
+      <BrandedPrintLetterhead
+        companyName={ctx.activeTenant.name}
+        legalName={ctx.activeTenant.legal_name}
+        documentTitle={
+          invoice.document_type === "return"
+            ? "إشعار مرتجع مبيعات"
+            : "فاتورة مبيعات ضريبية"
+        }
+        documentNumber={invoice.invoice_number}
+        documentDate={invoice.invoice_date}
+        statusLabel={statusMeta.label}
+        partyLabel={invoice.customer_name_ar}
+        branchLabel={invoice.branch_name}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
@@ -62,13 +82,16 @@ export default async function SalesInvoiceDetailPage({
           </p>
         </div>
 
-        <Link
-          href="/sales"
-          className="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>العودة للمبيعات</span>
-        </Link>
+        <div className="no-print flex items-center gap-2">
+          <PrintDocumentButton />
+          <Link
+            href="/sales"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <ArrowRight className="h-4 w-4" />
+            <span>العودة للمبيعات</span>
+          </Link>
+        </div>
       </div>
 
       <InvoiceDetailActions
@@ -187,6 +210,8 @@ export default async function SalesInvoiceDetailPage({
           </table>
         </div>
       </Card>
+
+      <BrandedPrintFooter companyName={ctx.activeTenant.name} />
     </div>
   );
 }

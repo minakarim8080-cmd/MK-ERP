@@ -113,10 +113,10 @@ const MODULE_CATALOG: ModuleCatalogItem[] = [
   },
   {
     key: "payroll",
-    titleAr: "مسيرات الرواتب والحضور (خريطة الطريق)",
-    titleEn: "Payroll & Attendance",
-    descriptionAr: "مسيرات الرواتب الشهرية والترحيل المجمع للمحاسبة (المرحلة 5).",
-    tier: "enterprise_optional",
+    titleAr: "مسيرات الرواتب والحضور والإجازات (IAS 19)",
+    titleEn: "Payroll, Attendance & Leave",
+    descriptionAr: "هيكل الأجور والبدلات، الحضور والإضافي، الإجازات، احتساب المسيرات، الترحيل المحاسبي، والصرف من الخزينة.",
+    tier: "standard",
   },
   {
     key: "marketing",
@@ -134,17 +134,17 @@ const MODULE_CATALOG: ModuleCatalogItem[] = [
   },
   {
     key: "manufacturing",
-    titleAr: "التصنيع وأوامر الإنتاج (اختياري)",
-    titleEn: "Manufacturing (Optional)",
-    descriptionAr: "قوائم المواد (BOM)، أوامر الإنتاج، ومراقبة الجودة (مخصص للمصانع فقط).",
-    tier: "enterprise_optional",
+    titleAr: "التصنيع وقوائم المواد وأوامر الإنتاج (MRP)",
+    titleEn: "Manufacturing, BOM & WIP",
+    descriptionAr: "مراكز العمل، قوائم المواد ونسب الهالك، صرف الخامات لحساب WIP، واستلام المنتج التام محاسبيًا.",
+    tier: "standard",
   },
   {
     key: "assets",
-    titleAr: "الأصول الثابتة والإهلاك (خريطة الطريق)",
-    titleEn: "Fixed Assets",
-    descriptionAr: "سجل الأصول الثابتة وإهلاكها الشهري التلقائي (المرحلة 4).",
-    tier: "enterprise_optional",
+    titleAr: "الأصول الثابتة والإهلاك الآلي (IAS 16)",
+    titleEn: "Fixed Assets & Depreciation",
+    descriptionAr: "سجل الأصول الثابتة، القسط الثابت والمتناقص، قيد الإهلاك الشهري، والاستبعاد.",
+    tier: "standard",
   },
   {
     key: "support",
@@ -155,10 +155,10 @@ const MODULE_CATALOG: ModuleCatalogItem[] = [
   },
   {
     key: "automations",
-    titleAr: "محرك الأتمتة وسير العمل (خريطة الطريق)",
-    titleEn: "Workflow Automations",
-    descriptionAr: "قواعد التشغيل التلقائي والتنبيهات والموافقات الشرطية (المرحلة 6).",
-    tier: "enterprise_optional",
+    titleAr: "الأتمتة والفواتير والقيود المتكررة",
+    titleEn: "Recurring & Automations",
+    descriptionAr: "جدولة الفواتير الدورية والقيود الشهرية التلقائية مع منع التكرار وسجل التشغيل.",
+    tier: "standard",
   },
 ];
 

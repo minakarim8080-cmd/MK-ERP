@@ -10,3 +10,7 @@ export * from "./ai";
 export * from "./finance-phase3";
 export * from "./phase4-operations";
 export * from "./phase5-billing";
+export * from "./wave1-assets-budgets";
+export * from "./wave2-hr-payroll";
+export * from "./wave3-manufacturing";
+export * from "./wave4-automations";

@@ -26,7 +26,9 @@ export type JournalSourceModule =
   | "expenses"
   | "payroll"
   | "fx_revaluation"
-  | "bank_reconciliation";
+  | "bank_reconciliation"
+  | "fixed_assets"
+  | "manufacturing";
 
 export interface AccountTypeRecord {
   code: AccountTypeCode;

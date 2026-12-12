@@ -1,6 +1,8 @@
 import { HrManager } from "@/components/hr/HrManager";
+import { HrSubNav } from "@/components/hr/HrSubNav";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { getCostCenters } from "@/lib/accounting/queries";
 import {
   getSessionContext,
   hasTenantPermission,
@@ -22,10 +24,11 @@ export default async function HrPage() {
   }
 
   const tenantId = ctx.activeTenant.id;
-  const [departments, employees, adjustments] = await Promise.all([
+  const [departments, employees, adjustments, costCenters] = await Promise.all([
     getDepartments(tenantId),
     getEmployees(tenantId, ctx.activeBranchId),
     getEmployeeAdjustments(tenantId, 40),
+    getCostCenters(tenantId),
   ]);
 
   return (
@@ -33,14 +36,16 @@ export default async function HrPage() {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-            الموارد البشرية والرواتب (التأسيس)
+            الموارد البشرية والرواتب — {ctx.activeTenant.name}
           </h1>
-          <Badge variant="brand">أقسام + موظفون + سلف وحوافز</Badge>
+          <Badge variant="brand">هيكل الأجور + الحضور + الإجازات + المسيرات</Badge>
         </div>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          بنية معيارية لإدارة الأقسام والموظفين والسلف والخصومات والحوافز جاهزة للتوسع في مسيرات الرواتب.
+          إدارة الأقسام، ملفات الموظفين، البدلات والتأمينات، الحضور والإجازات، ومسيرات الرواتب المرحّلة محاسبيًا.
         </p>
       </div>
+
+      <HrSubNav />
 
       <HrManager
         currencyCode={ctx.activeTenant.currency_code}
@@ -48,7 +53,9 @@ export default async function HrPage() {
         employees={employees}
         adjustments={adjustments}
         branches={ctx.branches}
+        costCenters={costCenters}
         canManage={hasTenantPermission(ctx, "hr.manage")}
+        isTenantWritable={ctx.isTenantWritable}
       />
     </div>
   );

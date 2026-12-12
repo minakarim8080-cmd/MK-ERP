@@ -87,7 +87,7 @@ export async function getEmployees(
   let query = supabase
     .from("employees")
     .select(
-      "id, tenant_id, department_id, branch_id, employee_code, full_name_ar, full_name_en, job_title_ar, hire_date, base_salary, phone, email, status, departments(name_ar), branches(name, name_ar)"
+      "id, tenant_id, department_id, branch_id, cost_center_id, employee_code, full_name_ar, full_name_en, job_title_ar, hire_date, base_salary, housing_allowance, transport_allowance, other_allowance, social_insurance_employee_pct, social_insurance_employer_pct, income_tax_fixed, payment_method, bank_account_iban, annual_leave_quota_days, phone, email, status, departments(name_ar), branches(name, name_ar)"
     )
     .eq("tenant_id", tenantId)
     .order("employee_code", { ascending: true });
@@ -106,6 +106,13 @@ export async function getEmployees(
       department_name_ar: dept?.name_ar ?? null,
       branch_name: br?.name_ar || br?.name || null,
       base_salary: Number(row.base_salary ?? 0),
+      housing_allowance: Number(row.housing_allowance ?? 0),
+      transport_allowance: Number(row.transport_allowance ?? 0),
+      other_allowance: Number(row.other_allowance ?? 0),
+      social_insurance_employee_pct: Number(row.social_insurance_employee_pct ?? 11),
+      social_insurance_employer_pct: Number(row.social_insurance_employer_pct ?? 18.75),
+      income_tax_fixed: Number(row.income_tax_fixed ?? 0),
+      annual_leave_quota_days: Number(row.annual_leave_quota_days ?? 21),
     };
   });
 }

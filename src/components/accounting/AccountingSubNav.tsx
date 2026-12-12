@@ -12,6 +12,8 @@ const ACCOUNTING_TABS = [
   { label: "ميزان المراجعة", href: "/accounting/trial-balance", exact: false },
   { label: "السنوات والفترات", href: "/accounting/fiscal-years", exact: false },
   { label: "العملات وأسعار الصرف", href: "/accounting/currencies", exact: false },
+  { label: "الأصول الثابتة", href: "/accounting/fixed-assets", exact: false },
+  { label: "الموازنات والانحرافات", href: "/accounting/budgets", exact: false },
   { label: "مراكز التكلفة", href: "/cost-centers", exact: false },
 ];
 

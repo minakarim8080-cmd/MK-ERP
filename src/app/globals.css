@@ -37,8 +37,17 @@
   background-color: rgba(100, 116, 139, 0.65);
 }
 
-/* Print-friendly ERP reports & data tables */
+/* Print-friendly ERP reports & A4 PDF templates */
+.print-only {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
   aside,
   header,
   nav,
@@ -46,9 +55,19 @@
     display: none !important;
   }
 
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   main {

@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, FileSpreadsheet } from "lucide-react";
+import {
+  BrandedPrintFooter,
+  BrandedPrintLetterhead,
+} from "@/components/print/BrandedPrintLetterhead";
+import { PrintDocumentButton } from "@/components/print/PrintDocumentButton";
 import { TreasurySubNav } from "@/components/treasury/TreasurySubNav";
 import { VoucherDetailActions } from "@/components/treasury/VoucherDetailActions";
 import { Badge } from "@/components/ui/Badge";
@@ -48,6 +53,16 @@ export default async function VoucherDetailPage({
 
   return (
     <div className="space-y-6">
+      <BrandedPrintLetterhead
+        companyName={tenant.name}
+        legalName={tenant.legal_name}
+        documentTitle={VOUCHER_TYPE_LABELS[voucher.voucher_type].ar}
+        documentNumber={voucher.voucher_number}
+        documentDate={voucher.voucher_date}
+        statusLabel={statusMeta.label}
+        partyLabel={voucher.party_name || voucher.description}
+      />
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -64,13 +79,16 @@ export default async function VoucherDetailPage({
           </p>
         </div>
 
-        <Link
-          href="/treasury/vouchers"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>العودة لسجل السندات</span>
-        </Link>
+        <div className="no-print flex items-center gap-2">
+          <PrintDocumentButton />
+          <Link
+            href="/treasury/vouchers"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <ArrowRight className="h-4 w-4" />
+            <span>العودة لسجل السندات</span>
+          </Link>
+        </div>
       </div>
 
       <TreasurySubNav />
@@ -163,6 +181,8 @@ export default async function VoucherDetailPage({
           ) : null}
         </dl>
       </Card>
+
+      <BrandedPrintFooter companyName={tenant.name} />
     </div>
   );
 }

@@ -4,6 +4,11 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Lock } from "lucide-react";
 import { AccountingSubNav } from "@/components/accounting/AccountingSubNav";
 import { JournalDetailActions } from "@/components/accounting/JournalDetailActions";
+import {
+  BrandedPrintFooter,
+  BrandedPrintLetterhead,
+} from "@/components/print/BrandedPrintLetterhead";
+import { PrintDocumentButton } from "@/components/print/PrintDocumentButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
@@ -56,6 +61,16 @@ export default async function JournalDetailPage({
 
   return (
     <div className="space-y-6">
+      <BrandedPrintLetterhead
+        companyName={tenant.name}
+        legalName={tenant.legal_name}
+        documentTitle="قيد يومية محاسبي"
+        documentNumber={entry.entry_number}
+        documentDate={entry.entry_date}
+        statusLabel={statusMeta.label}
+        partyLabel={entry.description}
+      />
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -70,13 +85,16 @@ export default async function JournalDetailPage({
           <p className="mt-1 text-sm text-slate-600">{entry.description}</p>
         </div>
 
-        <Link
-          href="/accounting/journals"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>العودة لسجل القيود</span>
-        </Link>
+        <div className="no-print flex items-center gap-2">
+          <PrintDocumentButton />
+          <Link
+            href="/accounting/journals"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <ArrowRight className="h-4 w-4" />
+            <span>العودة لسجل القيود</span>
+          </Link>
+        </div>
       </div>
 
       <AccountingSubNav />
@@ -251,6 +269,8 @@ export default async function JournalDetailPage({
           </table>
         </div>
       </Card>
+
+      <BrandedPrintFooter companyName={tenant.name} />
     </div>
   );
 }
