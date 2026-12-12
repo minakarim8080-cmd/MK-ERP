@@ -14,3 +14,4 @@ export * from "./wave1-assets-budgets";
 export * from "./wave2-hr-payroll";
 export * from "./wave3-manufacturing";
 export * from "./wave4-automations";
+export * from "./wave5-enterprise";

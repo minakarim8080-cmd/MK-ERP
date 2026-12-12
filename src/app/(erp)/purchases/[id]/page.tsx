@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
+import { InvoicePaymentSettlementPanel } from "@/components/commercial/InvoicePaymentSettlementPanel";
 import {
   BrandedPrintFooter,
   BrandedPrintLetterhead,
@@ -19,6 +20,8 @@ import {
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { getPurchaseInvoiceDetail } from "@/lib/commercial/queries";
+import { getTreasuryAccounts } from "@/lib/treasury/queries";
+import { getInvoiceSettlementSummary } from "@/lib/wave5/queries";
 
 export default async function PurchaseInvoiceDetailPage({
   params,
@@ -35,10 +38,24 @@ export default async function PurchaseInvoiceDetailPage({
     );
   }
 
-  const detail = await getPurchaseInvoiceDetail(ctx.activeTenant.id, id);
+  const [detail, treasuryAccounts] = await Promise.all([
+    getPurchaseInvoiceDetail(ctx.activeTenant.id, id),
+    getTreasuryAccounts(ctx.activeTenant.id),
+  ]);
   if (!detail) notFound();
 
   const { invoice, lines } = detail;
+  const fallbackPaid =
+    invoice.status === "posted" && invoice.payment_mode === "cash"
+      ? invoice.grand_total
+      : 0;
+  const settlement = await getInvoiceSettlementSummary(
+    ctx.activeTenant.id,
+    "purchase",
+    invoice.id,
+    fallbackPaid,
+    invoice.grand_total
+  );
   const statusMeta = JOURNAL_STATUS_LABELS[invoice.status] ?? {
     label: invoice.status,
     variant: "slate" as const,
@@ -97,6 +114,21 @@ export default async function PurchaseInvoiceDetailPage({
         invoiceDate={invoice.invoice_date}
         canPost={hasTenantPermission(ctx, "purchases.post")}
         canReverse={hasTenantPermission(ctx, "purchases.reverse")}
+      />
+
+      <InvoicePaymentSettlementPanel
+        invoiceKind="purchase"
+        invoiceId={invoice.id}
+        invoiceStatus={invoice.status}
+        documentType={invoice.document_type}
+        grandTotal={invoice.grand_total}
+        currencyCode={invoice.currency_code}
+        settlement={settlement}
+        treasuryAccounts={treasuryAccounts}
+        canRegisterPayment={
+          hasTenantPermission(ctx, "treasury.vouchers.create") &&
+          hasTenantPermission(ctx, "treasury.vouchers.post")
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

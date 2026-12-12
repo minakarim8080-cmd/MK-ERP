@@ -7,6 +7,7 @@ import {
   getSessionContext,
   hasTenantPermission,
 } from "@/lib/auth/session-context";
+import { getFiscalYearClosingContext } from "@/lib/wave5/queries";
 
 export const metadata: Metadata = {
   title: "السنوات والفترات المالية",
@@ -26,9 +27,13 @@ export default async function FiscalYearsPage() {
     );
   }
 
-  const data = await getFiscalYearsAndPeriods(session.activeTenant.id);
+  const [data, closingCtx] = await Promise.all([
+    getFiscalYearsAndPeriods(session.activeTenant.id),
+    getFiscalYearClosingContext(session.activeTenant.id),
+  ]);
   const canManage = hasTenantPermission(session, "accounting.fiscal.manage");
   const canReopen = hasTenantPermission(session, "accounting.fiscal.reopen");
+  const canPostJournals = hasTenantPermission(session, "accounting.journals.post");
 
   return (
     <div className="space-y-6">
@@ -49,6 +54,9 @@ export default async function FiscalYearsPage() {
         fiscalPeriods={data.fiscalPeriods}
         canManage={canManage}
         canReopen={canReopen}
+        canPostJournals={canPostJournals}
+        equityAccounts={closingCtx.equityAccounts}
+        closingMap={closingCtx.closingMap}
       />
     </div>
   );

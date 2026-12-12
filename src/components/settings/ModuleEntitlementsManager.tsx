@@ -127,10 +127,10 @@ const MODULE_CATALOG: ModuleCatalogItem[] = [
   },
   {
     key: "projects",
-    titleAr: "إدارة المشاريع وساعات العمل (خريطة الطريق)",
-    titleEn: "Projects & Timesheets",
-    descriptionAr: "المشاريع، المهام، وربحية المشاريع بمراكز التكلفة (المرحلة 7).",
-    tier: "enterprise_optional",
+    titleAr: "إدارة المشاريع وساعات العمل والفوترة",
+    titleEn: "Projects & Billable Timesheets",
+    descriptionAr: "إدارة المشاريع والمهام، تسجيل ساعات العمل القابلة للفوترة وتحويلها مباشرة إلى فواتير مبيعات.",
+    tier: "standard",
   },
   {
     key: "manufacturing",
@@ -148,10 +148,10 @@ const MODULE_CATALOG: ModuleCatalogItem[] = [
   },
   {
     key: "support",
-    titleAr: "خدمة العملاء والتذاكر (خريطة الطريق)",
-    titleEn: "Customer Support Desk",
-    descriptionAr: "تذاكر الدعم الفني واتفاقيات SLA وقاعدة المعرفة (المرحلة 7).",
-    tier: "enterprise_optional",
+    titleAr: "خدمة العملاء والتذاكر (SLA)",
+    titleEn: "Customer Support Desk & SLA",
+    descriptionAr: "تذاكر الدعم الفني المرتبطة بالعملاء والمشاريع مع تتبع مواعيد SLA وحالات الإغلاق.",
+    tier: "standard",
   },
   {
     key: "automations",

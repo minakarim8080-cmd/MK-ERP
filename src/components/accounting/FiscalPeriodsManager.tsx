@@ -1,7 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
-import { CalendarRange, ClipboardCheck, Lock, LockOpen, Plus, ShieldOff } from "lucide-react";
+import {
+  CalendarRange,
+  ClipboardCheck,
+  ExternalLink,
+  Lock,
+  LockOpen,
+  Plus,
+  ShieldCheck,
+  ShieldOff,
+} from "lucide-react";
 import {
   closeFiscalPeriodAction,
   createFiscalYearAction,
@@ -10,10 +20,13 @@ import {
   type AccountingActionState,
 } from "@/app/actions/accounting";
 import { fetchPeriodCloseChecklistAction } from "@/app/actions/phase3-finance";
+import { closeFiscalYearToRetainedEarningsAction } from "@/app/actions/wave5";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FISCAL_STATUS_LABELS } from "@/lib/accounting/format";
 import type {
+  AccountRecord,
   FiscalPeriodRecord,
   FiscalYearRecord,
   PeriodCloseChecklistResult,
@@ -26,6 +39,12 @@ interface FiscalPeriodsManagerProps {
   fiscalPeriods: FiscalPeriodRecord[];
   canManage: boolean;
   canReopen: boolean;
+  canPostJournals?: boolean;
+  equityAccounts?: AccountRecord[];
+  closingMap?: Record<
+    string,
+    { closing_journal_entry_id: string | null; retained_earnings_account_id: string | null }
+  >;
 }
 
 export function FiscalPeriodsManager({
@@ -33,6 +52,9 @@ export function FiscalPeriodsManager({
   fiscalPeriods,
   canManage,
   canReopen,
+  canPostJournals = false,
+  equityAccounts = [],
+  closingMap = {},
 }: FiscalPeriodsManagerProps) {
   const [state, formAction, isCreating] = useActionState(
     createFiscalYearAction,
@@ -49,6 +71,12 @@ export function FiscalPeriodsManager({
   const [checklist, setChecklist] = useState<PeriodCloseChecklistResult | null>(
     null
   );
+  const [closingYearId, setClosingYearId] = useState<string | null>(null);
+  const [retainedAccountId, setRetainedAccountId] = useState(
+    equityAccounts[0]?.id ?? ""
+  );
+  const [closingNotes, setClosingNotes] = useState("");
+  const [confirmYearCloseId, setConfirmYearCloseId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const handleInspectChecklist = (periodId: string) => {
@@ -77,6 +105,27 @@ export function FiscalPeriodsManager({
         setReopeningPeriodId(null);
         setReopenReason("");
       }
+    });
+  };
+
+  const handleConfirmYearClose = () => {
+    if (!confirmYearCloseId || !retainedAccountId) return;
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await closeFiscalYearToRetainedEarningsAction({
+        fiscalYearId: confirmYearCloseId,
+        retainedEarningsAccountId: retainedAccountId,
+        notes: closingNotes || null,
+      });
+      setConfirmYearCloseId(null);
+      if (res.status === "success") {
+        setClosingYearId(null);
+        setClosingNotes("");
+      }
+      setFeedback({
+        type: res.status === "success" ? "success" : "error",
+        text: res.message,
+      });
     });
   };
 
@@ -112,15 +161,82 @@ export function FiscalPeriodsManager({
                   title={`${fy.name_ar} (${fy.code})`}
                   subtitle={`من ${fy.start_date} إلى ${fy.end_date}`}
                   action={
-                    <Badge
-                      variant={
-                        FISCAL_STATUS_LABELS[fy.status]?.variant ?? "emerald"
-                      }
-                    >
-                      {FISCAL_STATUS_LABELS[fy.status]?.label ?? fy.status}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant={
+                          FISCAL_STATUS_LABELS[fy.status]?.variant ?? "emerald"
+                        }
+                      >
+                        {FISCAL_STATUS_LABELS[fy.status]?.label ?? fy.status}
+                      </Badge>
+                      {closingMap[fy.id]?.closing_journal_entry_id ? (
+                        <Link
+                          href={`/accounting/journals/${closingMap[fy.id].closing_journal_entry_id}`}
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                        >
+                          <span>قيد الإقفال السنوي</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      ) : null}
+                      {fy.status === "open" &&
+                      canManage &&
+                      canPostJournals &&
+                      equityAccounts.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setClosingYearId((prev) =>
+                              prev === fy.id ? null : fy.id
+                            )
+                          }
+                          className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-brand-700"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          <span>إقفال السنة وترحيل الأرباح المبقاة</span>
+                        </button>
+                      ) : null}
+                    </div>
                   }
                 />
+
+                {closingYearId === fy.id && fy.status === "open" ? (
+                  <div className="border-b border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                    <p className="text-xs font-bold text-amber-950 dark:text-amber-200">
+                      إقفال السنة المالية ({fy.code}) وترحيل الإيرادات والمصروفات إلى الأرباح المبقاة
+                    </p>
+                    <p className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+                      يتحقق النظام تلقائيًا من عدم وجود أي قيود أو فواتير أو سندات مسودة، ثم يُصدر قيد الإقفال السنوي ويغلق جميع الفترات المفتوحة في السنة.
+                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                      <select
+                        value={retainedAccountId}
+                        onChange={(e) => setRetainedAccountId(e.target.value)}
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                      >
+                        {equityAccounts.map((acc) => (
+                          <option key={acc.id} value={acc.id}>
+                            {acc.account_code} — {acc.account_name_ar}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        value={closingNotes}
+                        onChange={(e) => setClosingNotes(e.target.value)}
+                        placeholder="بيان قيد الإقفال (اختياري)..."
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                      />
+                      <button
+                        type="button"
+                        disabled={isPending || !retainedAccountId}
+                        onClick={() => setConfirmYearCloseId(fy.id)}
+                        className="rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                      >
+                        تنفيذ الإقفال السنوي الآن
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[600px] border-collapse text-right text-sm">
@@ -414,6 +530,15 @@ export function FiscalPeriodsManager({
           </div>
         )}
       </Card>
+      <ConfirmDialog
+        open={Boolean(confirmYearCloseId)}
+        title="تأكيد الإقفال السنوي للسنة المالية"
+        description="سيتم إقفال جميع حسابات الإيرادات والمصروفات وترحيل صافي الربح أو الخسارة إلى حساب الأرباح المبقاة المحدد وإغلاق كافة الفترات المفتوحة في هذه السنة."
+        confirmLabel="تأكيد الإقفال السنوي"
+        isLoading={isPending}
+        onConfirm={handleConfirmYearClose}
+        onCancel={() => setConfirmYearCloseId(null)}
+      />
     </div>
   );
 }

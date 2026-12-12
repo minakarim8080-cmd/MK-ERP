@@ -28,7 +28,8 @@ export type JournalSourceModule =
   | "fx_revaluation"
   | "bank_reconciliation"
   | "fixed_assets"
-  | "manufacturing";
+  | "manufacturing"
+  | "year_end_closing";
 
 export interface AccountTypeRecord {
   code: AccountTypeCode;
@@ -171,6 +172,8 @@ export interface FiscalYearRecord {
   end_date: string;
   status: FiscalStatus;
   closed_at: string | null;
+  closing_journal_entry_id?: string | null;
+  retained_earnings_account_id?: string | null;
 }
 
 export interface FiscalPeriodRecord {

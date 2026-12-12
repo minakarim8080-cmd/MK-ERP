@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   Bell,
+  Briefcase,
   Building2,
   Check,
   CheckCheck,
@@ -168,6 +169,18 @@ export function Header({ onOpenSearch }: HeaderProps) {
       labelAr: "عميل محتمل / فرصة (CRM)",
       labelEn: "New CRM Lead / Deal",
       icon: Handshake,
+    },
+    {
+      href: "/projects",
+      labelAr: "مشروع / ساعات عمل (Projects)",
+      labelEn: "Project / Timesheet",
+      icon: Briefcase,
+    },
+    {
+      href: "/support",
+      labelAr: "تذكرة دعم فني (Support SLA)",
+      labelEn: "Support Ticket (SLA)",
+      icon: HelpCircle,
     },
     {
       href: "/pos",

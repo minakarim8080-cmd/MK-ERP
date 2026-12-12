@@ -15,6 +15,7 @@ export type InventoryMovementType =
 export type InvoiceDocumentType = "invoice" | "return";
 export type InvoicePaymentMode = "credit" | "cash";
 export type InvoiceStatus = "draft" | "posted" | "reversed";
+export type InvoicePaymentStatus = "unpaid" | "partial" | "paid";
 export type EInvoiceStatus =
   | "not_submitted"
   | "draft"
@@ -176,6 +177,8 @@ export interface SalesInvoiceRecord {
   tax_total: number;
   grand_total: number;
   total_cogs: number;
+  paid_amount?: number;
+  payment_status?: InvoicePaymentStatus;
   status: InvoiceStatus;
   e_invoice_status: EInvoiceStatus;
   e_invoice_uuid: string | null;
@@ -240,6 +243,8 @@ export interface PurchaseInvoiceRecord {
   discount_total: number;
   tax_total: number;
   grand_total: number;
+  paid_amount?: number;
+  payment_status?: InvoicePaymentStatus;
   status: InvoiceStatus;
   notes: string | null;
   journal_entry_id: string | null;

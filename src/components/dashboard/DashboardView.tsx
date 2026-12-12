@@ -47,6 +47,12 @@ const ACTIVE_ERP_MODULES = [
   { label: "المخزون والمستودعات (IAS 2)", href: "/inventory" },
   { label: "المصروفات التشغيلية", href: "/expenses" },
   { label: "الخزائن والبنوك", href: "/treasury" },
+  { label: "الأصول الثابتة والموازنات", href: "/accounting/fixed-assets" },
+  { label: "الرواتب والحضور (HR)", href: "/hr/payroll" },
+  { label: "التصنيع وخطوط الإنتاج", href: "/manufacturing" },
+  { label: "المشاريع وساعات العمل", href: "/projects" },
+  { label: "خدمة العملاء (SLA)", href: "/support" },
+  { label: "الأتمتة والفواتير المتكررة", href: "/automations" },
   { label: "التقارير المالية (IFRS)", href: "/reports" },
 ];
 
@@ -276,6 +282,123 @@ export function DashboardView({
               <FileClock className="h-3 w-3 text-amber-500" />
               مسودات: {kpis.pending_drafts_count}
             </span>
+          </div>
+        </Card>
+      </section>
+
+      <section>
+        <Card className="p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                المؤشرات المالية التنفيذية (الأداء والسيولة)
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                مقارنة مرئية مباشرة بين الإيرادات والمصروفات، وموقف السيولة والذمم من واقع القيود المرحلة.
+              </p>
+            </div>
+            <Link
+              href="/reports"
+              className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
+            >
+              فتح التقارير المالية الكاملة ←
+            </Link>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {(() => {
+              const rev = Math.max(0, Number(kpis.total_revenue || 0));
+              const exp = Math.max(0, Number(kpis.total_expenses || 0));
+              const maxFlow = Math.max(rev, exp, 1);
+              const netMarginPct = rev > 0 ? Math.round(((rev - exp) / rev) * 100) : 0;
+
+              const liq = Math.max(
+                0,
+                Number(kpis.cash_and_bank_balance || 0) + Number(kpis.total_receivables || 0)
+              );
+              const pay = Math.max(0, Number(kpis.total_payables || 0));
+              const maxPos = Math.max(liq, pay, 1);
+              const coverageRatio = pay > 0 ? (liq / pay).toFixed(2) : "∞";
+
+              return (
+                <>
+                  <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      <span>التدفق التشغيلي (إيرادات vs مصروفات)</span>
+                      <span className={netMarginPct >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}>
+                        صافي الهامش: {netMarginPct}%
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      <div>
+                        <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                          <span>إيرادات الفترة</span>
+                          <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                            {formatMoney(rev, currency)}
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-emerald-500 transition-all"
+                            style={{ width: `${Math.min(100, Math.round((rev / maxFlow) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                          <span>مصروفات الفترة</span>
+                          <span className="font-mono font-semibold text-rose-700 dark:text-rose-400">
+                            {formatMoney(exp, currency)}
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-rose-500 transition-all"
+                            style={{ width: `${Math.min(100, Math.round((exp / maxFlow) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      <span>المركز النقدي والذمم (السيولة vs الالتزامات)</span>
+                      <span className="text-indigo-700 dark:text-indigo-400">نسبة التغطية: {coverageRatio}x</span>
+                    </div>
+                    <div className="space-y-2">
+                      <div>
+                        <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                          <span>النقدية بالخزائن والبنوك + ذمم العملاء</span>
+                          <span className="font-mono font-semibold text-indigo-700 dark:text-indigo-400">
+                            {formatMoney(liq, currency)}
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-indigo-500 transition-all"
+                            style={{ width: `${Math.min(100, Math.round((liq / maxPos) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                          <span>مستحقات الموردين (ذمم دائنة)</span>
+                          <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
+                            {formatMoney(pay, currency)}
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-amber-500 transition-all"
+                            style={{ width: `${Math.min(100, Math.round((pay / maxPos) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </Card>
       </section>

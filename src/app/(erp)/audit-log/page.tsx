@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactionsTable";
+import { AuditLogExplorerClient } from "@/components/audit/AuditLogExplorerClient";
 import { Badge } from "@/components/ui/Badge";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
 import {
@@ -39,7 +39,7 @@ export default async function TenantAuditLogPage() {
       )
       .eq("tenant_id", session.activeTenant.id)
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(250);
 
     logs = (data ?? []) as AuditLogRecord[];
   }
@@ -65,7 +65,7 @@ export default async function TenantAuditLogPage() {
           <code className="font-mono text-xs">audit_logs.read</code>).
         </div>
       ) : (
-        <RecentTransactionsTable logs={logs} showViewAll={false} />
+        <AuditLogExplorerClient logs={logs} />
       )}
     </div>
   );

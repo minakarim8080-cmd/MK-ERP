@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
 import { InvoiceEtaPanel } from "@/components/commercial/InvoiceEtaPanel";
+import { InvoicePaymentSettlementPanel } from "@/components/commercial/InvoicePaymentSettlementPanel";
 import {
   BrandedPrintFooter,
   BrandedPrintLetterhead,
@@ -21,6 +22,8 @@ import {
 } from "@/lib/auth/session-context";
 import { getSalesInvoiceDetail } from "@/lib/commercial/queries";
 import { getInvoiceEtaSubmissions } from "@/lib/finance/phase3-queries";
+import { getTreasuryAccounts } from "@/lib/treasury/queries";
+import { getInvoiceSettlementSummary } from "@/lib/wave5/queries";
 
 export default async function SalesInvoiceDetailPage({
   params,
@@ -37,13 +40,25 @@ export default async function SalesInvoiceDetailPage({
     );
   }
 
-  const [detail, etaSubmissions] = await Promise.all([
+  const [detail, etaSubmissions, treasuryAccounts] = await Promise.all([
     getSalesInvoiceDetail(ctx.activeTenant.id, id),
     getInvoiceEtaSubmissions(ctx.activeTenant.id, id),
+    getTreasuryAccounts(ctx.activeTenant.id),
   ]);
   if (!detail) notFound();
 
   const { invoice, lines } = detail;
+  const fallbackPaid =
+    invoice.status === "posted" && invoice.payment_mode === "cash"
+      ? invoice.grand_total
+      : 0;
+  const settlement = await getInvoiceSettlementSummary(
+    ctx.activeTenant.id,
+    "sales",
+    invoice.id,
+    fallbackPaid,
+    invoice.grand_total
+  );
   const statusMeta = JOURNAL_STATUS_LABELS[invoice.status] ?? {
     label: invoice.status,
     variant: "slate" as const,
@@ -110,6 +125,21 @@ export default async function SalesInvoiceDetailPage({
         eInvoiceUuid={invoice.e_invoice_uuid}
         submissions={etaSubmissions}
         canSubmitEta={hasTenantPermission(ctx, "eta.submit")}
+      />
+
+      <InvoicePaymentSettlementPanel
+        invoiceKind="sales"
+        invoiceId={invoice.id}
+        invoiceStatus={invoice.status}
+        documentType={invoice.document_type}
+        grandTotal={invoice.grand_total}
+        currencyCode={invoice.currency_code}
+        settlement={settlement}
+        treasuryAccounts={treasuryAccounts}
+        canRegisterPayment={
+          hasTenantPermission(ctx, "treasury.vouchers.create") &&
+          hasTenantPermission(ctx, "treasury.vouchers.post")
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">

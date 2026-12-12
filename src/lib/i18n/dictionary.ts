@@ -59,6 +59,8 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
   "/parties/aging": { ar: "أعمار الذمم المدينة والدائنة", en: "AR / AP Aging" },
   "/approvals": { ar: "الاعتمادات وسير العمل", en: "Approvals & Workflows" },
   "/automations": { ar: "الأتمتة والفواتير والقيود المتكررة", en: "Recurring & Automations" },
+  "/projects": { ar: "المشاريع وساعات العمل", en: "Projects & Timesheets" },
+  "/support": { ar: "خدمة العملاء والدعم (SLA)", en: "Support & Helpdesk" },
   "/reports": { ar: "التقارير والتحليلات", en: "Reports & Analytics" },
   "/audit-log": { ar: "سجل التدقيق والرقابة", en: "Audit Log" },
   "/settings/company": { ar: "إعدادات الشركة", en: "Company Settings" },

@@ -407,6 +407,32 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    id: "services",
+    title: "المشاريع وخدمة العملاء",
+    titleEn: "Projects & Support",
+    defaultOpen: true,
+    items: [
+      {
+        id: "projects",
+        label: "المشاريع وساعات العمل",
+        labelEn: "Projects & Timesheets",
+        href: "/projects",
+        icon: "Briefcase",
+        requiredPermission: "projects.read",
+        moduleKey: "projects",
+      },
+      {
+        id: "support",
+        label: "خدمة العملاء (SLA)",
+        labelEn: "Support & Helpdesk",
+        href: "/support",
+        icon: "HelpCircle",
+        requiredPermission: "support.read",
+        moduleKey: "support",
+      },
+    ],
+  },
+  {
     id: "tenant-admin",
     title: "إدارة الشركة والإعدادات",
     titleEn: "Company Settings",
