@@ -79,6 +79,13 @@ const QUICK_ACTION_ENTRIES: SearchEntry[] = [
     groupEn: "Automations",
   },
   {
+    href: "/settings/integrations",
+    labelAr: "بوابات الدفع والربط الخارجي (Paymob / WhatsApp / Email)",
+    labelEn: "External Integrations & Payment Gateways",
+    groupAr: "الإعدادات",
+    groupEn: "Settings",
+  },
+  {
     href: "/accounting/fixed-assets",
     labelAr: "الأصول الثابتة والإهلاك",
     labelEn: "Fixed Assets & Depreciation",

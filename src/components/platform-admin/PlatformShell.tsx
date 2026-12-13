@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { PLATFORM_NAV_SECTIONS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import type { NavIconName, PlatformAdminRole } from "@/types";
@@ -43,9 +44,7 @@ export function PlatformShell({
       <aside className="hidden w-[264px] shrink-0 border-l border-indigo-950 bg-slate-950 text-slate-200 lg:block">
         <div className="sticky top-0 flex h-screen flex-col">
           <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-              MK
-            </div>
+            <BrandLogo size="md" variant="indigo" />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-white">
                 MK ERP Platform

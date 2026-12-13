@@ -10,7 +10,7 @@ export function Card({ children, className }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900",
+        "rounded-2xl border border-slate-200/80 bg-white shadow-card transition-shadow dark:border-slate-800/90 dark:bg-slate-900",
         className
       )}
     >
@@ -35,7 +35,7 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800",
+        "flex flex-wrap items-center justify-between gap-3 border-b border-slate-100/90 bg-slate-50/40 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/20",
         className
       )}
     >

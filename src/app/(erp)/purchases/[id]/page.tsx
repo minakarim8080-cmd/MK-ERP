@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
+import { InvoiceIntegrationsAndAttachmentsPanel } from "@/components/commercial/InvoiceIntegrationsAndAttachmentsPanel";
 import { InvoicePaymentSettlementPanel } from "@/components/commercial/InvoicePaymentSettlementPanel";
 import {
   BrandedPrintFooter,
@@ -20,6 +21,7 @@ import {
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { getPurchaseInvoiceDetail } from "@/lib/commercial/queries";
+import { getInvoiceIntegrationsData } from "@/lib/integrations/queries";
 import { getTreasuryAccounts } from "@/lib/treasury/queries";
 import { getInvoiceSettlementSummary } from "@/lib/wave5/queries";
 
@@ -38,9 +40,10 @@ export default async function PurchaseInvoiceDetailPage({
     );
   }
 
-  const [detail, treasuryAccounts] = await Promise.all([
+  const [detail, treasuryAccounts, integData] = await Promise.all([
     getPurchaseInvoiceDetail(ctx.activeTenant.id, id),
     getTreasuryAccounts(ctx.activeTenant.id),
+    getInvoiceIntegrationsData(ctx.activeTenant.id, "purchase_invoice", id),
   ]);
   if (!detail) notFound();
 
@@ -131,20 +134,37 @@ export default async function PurchaseInvoiceDetailPage({
         }
       />
 
+      {integData.migrationReady ? (
+        <InvoiceIntegrationsAndAttachmentsPanel
+          mode="purchase"
+          invoiceId={invoice.id}
+          invoiceNumber={invoice.invoice_number ?? invoice.id.slice(0, 8)}
+          invoiceStatus={invoice.status}
+          documentType={invoice.document_type}
+          grandTotalFormatted={formatMoney(invoice.grand_total, invoice.currency_code)}
+          balanceDue={settlement.balance_due}
+          integrations={integData.integrations}
+          paymentLinks={[]}
+          attachments={integData.attachments}
+          treasuryAccounts={treasuryAccounts}
+          canDispatch={false}
+        />
+      ) : null}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">الصافي قبل الضريبة</p>
           <p className="mt-1 font-mono text-lg font-bold tabular-nums">
             {formatMoney(invoice.subtotal, invoice.currency_code)}
           </p>
         </Card>
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">الإجمالي شامل الضريبة</p>
           <p className="mt-1 font-mono text-lg font-bold tabular-nums text-brand-700 dark:text-brand-300">
             {formatMoney(invoice.grand_total, invoice.currency_code)}
           </p>
         </Card>
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">الربط المحاسبي (GL)</p>
           <div className="mt-1.5 flex flex-wrap gap-2 text-xs">
             {invoice.journal_entry_id ? (
@@ -171,7 +191,7 @@ export default async function PurchaseInvoiceDetailPage({
         </Card>
       </div>
 
-      <Card>
+      <Card className="p-5">
         <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-slate-100">
           بنود فاتورة المشتريات
         </h2>

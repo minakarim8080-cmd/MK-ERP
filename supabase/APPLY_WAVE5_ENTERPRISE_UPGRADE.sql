@@ -207,34 +207,41 @@ declare
   v_alloc record;
 begin
   if new.status = 'reversed' and old.status = 'posted' then
-    for v_alloc in
-      select * from public.invoice_payment_allocations
-      where treasury_voucher_id = new.id
-    loop
-      if v_alloc.invoice_kind = 'sales' and v_alloc.sales_invoice_id is not null then
-        update public.sales_invoices
-        set
-          paid_amount = greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)),
-          payment_status = case
-            when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) <= 0 then 'unpaid'
-            when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) >= round(grand_total, 2) then 'paid'
-            else 'partial'
-          end,
-          updated_at = now()
-        where id = v_alloc.sales_invoice_id;
-      elsif v_alloc.invoice_kind = 'purchase' and v_alloc.purchase_invoice_id is not null then
-        update public.purchase_invoices
-        set
-          paid_amount = greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)),
-          payment_status = case
-            when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) <= 0 then 'unpaid'
-            when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) >= round(grand_total, 2) then 'paid'
-            else 'partial'
-          end,
-          updated_at = now()
-        where id = v_alloc.purchase_invoice_id;
-      end if;
-    end loop;
+    perform set_config('mk_erp.payment_settlement_sync', 'on', true);
+    begin
+      for v_alloc in
+        select * from public.invoice_payment_allocations
+        where treasury_voucher_id = new.id
+      loop
+        if v_alloc.invoice_kind = 'sales' and v_alloc.sales_invoice_id is not null then
+          update public.sales_invoices
+          set
+            paid_amount = greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)),
+            payment_status = case
+              when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) <= 0 then 'unpaid'
+              when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) >= round(grand_total, 2) then 'paid'
+              else 'partial'
+            end,
+            updated_at = now()
+          where id = v_alloc.sales_invoice_id;
+        elsif v_alloc.invoice_kind = 'purchase' and v_alloc.purchase_invoice_id is not null then
+          update public.purchase_invoices
+          set
+            paid_amount = greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)),
+            payment_status = case
+              when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) <= 0 then 'unpaid'
+              when greatest(0, round(paid_amount - v_alloc.allocated_amount, 4)) >= round(grand_total, 2) then 'paid'
+              else 'partial'
+            end,
+            updated_at = now()
+          where id = v_alloc.purchase_invoice_id;
+        end if;
+      end loop;
+    exception when others then
+      perform set_config('mk_erp.payment_settlement_sync', 'off', true);
+      raise;
+    end;
+    perform set_config('mk_erp.payment_settlement_sync', 'off', true);
   end if;
   return new;
 end;
@@ -642,9 +649,16 @@ begin
       else 'unpaid'
     end;
 
-    update public.sales_invoices
-    set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
-    where id = v_sinv.id;
+    perform set_config('mk_erp.payment_settlement_sync', 'on', true);
+    begin
+      update public.sales_invoices
+      set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
+      where id = v_sinv.id;
+    exception when others then
+      perform set_config('mk_erp.payment_settlement_sync', 'off', true);
+      raise;
+    end;
+    perform set_config('mk_erp.payment_settlement_sync', 'off', true);
 
     insert into public.audit_logs (
       tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata
@@ -724,9 +738,16 @@ begin
       else 'unpaid'
     end;
 
-    update public.purchase_invoices
-    set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
-    where id = v_pinv.id;
+    perform set_config('mk_erp.payment_settlement_sync', 'on', true);
+    begin
+      update public.purchase_invoices
+      set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
+      where id = v_pinv.id;
+    exception when others then
+      perform set_config('mk_erp.payment_settlement_sync', 'off', true);
+      raise;
+    end;
+    perform set_config('mk_erp.payment_settlement_sync', 'off', true);
 
     insert into public.audit_logs (
       tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata

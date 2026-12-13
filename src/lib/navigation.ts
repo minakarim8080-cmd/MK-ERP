@@ -105,7 +105,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "العملات وأسعار الصرف",
         labelEn: "Currencies & FX",
         href: "/accounting/currencies",
-        icon: "Scale",
+        icon: "Coins",
         requiredPermission: "accounting.coa.read",
       },
       {
@@ -139,7 +139,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     id: "treasury",
     title: "الخزائن والبنوك",
     titleEn: "Treasury & Banking",
-    defaultOpen: true,
+    defaultOpen: false,
     moduleKey: "treasury",
     items: [
       {
@@ -180,7 +180,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     id: "parties",
     title: "العملاء والموردون",
     titleEn: "Customers & Suppliers",
-    defaultOpen: true,
+    defaultOpen: false,
     items: [
       {
         id: "parties-hub",
@@ -195,7 +195,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "العملاء وقوائم الأسعار",
         labelEn: "Customers & Price Lists",
         href: "/parties/customers",
-        icon: "Users",
+        icon: "UserCheck",
         requiredPermission: "customers.read",
       },
       {
@@ -236,7 +236,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "عروض الأسعار وأوامر البيع",
         labelEn: "Quotes, Orders & Deliveries",
         href: "/sales/orders",
-        icon: "ReceiptText",
+        icon: "FileCheck",
         requiredPermission: "sales.read",
         moduleKey: "sales",
       },
@@ -254,7 +254,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "فاتورة مبيعات جديدة",
         labelEn: "New Sales Invoice",
         href: "/sales/new",
-        icon: "ReceiptText",
+        icon: "FilePlus",
         requiredPermission: "sales.create",
         moduleKey: "sales",
       },
@@ -263,7 +263,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "أوامر الشراء والاستلام (GRN)",
         labelEn: "Purchase Orders & GRN",
         href: "/purchases/orders",
-        icon: "ReceiptText",
+        icon: "FileCheck",
         requiredPermission: "purchases.read",
         moduleKey: "purchases",
       },
@@ -281,7 +281,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "فاتورة مشتريات جديدة",
         labelEn: "New Purchase Invoice",
         href: "/purchases/new",
-        icon: "ReceiptText",
+        icon: "FilePlus",
         requiredPermission: "purchases.create",
         moduleKey: "purchases",
       },
@@ -291,7 +291,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     id: "inventory",
     title: "المخزون والمستودعات",
     titleEn: "Inventory & Warehouses",
-    defaultOpen: true,
+    defaultOpen: false,
     moduleKey: "inventory",
     items: [
       {
@@ -307,7 +307,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "دليل الأصناف والباركود",
         labelEn: "Items & Barcodes",
         href: "/inventory/items",
-        icon: "Boxes",
+        icon: "Package",
         requiredPermission: "inventory.read",
       },
       {
@@ -323,7 +323,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "الجرد الفعلي والدفعات والطريق",
         labelEn: "Stocktaking, Lots & In-Transit",
         href: "/inventory/stocktaking",
-        icon: "Boxes",
+        icon: "ClipboardCheck",
         requiredPermission: "inventory.read",
       },
       {
@@ -331,7 +331,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "التحويلات وسجل الحركات",
         labelEn: "Transfers & Movements",
         href: "/inventory/transfers",
-        icon: "Activity",
+        icon: "ArrowLeftRight",
         requiredPermission: "inventory.read",
       },
       {
@@ -339,7 +339,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "التصنيع وقوائم المواد (BOM)",
         labelEn: "Manufacturing & BOM",
         href: "/manufacturing",
-        icon: "Boxes",
+        icon: "Factory",
         requiredPermission: "manufacturing.read",
         moduleKey: "manufacturing",
       },
@@ -349,7 +349,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     id: "expenses-hr",
     title: "المصروفات والموارد البشرية",
     titleEn: "Expenses & HR",
-    defaultOpen: true,
+    defaultOpen: false,
     items: [
       {
         id: "expenses",
@@ -374,7 +374,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "الحضور والإجازات",
         labelEn: "Attendance & Leave",
         href: "/hr/attendance",
-        icon: "CalendarRange",
+        icon: "CalendarCheck",
         requiredPermission: "hr.attendance.read",
         moduleKey: "hr",
       },
@@ -383,7 +383,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "مسيرات الرواتب والأجور",
         labelEn: "Payroll Runs (IAS 19)",
         href: "/hr/payroll",
-        icon: "Wallet",
+        icon: "Banknote",
         requiredPermission: "hr.payroll.read",
         moduleKey: "payroll",
       },
@@ -393,7 +393,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     id: "reports-center",
     title: "التقارير المالية (IFRS)",
     titleEn: "IFRS Reports & Analytics",
-    defaultOpen: true,
+    defaultOpen: false,
     moduleKey: "reports",
     items: [
       {
@@ -417,7 +417,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "المشاريع وساعات العمل",
         labelEn: "Projects & Timesheets",
         href: "/projects",
-        icon: "Briefcase",
+        icon: "FolderKanban",
         requiredPermission: "projects.read",
         moduleKey: "projects",
       },
@@ -426,7 +426,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "خدمة العملاء (SLA)",
         labelEn: "Support & Helpdesk",
         href: "/support",
-        icon: "HelpCircle",
+        icon: "Headphones",
         requiredPermission: "support.read",
         moduleKey: "support",
       },
@@ -459,8 +459,16 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "الضرائب والفاتورة الإلكترونية (ETA)",
         labelEn: "Egyptian Tax & ETA",
         href: "/settings/tax-eta",
-        icon: "ReceiptText",
+        icon: "Stamp",
         requiredPermission: "accounting.reports.read",
+      },
+      {
+        id: "settings-integrations",
+        label: "بوابات الدفع والربط الخارجي",
+        labelEn: "Payment & API Integrations",
+        href: "/settings/integrations",
+        icon: "Plug",
+        requiredPermission: "integrations.read",
       },
       {
         id: "settings-branches",
@@ -508,7 +516,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     id: "operations",
     title: "الاعتمادات وسير العمل",
     titleEn: "Approvals & Workflows",
-    defaultOpen: true,
+    defaultOpen: false,
     moduleKey: "approvals",
     items: [
       {
@@ -524,7 +532,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         label: "الأتمتة والفواتير المتكررة",
         labelEn: "Recurring & Automations",
         href: "/automations",
-        icon: "Activity",
+        icon: "Zap",
         requiredPermission: "automations.read",
         moduleKey: "automations",
       },

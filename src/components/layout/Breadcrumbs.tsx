@@ -27,7 +27,7 @@ export function Breadcrumbs() {
   return (
     <nav
       aria-label="مسار التنقل"
-      className="no-print mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"
+      className="no-print mb-5 inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs text-slate-500 shadow-xs backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400"
     >
       <Link
         href="/"

@@ -221,9 +221,16 @@ begin
       else 'unpaid'
     end;
 
-    update public.sales_invoices
-    set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
-    where id = v_sinv.id;
+    perform set_config('mk_erp.payment_settlement_sync', 'on', true);
+    begin
+      update public.sales_invoices
+      set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
+      where id = v_sinv.id;
+    exception when others then
+      perform set_config('mk_erp.payment_settlement_sync', 'off', true);
+      raise;
+    end;
+    perform set_config('mk_erp.payment_settlement_sync', 'off', true);
 
     insert into public.audit_logs (
       tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata
@@ -303,9 +310,16 @@ begin
       else 'unpaid'
     end;
 
-    update public.purchase_invoices
-    set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
-    where id = v_pinv.id;
+    perform set_config('mk_erp.payment_settlement_sync', 'on', true);
+    begin
+      update public.purchase_invoices
+      set paid_amount = v_new_paid, payment_status = v_new_status, updated_at = now()
+      where id = v_pinv.id;
+    exception when others then
+      perform set_config('mk_erp.payment_settlement_sync', 'off', true);
+      raise;
+    end;
+    perform set_config('mk_erp.payment_settlement_sync', 'off', true);
 
     insert into public.audit_logs (
       tenant_id, branch_id, actor_user_id, actor_scope, action, entity_type, entity_id, metadata

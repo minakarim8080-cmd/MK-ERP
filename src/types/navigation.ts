@@ -36,7 +36,23 @@ export type NavIconName =
   | "Handshake"
   | "Sparkles"
   | "SlidersHorizontal"
-  | "HelpCircle";
+  | "HelpCircle"
+  | "ArrowLeftRight"
+  | "Banknote"
+  | "CalendarCheck"
+  | "ClipboardCheck"
+  | "Coins"
+  | "Factory"
+  | "FileCheck"
+  | "FilePlus"
+  | "FolderKanban"
+  | "Headphones"
+  | "Package"
+  | "Plug"
+  | "Stamp"
+  | "UserCheck"
+  | "Webhook"
+  | "Zap";
 
 export interface NavItem {
   id: string;

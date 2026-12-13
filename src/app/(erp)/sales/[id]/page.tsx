@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { InvoiceDetailActions } from "@/components/commercial/InvoiceDetailActions";
 import { InvoiceEtaPanel } from "@/components/commercial/InvoiceEtaPanel";
+import { InvoiceIntegrationsAndAttachmentsPanel } from "@/components/commercial/InvoiceIntegrationsAndAttachmentsPanel";
 import { InvoicePaymentSettlementPanel } from "@/components/commercial/InvoicePaymentSettlementPanel";
 import {
   BrandedPrintFooter,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/auth/session-context";
 import { getSalesInvoiceDetail } from "@/lib/commercial/queries";
 import { getInvoiceEtaSubmissions } from "@/lib/finance/phase3-queries";
+import { getInvoiceIntegrationsData } from "@/lib/integrations/queries";
 import { getTreasuryAccounts } from "@/lib/treasury/queries";
 import { getInvoiceSettlementSummary } from "@/lib/wave5/queries";
 
@@ -40,10 +42,11 @@ export default async function SalesInvoiceDetailPage({
     );
   }
 
-  const [detail, etaSubmissions, treasuryAccounts] = await Promise.all([
+  const [detail, etaSubmissions, treasuryAccounts, integData] = await Promise.all([
     getSalesInvoiceDetail(ctx.activeTenant.id, id),
     getInvoiceEtaSubmissions(ctx.activeTenant.id, id),
     getTreasuryAccounts(ctx.activeTenant.id),
+    getInvoiceIntegrationsData(ctx.activeTenant.id, "sales_invoice", id),
   ]);
   if (!detail) notFound();
 
@@ -142,26 +145,46 @@ export default async function SalesInvoiceDetailPage({
         }
       />
 
+      {integData.migrationReady ? (
+        <InvoiceIntegrationsAndAttachmentsPanel
+          mode="sales"
+          invoiceId={invoice.id}
+          invoiceNumber={invoice.invoice_number ?? invoice.id.slice(0, 8)}
+          invoiceStatus={invoice.status}
+          documentType={invoice.document_type}
+          grandTotalFormatted={formatMoney(invoice.grand_total, invoice.currency_code)}
+          balanceDue={settlement.balance_due}
+          integrations={integData.integrations}
+          paymentLinks={integData.paymentLinks}
+          attachments={integData.attachments}
+          treasuryAccounts={treasuryAccounts}
+          canDispatch={
+            hasTenantPermission(ctx, "integrations.dispatch") ||
+            hasTenantPermission(ctx, "sales.create")
+          }
+        />
+      ) : null}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">الإجمالي النهائي</p>
           <p className="mt-1 font-mono text-lg font-bold tabular-nums text-brand-700 dark:text-brand-300">
             {formatMoney(invoice.grand_total, invoice.currency_code)}
           </p>
         </Card>
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">تكلفة البضاعة (COGS)</p>
           <p className="mt-1 font-mono text-lg font-bold tabular-nums">
             {formatMoney(invoice.total_cogs, invoice.currency_code)}
           </p>
         </Card>
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">الربح الإجمالي للفاتورة</p>
           <p className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
             {formatMoney(invoice.subtotal - invoice.total_cogs, invoice.currency_code)}
           </p>
         </Card>
-        <Card>
+        <Card className="p-5">
           <p className="text-xs text-slate-500">الربط المحاسبي (GL)</p>
           <div className="mt-1.5 flex flex-wrap gap-2 text-xs">
             {invoice.journal_entry_id ? (
@@ -188,7 +211,7 @@ export default async function SalesInvoiceDetailPage({
         </Card>
       </div>
 
-      <Card>
+      <Card className="p-5">
         <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-slate-100">
           بنود الفاتورة
         </h2>

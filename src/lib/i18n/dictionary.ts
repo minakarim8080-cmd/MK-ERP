@@ -69,6 +69,10 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
     ar: "الضرائب والفاتورة الإلكترونية (ETA)",
     en: "Tax & ETA e-Invoicing",
   },
+  "/settings/integrations": {
+    ar: "بوابات الدفع والربط الخارجي",
+    en: "External Integrations & Gateways",
+  },
   "/settings/branches": { ar: "إدارة الفروع", en: "Branches" },
   "/settings/users": { ar: "المستخدمون والعضويات", en: "Users & Memberships" },
   "/settings/roles": { ar: "الأدوار والصلاحيات", en: "Roles & Permissions" },

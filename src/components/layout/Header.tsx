@@ -3,18 +3,21 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeftRight,
   Bell,
-  Briefcase,
   Building2,
   Check,
   CheckCheck,
   ChevronDown,
   Crown,
+  FilePlus,
   FileSpreadsheet,
+  FolderKanban,
   FolderTree,
   GitBranch,
   Globe,
   Handshake,
+  Headphones,
   HelpCircle,
   Loader2,
   LogIn,
@@ -23,16 +26,15 @@ import {
   MonitorSmartphone,
   Moon,
   PieChart,
+  Plug,
   Plus,
   Receipt,
   ReceiptText,
   Search,
   ShoppingBag,
-  ShoppingCart,
   Sparkles,
   Sun,
   UserCircle2,
-  Warehouse,
   X,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
@@ -160,92 +162,106 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const quickCreateLinks = [
     {
       href: "/ai",
-      labelAr: "تحليل ذكي فوري (AI Center)",
+      labelAr: "المساعد التنفيذي (AI)",
       labelEn: "AI Executive Assistant",
       icon: Sparkles,
+      tone: "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300",
     },
     {
       href: "/crm",
-      labelAr: "عميل محتمل / فرصة (CRM)",
+      labelAr: "عميل محتمل / فرصة CRM",
       labelEn: "New CRM Lead / Deal",
       icon: Handshake,
-    },
-    {
-      href: "/projects",
-      labelAr: "مشروع / ساعات عمل (Projects)",
-      labelEn: "Project / Timesheet",
-      icon: Briefcase,
-    },
-    {
-      href: "/support",
-      labelAr: "تذكرة دعم فني (Support SLA)",
-      labelEn: "Support Ticket (SLA)",
-      icon: HelpCircle,
+      tone: "bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300",
     },
     {
       href: "/pos",
       labelAr: "كاشير نقطة البيع (POS)",
       labelEn: "POS Cashier",
       icon: MonitorSmartphone,
+      tone: "bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300",
     },
     {
       href: "/sales/new",
       labelAr: "فاتورة مبيعات جديدة",
       labelEn: "New Sales Invoice",
-      icon: ShoppingCart,
+      icon: FilePlus,
+      tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300",
     },
     {
       href: "/purchases/new",
       labelAr: "فاتورة مشتريات جديدة",
       labelEn: "New Purchase Invoice",
       icon: ShoppingBag,
-    },
-    {
-      href: "/expenses",
-      labelAr: "سند مصروف جديد",
-      labelEn: "New Expense Voucher",
-      icon: Receipt,
+      tone: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300",
     },
     {
       href: "/treasury/vouchers/new",
       labelAr: "سند قبض / صرف / تحويل",
       labelEn: "New Treasury Voucher",
       icon: ReceiptText,
+      tone: "bg-cyan-50 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-300",
     },
     {
       href: "/accounting/journals/new",
       labelAr: "قيد يومية جديد",
       labelEn: "New Journal Entry",
       icon: FileSpreadsheet,
+      tone: "bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300",
+    },
+    {
+      href: "/expenses",
+      labelAr: "سند مصروف تشغيلي",
+      labelEn: "New Expense Voucher",
+      icon: Receipt,
+      tone: "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300",
+    },
+    {
+      href: "/projects",
+      labelAr: "مشروع / ساعات عمل",
+      labelEn: "Project / Timesheet",
+      icon: FolderKanban,
+      tone: "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-300",
+    },
+    {
+      href: "/support",
+      labelAr: "تذكرة دعم فني (SLA)",
+      labelEn: "Support Ticket (SLA)",
+      icon: Headphones,
+      tone: "bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300",
     },
     {
       href: "/inventory/transfers",
       labelAr: "تحويل مخزني بين الفروع",
       labelEn: "Stock Transfer",
-      icon: Warehouse,
+      icon: ArrowLeftRight,
+      tone: "bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300",
+    },
+    {
+      href: "/settings/integrations",
+      labelAr: "بوابات الدفع والربط",
+      labelEn: "Payment & API Integrations",
+      icon: Plug,
+      tone: "bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300",
     },
     {
       href: "/accounting/accounts",
-      labelAr: "حساب جديد (شجرة الحسابات)",
-      labelEn: "New GL Account",
+      labelAr: "دليل الحسابات (COA)",
+      labelEn: "Chart of Accounts",
       icon: FolderTree,
+      tone: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
     },
     {
       href: "/cost-centers",
       labelAr: "مركز تكلفة جديد",
       labelEn: "New Cost Center",
       icon: PieChart,
-    },
-    {
-      href: "/settings/branches",
-      labelAr: "فرع جديد",
-      labelEn: "New Branch",
-      icon: GitBranch,
+      tone: "bg-lime-50 text-lime-700 dark:bg-lime-950/60 dark:text-lime-300",
     },
   ];
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/80">
       <div
         ref={containerRef}
         className="flex h-16 items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6"
@@ -444,11 +460,13 @@ export function Header({ onOpenSearch }: HeaderProps) {
           <button
             type="button"
             onClick={onOpenSearch}
-            className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 md:inline-flex"
+            className="hidden min-w-[210px] items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-100/70 px-3 py-1.5 text-xs text-slate-500 transition-all hover:border-brand-300 hover:bg-white hover:text-slate-800 hover:shadow-xs dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-400 md:inline-flex"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span>{t.searchPlaceholder}</span>
-            <kbd className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-400 shadow-sm dark:bg-slate-900">
+            <span className="inline-flex items-center gap-2">
+              <Search className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+              <span>{t.searchPlaceholder}</span>
+            </span>
+            <kbd className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
               {t.searchHint}
             </kbd>
           </button>
@@ -457,7 +475,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             type="button"
             onClick={onOpenSearch}
             aria-label={t.searchPlaceholder}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 md:hidden"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -469,14 +487,14 @@ export function Header({ onOpenSearch }: HeaderProps) {
                 type="button"
                 onClick={() => toggleMenu("quickCreate")}
                 aria-label={t.quickCreate}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-800 sm:px-3"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 to-teal-600 px-3 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-105"
               >
                 <Plus className="h-4 w-4" />
                 <span className="hidden xl:inline">{t.quickCreate}</span>
               </button>
 
               {openMenu === "quickCreate" ? (
-                <div className="absolute end-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                <div className="absolute end-0 mt-2 grid w-[420px] max-w-[92vw] grid-cols-1 gap-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-elevated dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2">
                   {quickCreateLinks.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -484,10 +502,19 @@ export function Header({ onOpenSearch }: HeaderProps) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setOpenMenu(null)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/80"
                       >
-                        <Icon className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-                        <span>{locale === "ar" ? item.labelAr : item.labelEn}</span>
+                        <span
+                          className={cn(
+                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+                            item.tone
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="truncate">
+                          {locale === "ar" ? item.labelAr : item.labelEn}
+                        </span>
                       </Link>
                     );
                   })}
