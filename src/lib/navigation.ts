@@ -43,6 +43,13 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         requiredPermission: "alerts.read",
         moduleKey: "alerts",
       },
+      {
+        id: "about-mshub",
+        label: "من نحن — MS.HUB Digital",
+        labelEn: "About MS.HUB Digital",
+        href: "/about",
+        icon: "Sparkles",
+      },
     ],
   },
   {
@@ -675,6 +682,13 @@ export const PLATFORM_NAV_SECTIONS: NavSection[] = [
         labelEn: "Subscriptions & Plans",
         href: "/platform/plans",
         icon: "CreditCard",
+      },
+      {
+        id: "platform-contracts",
+        label: "العقود الرسمية وهوية المصمم",
+        labelEn: "Official Contracts & Studio",
+        href: "/platform/contracts",
+        icon: "Stamp",
       },
       {
         id: "platform-audit",

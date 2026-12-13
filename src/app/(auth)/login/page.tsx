@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Building2, Layers3, ShieldCheck } from "lucide-react";
+import { Building2, ExternalLink, Layers3, ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { MsHubLogo } from "@/components/ui/MsHubLogo";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 export const metadata: Metadata = {
@@ -102,8 +103,21 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </div>
         </div>
 
-        <div className="relative z-10 border-t border-white/10 pt-5 text-xs text-slate-400">
-          © {new Date().getFullYear()} MK ERP — Commercial Multi-Tenant SaaS Platform
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-slate-400">
+          <div className="flex items-center gap-3">
+            <MsHubLogo size="xs" theme="dark" />
+            <span>تصميم وتطوير MS.HUB Digital © {new Date().getFullYear()}</span>
+          </div>
+          <a
+            href="https://mshubdigital.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300 hover:text-white"
+            dir="ltr"
+          >
+            <span>mshubdigital.com</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
         </div>
       </div>
 

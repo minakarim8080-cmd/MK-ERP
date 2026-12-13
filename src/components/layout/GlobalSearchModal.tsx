@@ -5,23 +5,23 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Database, Loader2, Search, X } from "lucide-react";
 import { globalSearchRecordsAction } from "@/app/actions/enterprise";
 import { Badge } from "@/components/ui/Badge";
+import { ErpAppIcon } from "@/components/ui/ErpAppIcon";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { useTenant } from "@/hooks/useTenant";
 import { SHELL_STRINGS } from "@/lib/i18n/dictionary";
-import { TENANT_NAV_SECTIONS } from "@/lib/navigation";
+import {
+  matchesServiceEntry,
+  normalizeSearchText,
+  SECTOR_CATEGORIES,
+  SERVICE_DIRECTORY,
+  type SectorId,
+} from "@/lib/service-directory";
+import { cn } from "@/lib/utils";
 import type { GlobalSearchHit } from "@/types";
 
 interface GlobalSearchModalProps {
   open: boolean;
   onClose: () => void;
-}
-
-interface SearchEntry {
-  href: string;
-  labelAr: string;
-  labelEn: string;
-  groupAr: string;
-  groupEn: string;
 }
 
 const ENTITY_LABELS: Record<string, { ar: string; en: string }> = {
@@ -35,203 +35,21 @@ const ENTITY_LABELS: Record<string, { ar: string; en: string }> = {
   crm_opportunity: { ar: "فرصة", en: "Opportunity" },
 };
 
-const QUICK_ACTION_ENTRIES: SearchEntry[] = [
-  {
-    href: "/ai",
-    labelAr: "اسأل المساعد التنفيذي الذكي (AI)",
-    labelEn: "Ask AI Executive Assistant",
-    groupAr: "الذكاء الاصطناعي",
-    groupEn: "AI Center",
-  },
-  {
-    href: "/crm",
-    labelAr: "إدارة العملاء المحتملين والفرص (CRM)",
-    labelEn: "CRM Leads & Sales Pipeline",
-    groupAr: "CRM",
-    groupEn: "CRM",
-  },
-  {
-    href: "/projects",
-    labelAr: "المشاريع وساعات العمل والفوترة",
-    labelEn: "Projects, Tasks & Timesheets",
-    groupAr: "الخدمات",
-    groupEn: "Services",
-  },
-  {
-    href: "/support",
-    labelAr: "خدمة العملاء وتذاكر الدعم (SLA)",
-    labelEn: "Support Desk & SLA Tickets",
-    groupAr: "الخدمات",
-    groupEn: "Services",
-  },
-  {
-    href: "/subscriptions",
-    labelAr: "الاشتراكات والعقود الدورية",
-    labelEn: "Subscriptions & Recurring Billing",
-    groupAr: "المبيعات",
-    groupEn: "Sales",
-  },
-  {
-    href: "/documents",
-    labelAr: "المستندات والأرشيف الرقمي",
-    labelEn: "Documents & Archive",
-    groupAr: "الإنتاجية",
-    groupEn: "Productivity",
-  },
-  {
-    href: "/knowledge",
-    labelAr: "قاعدة المعرفة والأدلة التشغيلية",
-    labelEn: "Knowledge Base & SOPs",
-    groupAr: "الإنتاجية",
-    groupEn: "Productivity",
-  },
-  {
-    href: "/esign",
-    labelAr: "التوقيع الإلكتروني وبوابة العقود",
-    labelEn: "Electronic Signatures",
-    groupAr: "المالية",
-    groupEn: "Finance",
-  },
-  {
-    href: "/maintenance",
-    labelAr: "الصيانة وإدارة المعدات",
-    labelEn: "Maintenance & Equipment",
-    groupAr: "سلسلة التوريد",
-    groupEn: "Supply Chain",
-  },
-  {
-    href: "/quality",
-    labelAr: "إدارة الجودة والفحص (CAPA)",
-    labelEn: "Quality Control & CAPA",
-    groupAr: "سلسلة التوريد",
-    groupEn: "Supply Chain",
-  },
-  {
-    href: "/marketing",
-    labelAr: "مركز التسويق والحملات (WhatsApp / Email)",
-    labelEn: "Marketing Campaigns & ROI",
-    groupAr: "التسويق",
-    groupEn: "Marketing",
-  },
-  {
-    href: "/manufacturing",
-    labelAr: "التصنيع وقوائم المواد (BOM)",
-    labelEn: "Manufacturing & Work Orders",
-    groupAr: "التصنيع",
-    groupEn: "Manufacturing",
-  },
-  {
-    href: "/automations",
-    labelAr: "الأتمتة والفواتير المتكررة",
-    labelEn: "Recurring Billing & Automations",
-    groupAr: "الأتمتة",
-    groupEn: "Automations",
-  },
-  {
-    href: "/settings/integrations",
-    labelAr: "بوابات الدفع والربط الخارجي (Paymob / WhatsApp / Email)",
-    labelEn: "External Integrations & Payment Gateways",
-    groupAr: "الإعدادات",
-    groupEn: "Settings",
-  },
-  {
-    href: "/accounting/fixed-assets",
-    labelAr: "الأصول الثابتة والإهلاك",
-    labelEn: "Fixed Assets & Depreciation",
-    groupAr: "المحاسبة",
-    groupEn: "Accounting",
-  },
-  {
-    href: "/pos",
-    labelAr: "فتح كاشير نقاط البيع (POS)",
-    labelEn: "Open POS Cashier",
-    groupAr: "إجراء سريع",
-    groupEn: "Quick Action",
-  },
-  {
-    href: "/sales/new",
-    labelAr: "إنشاء فاتورة مبيعات جديدة",
-    labelEn: "New Sales Invoice",
-    groupAr: "إجراء سريع",
-    groupEn: "Quick Action",
-  },
-  {
-    href: "/purchases/new",
-    labelAr: "إنشاء فاتورة مشتريات جديدة",
-    labelEn: "New Purchase Invoice",
-    groupAr: "إجراء سريع",
-    groupEn: "Quick Action",
-  },
-  {
-    href: "/expenses",
-    labelAr: "تسجيل سند مصروف جديد",
-    labelEn: "New Expense Voucher",
-    groupAr: "إجراء سريع",
-    groupEn: "Quick Action",
-  },
-  {
-    href: "/reports",
-    labelAr: "مركز التقارير المالية الختامية (IFRS)",
-    labelEn: "IFRS Financial Statements",
-    groupAr: "التقارير",
-    groupEn: "Reports",
-  },
-  {
-    href: "/analytics",
-    labelAr: "استوديو لوحات BI والتقارير المتكاملة",
-    labelEn: "BI Dashboards & Multi-Domain Analytics",
-    groupAr: "التقارير والتحليلات",
-    groupEn: "BI & Analytics",
-  },
-  {
-    href: "/alerts",
-    labelAr: "مركز التنبيهات والقواعد والتذكيرات الذكية",
-    labelEn: "Smart Alerts & Reminders Center",
-    groupAr: "التنبيهات",
-    groupEn: "Smart Alerts",
-  },
-  {
-    href: "/field-ops",
-    labelAr: "خريطة تتبع المناديب والزيارات (GPS)",
-    labelEn: "Field Reps Live GPS Tracking & Visits",
-    groupAr: "العمليات الميدانية",
-    groupEn: "Field Operations",
-  },
-  {
-    href: "/settings/field-tracking",
-    labelAr: "إعدادات تتبع المناديب والنطاق الجغرافي",
-    labelEn: "Field Tracking & Geofence Settings",
-    groupAr: "الإعدادات",
-    groupEn: "Settings",
-  },
-  {
-    href: "/accounting/journals/new",
-    labelAr: "إنشاء قيد يومية جديد",
-    labelEn: "New Journal Entry",
-    groupAr: "إجراء سريع",
-    groupEn: "Quick Action",
-  },
-  {
-    href: "/treasury/vouchers/new",
-    labelAr: "إنشاء سند قبض / صرف / تحويل جديد",
-    labelEn: "New Treasury Voucher / Transfer",
-    groupAr: "إجراء سريع",
-    groupEn: "Quick Action",
-  },
-];
-
 export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
   const router = useRouter();
   const { locale } = useUiPreferences();
-  const { isPlatformAdmin, activeTenant, isModuleEnabled } = useTenant();
+  const { isPlatformAdmin, activeTenant, isModuleEnabled, hasPermission, isAuthenticated } =
+    useTenant();
   const t = SHELL_STRINGS[locale];
   const [query, setQuery] = useState("");
+  const [selectedSector, setSelectedSector] = useState<SectorId>("all");
   const [dbHits, setDbHits] = useState<GlobalSearchHit[]>([]);
   const [isSearchingDb, setIsSearchingDb] = useState(false);
 
   useEffect(() => {
     if (!open) {
       setQuery("");
+      setSelectedSector("all");
       setDbHits([]);
     }
   }, [open]);
@@ -263,44 +81,68 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
     };
   }, [open, query, activeTenant]);
 
-  const entries = useMemo<SearchEntry[]>(() => {
-    const list: SearchEntry[] = [...QUICK_ACTION_ENTRIES];
-    for (const sec of TENANT_NAV_SECTIONS) {
-      if (sec.moduleKey && !isModuleEnabled(sec.moduleKey)) continue;
-      for (const item of sec.items) {
-        if (item.moduleKey && !isModuleEnabled(item.moduleKey)) continue;
-        list.push({
-          href: item.href,
-          labelAr: item.label,
-          labelEn: item.labelEn ?? item.label,
-          groupAr: sec.title,
-          groupEn: sec.titleEn ?? sec.title,
-        });
+  const serviceResults = useMemo(() => {
+    const normQ = normalizeSearchText(query);
+    const items = SERVICE_DIRECTORY.filter((entry) => {
+      if (entry.moduleKey && !isModuleEnabled(entry.moduleKey)) return false;
+      if (
+        entry.requiredPermission &&
+        isAuthenticated &&
+        !hasPermission(entry.requiredPermission)
+      ) {
+        return false;
       }
-    }
-    if (isPlatformAdmin) {
-      list.push({
-        href: "/platform",
-        labelAr: "لوحة إدارة منصة MK ERP",
-        labelEn: "MK ERP Platform Administration",
-        groupAr: "المنصة",
-        groupEn: "Platform",
-      });
-    }
-    return list;
-  }, [isPlatformAdmin, isModuleEnabled]);
+      return matchesServiceEntry(entry, normQ, selectedSector);
+    });
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return entries.slice(0, 8);
-    return entries.filter(
-      (e) =>
-        e.labelAr.toLowerCase().includes(q) ||
-        e.labelEn.toLowerCase().includes(q) ||
-        e.groupAr.toLowerCase().includes(q) ||
-        e.href.toLowerCase().includes(q)
-    );
-  }, [entries, query]);
+    if (isPlatformAdmin) {
+      const platformEntries = [
+        {
+          id: "plat-overview",
+          titleAr: "إدارة منصة MK ERP (Platform Admin)",
+          titleEn: "MK ERP Platform Administration",
+          departmentAr: "حوكمة المنصة",
+          sectorId: "governance" as const,
+          sectorAr: "إدارة المنصة",
+          href: "/platform",
+          appIcon: "settings" as const,
+          keywords: ["منصة", "platform", "admin", "saas"],
+        },
+        {
+          id: "plat-tenants",
+          titleAr: "الشركات المشتركة ولوحة التحكم 360°",
+          titleEn: "Tenants & 360 Control Cockpit",
+          departmentAr: "حوكمة المنصة",
+          sectorId: "governance" as const,
+          sectorAr: "إدارة المنصة",
+          href: "/platform/tenants",
+          appIcon: "settings" as const,
+          keywords: ["شركات", "اشتراكات", "فروع", "يوزر", "tenants"],
+        },
+        {
+          id: "plat-contracts",
+          titleAr: "استوديو العقود الرسمية وهوية MS.HUB",
+          titleEn: "Official SaaS Contracts & MS.HUB Identity",
+          departmentAr: "حوكمة المنصة",
+          sectorId: "governance" as const,
+          sectorAr: "إدارة المنصة",
+          href: "/platform/contracts",
+          appIcon: "esign" as const,
+          keywords: ["عقد", "عقود رسمية", "مصمم", "mshub", "contracts"],
+        },
+      ].filter((e) => matchesServiceEntry(e, normQ, selectedSector));
+      return [...platformEntries, ...items];
+    }
+
+    return normQ || selectedSector !== "all" ? items : items.slice(0, 12);
+  }, [
+    query,
+    selectedSector,
+    isPlatformAdmin,
+    isModuleEnabled,
+    isAuthenticated,
+    hasPermission,
+  ]);
 
   if (!open) return null;
 
@@ -308,15 +150,15 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="البحث السريع في MK ERP"
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-14 sm:pt-20"
+      aria-label="البحث الشامل في الخدمات والقطاعات والسجلات"
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-12 sm:pt-16"
     >
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
@@ -327,7 +169,7 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
             onKeyDown={(e) => {
               if (e.key === "Escape") onClose();
               if (e.key === "Enter") {
-                const target = dbHits[0]?.href ?? results[0]?.href;
+                const target = dbHits[0]?.href ?? serviceResults[0]?.href;
                 if (target) {
                   router.push(target);
                   onClose();
@@ -336,8 +178,8 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
             }}
             placeholder={
               locale === "ar"
-                ? "ابحث في الشاشات، الحسابات، العملاء، الموردين، الأصناف، أو الفواتير..."
-                : "Search pages, accounts, customers, suppliers, items, or invoices..."
+                ? "ابحث عن أي خدمة أو قسم أو قطاع أو عميل أو فاتورة..."
+                : "Search any service, department, sector, customer, or invoice..."
             }
             className="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
@@ -354,7 +196,29 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
           </button>
         </div>
 
-        <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+        {/* Sector Filter Bar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-100 bg-slate-50/70 px-4 py-2 dark:border-slate-800 dark:bg-slate-950/50">
+          {SECTOR_CATEGORIES.map((sec) => {
+            const active = selectedSector === sec.id;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => setSelectedSector(sec.id)}
+                className={cn(
+                  "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  active
+                    ? "bg-brand-700 text-white shadow-xs"
+                    : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                )}
+              >
+                {locale === "ar" ? sec.shortAr : sec.labelEn}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="max-h-[420px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
           {dbHits.length > 0 ? (
             <div>
               <div className="flex items-center gap-1.5 bg-slate-50 px-4 py-1.5 text-[11px] font-semibold text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
@@ -409,30 +273,33 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
           ) : null}
 
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-            {results.length === 0 && dbHits.length === 0 ? (
+            {serviceResults.length === 0 && dbHits.length === 0 ? (
               <li className="px-4 py-8 text-center text-xs text-slate-500">
                 {t.noResults}
               </li>
             ) : (
-              results.map((entry) => (
-                <li key={`${entry.href}-${entry.labelAr}`}>
+              serviceResults.map((entry) => (
+                <li key={entry.id}>
                   <button
                     type="button"
                     onClick={() => {
                       router.push(entry.href);
                       onClose();
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   >
-                    <div>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        {locale === "ar" ? entry.labelAr : entry.labelEn}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        {locale === "ar" ? entry.groupAr : entry.groupEn}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ErpAppIcon app={entry.appIcon} size="xs" tile />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
+                          {locale === "ar" ? entry.titleAr : entry.titleEn}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          {entry.sectorAr} • {entry.departmentAr}
+                        </p>
+                      </div>
                     </div>
-                    <ArrowLeft className="h-3.5 w-3.5 text-slate-400" />
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                   </button>
                 </li>
               ))

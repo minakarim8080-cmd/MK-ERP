@@ -374,6 +374,11 @@ export const getSessionContext = cache(
   const activeTenant = activeMembership?.tenant ?? null;
 
   let branches: BranchRecord[] = [];
+  let rawEntitlementRows: Array<{
+    module_key: string;
+    is_enabled: boolean;
+    config?: Record<string, unknown> | null;
+  }> = [];
   let enabledModules: string[] = DEFAULT_ENABLED_MODULES;
   let unreadNotificationsCount = 0;
 
@@ -389,7 +394,7 @@ export const getSessionContext = cache(
         .order("name", { ascending: true }),
       supabase
         .from("tenant_module_entitlements")
-        .select("module_key, is_enabled")
+        .select("module_key, is_enabled, config")
         .eq("tenant_id", activeTenant.id),
       supabase
         .from("notifications")
@@ -400,15 +405,16 @@ export const getSessionContext = cache(
 
     branches = (branchRes.data ?? []) as BranchRecord[];
 
-    const entRows = (entitlementsRes.data ?? []) as Array<{
+    rawEntitlementRows = (entitlementsRes.data ?? []) as Array<{
       module_key: string;
       is_enabled: boolean;
+      config?: Record<string, unknown> | null;
     }>;
-    if (entRows.length > 0) {
+    if (rawEntitlementRows.length > 0) {
       const disabledKeys = new Set(
-        entRows.filter((e) => !e.is_enabled).map((e) => e.module_key)
+        rawEntitlementRows.filter((e) => !e.is_enabled).map((e) => e.module_key)
       );
-      const enabledFromDb = entRows
+      const enabledFromDb = rawEntitlementRows
         .filter((e) => e.is_enabled)
         .map((e) => e.module_key);
       enabledModules = Array.from(
@@ -443,6 +449,26 @@ export const getSessionContext = cache(
         activeBranchId = fallback.id;
         activeBranch = fallback;
       }
+    }
+  }
+
+  // Enforce per-branch module restrictions stored in entitlement config.allowed_branch_ids
+  if (activeBranchId !== "all" && rawEntitlementRows.length > 0) {
+    const branchRestricted = new Set<string>();
+    for (const row of rawEntitlementRows) {
+      if (!row.is_enabled) continue;
+      if (row.module_key === "overview") continue;
+      const allowedIds = row.config?.allowed_branch_ids;
+      if (
+        Array.isArray(allowedIds) &&
+        allowedIds.length > 0 &&
+        !allowedIds.includes(activeBranchId)
+      ) {
+        branchRestricted.add(row.module_key);
+      }
+    }
+    if (branchRestricted.size > 0) {
+      enabledModules = enabledModules.filter((k) => !branchRestricted.has(k));
     }
   }
 

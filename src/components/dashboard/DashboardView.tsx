@@ -20,6 +20,7 @@ import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactio
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
+import { MsHubLogo } from "@/components/ui/MsHubLogo";
 import { formatMoney } from "@/lib/accounting/format";
 import type {
   AuditLogRecord,
@@ -539,6 +540,41 @@ export function DashboardView({
           />
         </div>
       </div>
+
+      {/* MS.HUB Digital Designer & Who We Are Panel */}
+      <Card className="flex flex-col justify-between gap-4 border-[#185ADB]/20 bg-gradient-to-l from-white via-[#F6F9FF] to-[#FFF6F4] p-5 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-4">
+          <MsHubLogo
+            size="md"
+            subtitle="Designed & Engineered for Enterprise Growth"
+          />
+          <div className="border-s border-slate-200 ps-4 dark:border-slate-800">
+            <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
+              من نحن — MS.HUB Digital للتحول الرقمي ونظم المؤسسات
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+              تطوير موديولات ERP، خدمات مالية ومحاسبية، ذكاء اصطناعي وأتمتة أعمال متكاملة.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/about"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#163A9E] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#185ADB]"
+          >
+            <span>عن الشركة والمصمم</span>
+          </Link>
+          <a
+            href="https://mshubdigital.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F06A4E]/40 bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#F06A4E] transition-colors hover:bg-[#FFF3F0] dark:bg-slate-900"
+            dir="ltr"
+          >
+            <span>mshubdigital.com</span>
+          </a>
+        </div>
+      </Card>
     </div>
   );
 }

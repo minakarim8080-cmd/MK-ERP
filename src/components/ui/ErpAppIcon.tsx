@@ -29,7 +29,8 @@ export type ErpAppKey =
   | "alerts"
   | "field_ops"
   | "automations"
-  | "settings";
+  | "settings"
+  | "about_mshub";
 
 export type ErpAppIconSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -260,6 +261,13 @@ const APP_TONES: Record<ErpAppKey, TonePalette> = {
     glyphFrom: "#0F172A",
     glyphTo: "#334155",
     spark: "#10B981",
+  },
+  about_mshub: {
+    from: "#185ADB",
+    to: "#F06A4E",
+    glyphFrom: "#163A9E",
+    glyphTo: "#185ADB",
+    spark: "#F06A4E",
   },
 };
 
@@ -630,6 +638,20 @@ function renderForegroundGlyph(
           />
           <circle cx="27" cy="25" r="3.6" fill="white" />
           <circle cx="27" cy="25" r="1.8" fill={spark} />
+        </>
+      );
+
+    case "about_mshub":
+      return (
+        <>
+          <line x1="27" y1="24" x2="27" y2="17" stroke={fgUrl} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="22" y1="33" x2="17.5" y2="37.5" stroke={fgUrl} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="32" y1="33" x2="36.5" y2="37.5" stroke={fgUrl} strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="27" cy="16.5" r="2.6" fill={fgUrl} />
+          <circle cx="17" cy="38" r="2.6" fill={fgUrl} />
+          <circle cx="37" cy="38" r="2.6" fill={fgUrl} />
+          <circle cx="27" cy="29.5" r="7" fill={spark} />
+          <path d="M29.8 25.8H24.4L27.6 29.5L24.4 33.2H29.8" stroke="white" strokeWidth="1.8" strokeLinecap="square" fill="none" />
         </>
       );
 

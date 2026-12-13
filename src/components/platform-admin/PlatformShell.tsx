@@ -9,11 +9,14 @@ import {
   Building2,
   CreditCard,
   Crown,
+  ExternalLink,
   LogOut,
+  Stamp,
   type LucideIcon,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { MsHubLogo } from "@/components/ui/MsHubLogo";
 import { PLATFORM_NAV_SECTIONS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import type { NavIconName, PlatformAdminRole } from "@/types";
@@ -22,6 +25,7 @@ const PLATFORM_ICON_MAP: Partial<Record<NavIconName, LucideIcon>> = {
   Crown,
   Building2,
   CreditCard,
+  Stamp,
   Activity,
 };
 
@@ -41,7 +45,7 @@ export function PlatformShell({
   return (
     <div className="flex min-h-screen bg-slate-50">
       {/* Dedicated Platform Governance Sidebar (distinct from Customer Tenant Sidebar) */}
-      <aside className="hidden w-[264px] shrink-0 border-l border-indigo-950 bg-slate-950 text-slate-200 lg:block">
+      <aside className="no-print hidden w-[272px] shrink-0 border-l border-indigo-950 bg-slate-950 text-slate-200 lg:block">
         <div className="sticky top-0 flex h-screen flex-col">
           <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
             <BrandLogo size="md" variant="indigo" />
@@ -91,6 +95,30 @@ export function PlatformShell({
           </nav>
 
           <div className="space-y-2 border-t border-slate-800 p-3">
+            {/* MS.HUB Digital Designer Identity */}
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
+              <Link href="/about" className="flex min-w-0 items-center gap-2 hover:opacity-85">
+                <MsHubLogo size="xs" theme="dark" showWordmark={false} />
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] font-bold text-white">
+                    MS.HUB Digital
+                  </p>
+                  <p className="truncate font-mono text-[9.5px] text-amber-300">
+                    mshubdigital.com
+                  </p>
+                </div>
+              </Link>
+              <a
+                href="https://mshubdigital.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="موقع MS.HUB Digital"
+                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
             <Link
               href="/"
               className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
@@ -113,12 +141,18 @@ export function PlatformShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">
               <Crown className="h-3.5 w-3.5" aria-hidden="true" />
               <span>MK ERP — Platform Administration</span>
             </span>
+            <Link
+              href="/about"
+              className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#163A9E] hover:bg-slate-100 md:inline-flex"
+            >
+              <MsHubLogo size="xs" />
+            </Link>
             <Link
               href="/"
               className="text-xs font-medium text-slate-500 underline lg:hidden"
@@ -136,7 +170,7 @@ export function PlatformShell({
         </header>
 
         {/* Mobile Platform Navigation */}
-        <nav className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
+        <nav className="no-print flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
           {PLATFORM_NAV_SECTIONS[0]?.items.map((item) => {
             const isActive =
               item.href === "/platform"

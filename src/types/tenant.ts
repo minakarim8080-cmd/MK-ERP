@@ -39,9 +39,13 @@ export interface SubscriptionPlanRecord {
 }
 
 export interface TenantSettingsRecord {
+  logo_url?: string;
   tax_registration_number?: string;
   commercial_register?: string;
   tax_activity_code?: string;
+  representative_name?: string;
+  representative_title?: string;
+  company_address?: string;
   eta_environment?: "disabled" | "preprod" | "production";
   eta_client_id_masked?: string;
   document_prefixes?: {

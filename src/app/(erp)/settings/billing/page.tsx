@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TenantContractsViewer } from "@/components/platform-admin/TenantContractsViewer";
 import { TenantBillingPortal } from "@/components/settings/TenantBillingPortal";
 import { Card } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
@@ -7,6 +8,7 @@ import {
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { getTenantBillingPortalData } from "@/lib/billing/queries";
+import { getTenantOfficialContracts } from "@/lib/wave10/queries";
 
 export const metadata: Metadata = {
   title: "الاشتراك والفوترة | MK ERP",
@@ -46,26 +48,37 @@ export default async function TenantBillingPage({
     session.platformAdminRole === "super_admin" ||
     session.platformAdminRole === "billing_admin";
 
-  const billingData = await getTenantBillingPortalData(session.activeTenant.id);
+  const [billingData, officialContracts] = await Promise.all([
+    getTenantBillingPortalData(session.activeTenant.id),
+    getTenantOfficialContracts(session.activeTenant.id),
+  ]);
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="no-print">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           الاشتراك والفوترة — {session.activeTenant.name}
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           إدارة باقة الاشتراك واستهلاك الحدود والترقية بالتسوية التناسبية وسجل
-          الفواتير والدفع التجريبي الآمن.
+          الفواتير والعقد الرسمي المعتمد.
         </p>
       </div>
 
-      <TenantBillingPortal
+      <div className="no-print">
+        <TenantBillingPortal
+          tenant={session.activeTenant}
+          data={billingData}
+          enabledModulesCount={session.enabledModules.length}
+          canManageBilling={canManageBilling}
+          welcome={sp?.welcome === "1"}
+        />
+      </div>
+
+      <TenantContractsViewer
         tenant={session.activeTenant}
-        data={billingData}
-        enabledModulesCount={session.enabledModules.length}
-        canManageBilling={canManageBilling}
-        welcome={sp?.welcome === "1"}
+        provider={officialContracts.provider}
+        contracts={officialContracts.contracts}
       />
     </div>
   );

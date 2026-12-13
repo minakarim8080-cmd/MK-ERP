@@ -8,7 +8,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import type { TenantModuleEntitlementRecord } from "@/types";
 
-interface ModuleCatalogItem {
+export interface ModuleCatalogItem {
   key: string;
   titleAr: string;
   titleEn: string;
@@ -17,7 +17,7 @@ interface ModuleCatalogItem {
   locked?: boolean;
 }
 
-const MODULE_CATALOG: ModuleCatalogItem[] = [
+export const MODULE_CATALOG: ModuleCatalogItem[] = [
   {
     key: "overview",
     titleAr: "لوحة التحكم التنفيذية",

@@ -317,6 +317,14 @@ export const ERP_APP_GRID_ITEMS: AppGridItem[] = [
     app: "settings",
     requiredPermission: "integrations.read",
   },
+  {
+    id: "about_mshub",
+    labelAr: "من نحن — MS.HUB",
+    labelEn: "About MS.HUB",
+    taglineAr: "mshubdigital.com",
+    href: "/about",
+    app: "about_mshub",
+  },
 ];
 
 export const ERP_MEGA_MENU_CATEGORIES: MegaMenuCategory[] = [
@@ -434,6 +442,7 @@ export const ERP_MEGA_MENU_CATEGORIES: MegaMenuCategory[] = [
       { labelAr: "إعدادات الشركة والفروع", labelEn: "Company & Branches", href: "/settings/company", app: "settings", requiredPermission: "tenant.read" },
       { labelAr: "إعدادات تتبع المناديب (GPS)", labelEn: "Field Tracking Settings", href: "/settings/field-tracking", app: "field_ops", moduleKey: "field_ops", requiredPermission: "field_ops.manage" },
       { labelAr: "سجل التدقيق والرقابة", labelEn: "Audit Trail", href: "/audit-log", app: "reports", requiredPermission: "audit_logs.read" },
+      { labelAr: "من نحن — MS.HUB Digital", labelEn: "About MS.HUB Digital", href: "/about", app: "about_mshub" },
     ],
   },
 ];
