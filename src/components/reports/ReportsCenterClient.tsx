@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   Activity,
+  BarChart3,
   Building2,
   CheckCircle2,
   Landmark,
@@ -270,6 +272,26 @@ export function ReportsCenterClient({
   return (
     <div className="space-y-6">
       {/* Date Filter Bar */}
+      <Card className="no-print border-brand-200/80 bg-gradient-to-l from-brand-50/70 via-white to-emerald-50/60 p-4 dark:border-brand-900/50 dark:from-brand-950/30 dark:via-slate-900 dark:to-emerald-950/20">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-extrabold text-brand-800 dark:text-brand-200">
+              هل تريد بناء لوحات BI مخصصة وتقارير الأصناف والعملاء والمتأخرات وأداء المناديب؟
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
+              انتقل إلى استوديو BI والتحليلات المتكاملة لتخصيص المؤشرات والرسوم البيانية التفاعلية.
+            </p>
+          </div>
+          <Link
+            href={`/analytics?from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(toDate)}`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 to-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110"
+          >
+            <BarChart3 className="h-4 w-4" />
+            <span>فتح استوديو BI والتحليلات المتكاملة ←</span>
+          </Link>
+        </div>
+      </Card>
+
       <Card className="no-print">
         <form
           method="get"

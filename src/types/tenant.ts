@@ -299,13 +299,25 @@ export interface NotificationRecord {
     | "purchases"
     | "inventory"
     | "approvals"
-    | "ai";
+    | "ai"
+    | "hr"
+    | "projects"
+    | "support"
+    | "subscriptions"
+    | "maintenance"
+    | "quality"
+    | "marketing"
+    | "field_ops"
+    | "reminders";
   severity: "info" | "success" | "warning" | "critical";
   title_ar: string;
   title_en: string;
   body_ar: string | null;
   body_en: string | null;
   action_href: string | null;
+  dedup_key?: string | null;
+  snoozed_until?: string | null;
+  rule_code?: string | null;
   is_read: boolean;
   read_at: string | null;
   created_at: string;

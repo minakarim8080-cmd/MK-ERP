@@ -202,6 +202,27 @@ const MODULE_CATALOG: ModuleCatalogItem[] = [
     descriptionAr: "جدولة الفواتير الدورية والقيود الشهرية التلقائية مع منع التكرار وسجل التشغيل.",
     tier: "standard",
   },
+  {
+    key: "analytics",
+    titleAr: "استوديو لوحات BI والتقارير المتكاملة",
+    titleEn: "BI Dashboards & Multi-Domain Analytics",
+    descriptionAr: "بناء لوحات قياس تفاعلية مخصصة، تقارير كبار العملاء والأصناف، والذمم المتأخرة وربحية القطاعات.",
+    tier: "standard",
+  },
+  {
+    key: "alerts",
+    titleAr: "نظام التنبيهات والتذكيرات الذكية",
+    titleEn: "Smart Alerts & Reminders",
+    descriptionAr: "قواعد إنذار مبكر مخصصة بنوافذ تهدئة، تذكيرات متكررة للفرق، وتفضيلات إشعارات المستخدمين.",
+    tier: "standard",
+  },
+  {
+    key: "field_ops",
+    titleAr: "تتبع المناديب والزيارات الميدانية (GPS)",
+    titleEn: "Field Reps GPS & Geofence Tracking",
+    descriptionAr: "رادار وخريطة حية للمناديب، مسارات GPS، زيارات العملاء بالتحقق الجغرافي، وسياسات التتبع.",
+    tier: "standard",
+  },
 ];
 
 interface ModuleEntitlementsManagerProps {

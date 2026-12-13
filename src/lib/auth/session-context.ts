@@ -106,6 +106,9 @@ const DEFAULT_ENABLED_MODULES = [
   "maintenance",
   "quality",
   "marketing",
+  "analytics",
+  "alerts",
+  "field_ops",
 ];
 
 const EMPTY_CONTEXT: ResolvedSessionContext = {

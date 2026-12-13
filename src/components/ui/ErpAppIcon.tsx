@@ -25,6 +25,9 @@ export type ErpAppKey =
   | "esign"
   | "ai"
   | "reports"
+  | "analytics"
+  | "alerts"
+  | "field_ops"
   | "automations"
   | "settings";
 
@@ -221,6 +224,27 @@ const APP_TONES: Record<ErpAppKey, TonePalette> = {
     to: "#10B981",
     glyphFrom: "#1E3A8A",
     glyphTo: "#2563EB",
+    spark: "#10B981",
+  },
+  analytics: {
+    from: "#1D4ED8",
+    to: "#06B6D4",
+    glyphFrom: "#1E3A8A",
+    glyphTo: "#0284C7",
+    spark: "#10B981",
+  },
+  alerts: {
+    from: "#F59E0B",
+    to: "#E11D48",
+    glyphFrom: "#B45309",
+    glyphTo: "#E11D48",
+    spark: "#38BDF8",
+  },
+  field_ops: {
+    from: "#059669",
+    to: "#2563EB",
+    glyphFrom: "#065F46",
+    glyphTo: "#1D4ED8",
     spark: "#10B981",
   },
   hr: {
@@ -558,6 +582,54 @@ function renderForegroundGlyph(
             fill={fgUrl}
           />
           <circle cx="35.5" cy="21.5" r="2.8" fill={spark} />
+        </>
+      );
+
+    case "analytics":
+      return (
+        <>
+          <rect x="16.5" y="29" width="5" height="10" rx="2" fill={fgUrl} opacity="0.6" />
+          <rect x="24.5" y="24" width="5" height="15" rx="2" fill={fgUrl} opacity="0.88" />
+          <rect x="32.5" y="19" width="5" height="20" rx="2" fill={spark} />
+          <path
+            d="M17.5 24.5L25 20L35 16.5"
+            stroke="white"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="35" cy="16.5" r="2.6" fill={spark} stroke="white" strokeWidth="1.2" />
+        </>
+      );
+
+    case "alerts":
+      return (
+        <>
+          <path
+            d="M27 17.5C22.8 17.5 19.5 20.8 19.5 25V31.5L16.8 34.5H37.2L34.5 31.5V25C34.5 20.8 31.2 17.5 27 17.5Z"
+            fill={fgUrl}
+          />
+          <path
+            d="M24 36.2C24.5 37.9 25.6 39 27 39C28.4 39 29.5 37.9 30 36.2"
+            stroke={fgUrl}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="35.5" cy="20" r="4" fill={spark} stroke="white" strokeWidth="1.3" />
+        </>
+      );
+
+    case "field_ops":
+      return (
+        <>
+          <ellipse cx="27" cy="36.5" rx="10.5" ry="3.2" fill={spark} opacity="0.35" />
+          <path
+            d="M27 17C22.3 17 18.5 20.7 18.5 25.4C18.5 31.6 27 38.5 27 38.5C27 38.5 35.5 31.6 35.5 25.4C35.5 20.7 31.7 17 27 17Z"
+            fill={fgUrl}
+          />
+          <circle cx="27" cy="25" r="3.6" fill="white" />
+          <circle cx="27" cy="25" r="1.8" fill={spark} />
         </>
       );
 

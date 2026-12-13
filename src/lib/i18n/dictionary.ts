@@ -69,6 +69,13 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
   "/quality": { ar: "إدارة الجودة والفحص", en: "Quality Management" },
   "/marketing": { ar: "التسويق وأتمتة الحملات", en: "Marketing & Campaigns" },
   "/reports": { ar: "التقارير والتحليلات", en: "Reports & Analytics" },
+  "/analytics": { ar: "استوديو لوحات BI والتقارير المتكاملة", en: "BI Dashboards & Analytics" },
+  "/alerts": { ar: "مركز التنبيهات والتذكيرات الذكية", en: "Smart Alerts & Reminders" },
+  "/field-ops": { ar: "تتبع المناديب والزيارات الميدانية (GPS)", en: "Field Reps GPS Tracking" },
+  "/settings/field-tracking": {
+    ar: "إعدادات تتبع المناديب والنطاق الجغرافي",
+    en: "Field Tracking & Geofence Settings",
+  },
   "/audit-log": { ar: "سجل التدقيق والرقابة", en: "Audit Log" },
   "/settings/company": { ar: "إعدادات الشركة", en: "Company Settings" },
   "/settings/billing": { ar: "الاشتراك والفوترة", en: "Subscription & Billing" },

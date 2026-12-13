@@ -52,7 +52,10 @@ export type NavIconName =
   | "Stamp"
   | "UserCheck"
   | "Webhook"
-  | "Zap";
+  | "Zap"
+  | "Bell"
+  | "MapPin"
+  | "TrendingUp";
 
 export interface NavItem {
   id: string;

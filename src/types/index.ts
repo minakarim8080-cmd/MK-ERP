@@ -17,3 +17,4 @@ export * from "./wave4-automations";
 export * from "./wave5-enterprise";
 export * from "./wave6-integrations";
 export * from "./wave7-suite";
+export * from "./wave9-enterprise";

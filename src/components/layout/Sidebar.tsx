@@ -26,6 +26,11 @@ import type { NavItem } from "@/types";
 const ITEM_APP_ICON_MAP: Record<string, ErpAppKey> = {
   dashboard: "settings",
   "ai-center": "ai",
+  "analytics-studio": "analytics",
+  "analytics-bi": "analytics",
+  "smart-alerts": "alerts",
+  "field-ops": "field_ops",
+  "settings-field-tracking": "field_ops",
   "crm-workbench": "crm",
   subscriptions: "subscriptions",
   "accounting-dashboard": "accounting",
