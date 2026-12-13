@@ -15,7 +15,7 @@ export default async function PublicEsignPage({
 
   if (!envelope) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F6F9] px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#EEF2F9] px-4">
         <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-lg">
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-500" />
           <h1 className="mt-4 text-lg font-bold text-slate-900">

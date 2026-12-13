@@ -129,7 +129,7 @@ export function EsignWorkbench({
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700"
           >
             <Plus className="h-4 w-4" />
             <span>طلب توقيع إلكتروني جديد</span>
@@ -203,7 +203,7 @@ export function EsignWorkbench({
                             href={`/sign/${req.public_token}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#714B67]/10 px-2.5 py-1 text-[11px] font-bold text-[#714B67] hover:bg-[#714B67]/20"
+                            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/50 dark:text-brand-300"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             <span>فتح البوابة</span>
@@ -231,7 +231,7 @@ export function EsignWorkbench({
                             <button
                               type="button"
                               onClick={() => setCertRequest(req)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#00A09D]/10 px-2.5 py-1 text-[11px] font-bold text-[#00A09D] hover:bg-[#00A09D]/20"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300"
                             >
                               <ShieldCheck className="h-3.5 w-3.5" />
                               <span>شهادة التحقق</span>
@@ -379,7 +379,7 @@ export function EsignWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 font-bold text-white"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 font-bold text-white"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>إصدار رابط التوقيع</span>

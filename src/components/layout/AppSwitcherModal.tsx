@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { LayoutGrid, ListTree, Search, X } from "lucide-react";
+import { ArrowUpLeft, LayoutGrid, ListTree, Search, X } from "lucide-react";
 import { AppsMegaMenu } from "@/components/layout/AppsMegaMenu";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ErpAppIcon } from "@/components/ui/ErpAppIcon";
@@ -52,6 +52,7 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
       return (
         item.labelAr.toLowerCase().includes(q) ||
         item.labelEn.toLowerCase().includes(q) ||
+        item.taglineAr.toLowerCase().includes(q) ||
         item.href.toLowerCase().includes(q)
       );
     });
@@ -64,10 +65,10 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="مبدّل تطبيقات MK ERP"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#F4F6F9]/97 backdrop-blur-xl dark:bg-slate-950/96"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#EEF2F9]/95 backdrop-blur-2xl dark:bg-[#060B16]/96"
     >
-      {/* Top Bar */}
-      <div className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/85 px-4 py-3.5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 sm:px-8">
+      {/* Floating Glass Top Bar */}
+      <div className="sticky top-0 z-10 border-b border-white/80 bg-white/85 px-4 py-3.5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
@@ -77,8 +78,8 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {locale === "ar"
-                  ? "منظومة التطبيقات المتكاملة"
-                  : "Integrated ERP App Suite"}
+                  ? "بوابة التطبيقات الذكية — MK Bento Glass"
+                  : "MK Smart App Workspace"}
               </p>
             </div>
           </div>
@@ -98,10 +99,10 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
               }}
               placeholder={
                 locale === "ar"
-                  ? "ابحث عن أي تطبيق أو وحدة..."
+                  ? "ابحث عن أي تطبيق أو قطاع..."
                   : "Search any application..."
               }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-[#714B67] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-slate-900 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
@@ -114,12 +115,12 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors",
                   viewMode === "grid"
-                    ? "bg-white text-[#714B67] shadow-sm dark:bg-slate-900 dark:text-teal-300"
+                    ? "bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-300"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
                 )}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
-                <span>{locale === "ar" ? "الأيقونات" : "Apps"}</span>
+                <span>{locale === "ar" ? "التطبيقات" : "Apps"}</span>
               </button>
               <button
                 type="button"
@@ -127,7 +128,7 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors",
                   viewMode === "directory"
-                    ? "bg-white text-[#714B67] shadow-sm dark:bg-slate-900 dark:text-teal-300"
+                    ? "bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-300"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
                 )}
               >
@@ -148,34 +149,38 @@ export function AppSwitcherModal({ open, onClose }: AppSwitcherModalProps) {
         </div>
       </div>
 
-      {/* Content */}
-      <div className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-8">
+      {/* Bento Content */}
+      <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8">
         {viewMode === "grid" ? (
           filteredApps.length === 0 ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="rounded-3xl border border-white/90 bg-white/90 p-12 text-center text-sm text-slate-500 ring-1 ring-slate-200/75 dark:border-slate-800 dark:bg-slate-900">
               {locale === "ar"
                 ? "لا توجد تطبيقات مطابقة لعبارة البحث."
                 : "No matching applications found."}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-4 md:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {filteredApps.map((item) => (
                 <Link
                   key={item.id}
                   href={item.href}
                   onClick={onClose}
-                  className="group flex flex-col items-center text-center"
+                  className="group relative flex flex-col items-center rounded-2xl border border-white/95 bg-white/85 p-4 text-center ring-1 ring-slate-200/75 shadow-card transition-all duration-200 hover:-translate-y-1 hover:bg-white hover:ring-brand-300 hover:shadow-card-hover dark:border-slate-800 dark:bg-slate-900/85 dark:ring-slate-800"
                 >
+                  <ArrowUpLeft className="absolute end-3 top-3 h-3.5 w-3.5 text-brand-500 opacity-0 transition-opacity group-hover:opacity-100" />
                   <ErpAppIcon app={item.app} size="lg" tile />
-                  <span className="mt-3 line-clamp-1 text-[13px] font-bold text-slate-700 transition-colors group-hover:text-slate-950 dark:text-slate-200 dark:group-hover:text-white">
+                  <span className="mt-3 line-clamp-1 text-xs font-extrabold text-slate-800 dark:text-slate-100">
                     {locale === "ar" ? item.labelAr : item.labelEn}
+                  </span>
+                  <span className="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-400">
+                    {item.taglineAr}
                   </span>
                 </Link>
               ))}
             </div>
           )
         ) : (
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-3xl border border-white/95 bg-white/92 p-8 ring-1 ring-slate-200/80 shadow-card dark:border-slate-800 dark:bg-slate-900">
             <AppsMegaMenu onNavigate={onClose} showMiniIcons />
           </div>
         )}

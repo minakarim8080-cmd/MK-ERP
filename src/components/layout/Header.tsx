@@ -272,40 +272,35 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
   ];
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/80">
+    <header className="no-print sticky top-3 z-30 mx-4 mt-3 rounded-2xl border border-white/95 bg-white/85 backdrop-blur-2xl ring-1 ring-slate-200/80 shadow-island dark:border-slate-800 dark:bg-slate-900/85 dark:ring-slate-800 sm:mx-6 lg:mx-7">
       <div
         ref={containerRef}
-        className="flex h-16 items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6"
+        className="flex min-h-[60px] items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-5"
       >
-        {/* Start side: 9-Dots App Switcher + Sidebar Toggle + Mega-Menu + Tenant & Branch Switchers */}
+        {/* Start side: MK Bento Workspace Switcher + Sidebar Toggle + Mega-Menu + Tenant & Branch Switchers */}
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={openMobileMenu}
             aria-label="فتح القائمة الجانبية"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          {/* 9-Dots Odoo App Switcher */}
+          {/* MK Bento Workspace Switcher */}
           <button
             type="button"
             onClick={onOpenAppSwitcher}
             title={locale === "ar" ? "شاشة التطبيقات (Alt+A)" : "App Switcher (Alt+A)"}
             aria-label={locale === "ar" ? "فتح شاشة التطبيقات" : "Open App Switcher"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#714B67]/40 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800"
           >
             <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden="true">
-              <rect x="1" y="1" width="4" height="4" rx="1" fill="#714B67" />
-              <rect x="7" y="1" width="4" height="4" rx="1" fill="#00A09D" />
-              <rect x="13" y="1" width="4" height="4" rx="1" fill="#F59E0B" />
-              <rect x="1" y="7" width="4" height="4" rx="1" fill="#0EA5E9" />
-              <rect x="7" y="7" width="4" height="4" rx="1" fill="#714B67" />
-              <rect x="13" y="7" width="4" height="4" rx="1" fill="#FB7185" />
-              <rect x="1" y="13" width="4" height="4" rx="1" fill="#10B981" />
-              <rect x="7" y="13" width="4" height="4" rx="1" fill="#F97316" />
-              <rect x="13" y="13" width="4" height="4" rx="1" fill="#00A09D" />
+              <rect x="1" y="1" width="9" height="6" rx="2" fill="#2563EB" />
+              <rect x="12" y="1" width="5" height="6" rx="2" fill="#10B981" />
+              <rect x="1" y="9" width="5" height="8" rx="2" fill="#6366F1" />
+              <rect x="8" y="9" width="9" height="8" rx="2" fill="#0EA5E9" />
             </svg>
           </button>
 
@@ -323,7 +318,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
                   : "Collapse Sidebar"
             }
             aria-label={t.collapseSidebar}
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:inline-flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:inline-flex"
           >
             {isSidebarCollapsed ? (
               <PanelRightOpen className="h-4 w-4" />
@@ -339,9 +334,9 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
               onClick={() => toggleMenu("megaMenu")}
               aria-expanded={openMenu === "megaMenu"}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors",
+                "inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition-colors",
                 openMenu === "megaMenu"
-                  ? "border-[#714B67]/30 bg-[#714B67]/10 text-[#714B67] dark:border-teal-500/40 dark:bg-teal-950/50 dark:text-teal-300"
+                  ? "border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-950/50 dark:text-brand-300"
                   : "border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               )}
             >
@@ -355,7 +350,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
             </button>
 
             {openMenu === "megaMenu" ? (
-              <div className="absolute start-0 mt-2.5 w-[860px] max-w-[92vw] rounded-2xl border border-slate-200/90 bg-white p-7 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+              <div className="absolute start-0 mt-2.5 w-[860px] max-w-[92vw] rounded-2xl border border-white/95 bg-white/95 p-7 backdrop-blur-2xl ring-1 ring-slate-200/80 shadow-elevated dark:border-slate-700 dark:bg-slate-900/95">
                 <AppsMegaMenu
                   onNavigate={() => setOpenMenu(null)}
                   showMiniIcons
@@ -574,7 +569,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
                 type="button"
                 onClick={() => toggleMenu("quickCreate")}
                 aria-label={t.quickCreate}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 to-teal-600 px-3 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-105"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 via-brand-600 to-indigo-600 px-3 text-xs font-semibold text-white shadow-sm shadow-brand-600/25 transition-all hover:brightness-105"
               >
                 <Plus className="h-4 w-4" />
                 <span className="hidden xl:inline">{t.quickCreate}</span>

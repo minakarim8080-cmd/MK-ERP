@@ -39,14 +39,14 @@ export function ErpShell({ initialSession, children }: ErpShellProps) {
   return (
     <UiPreferencesProvider>
       <ErpProvider initialSession={initialSession}>
-        <div className="flex min-h-screen bg-[#F6F7FA] dark:bg-slate-950">
+        <div className="flex min-h-screen bg-transparent">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <Header
               onOpenSearch={() => setSearchOpen(true)}
               onOpenAppSwitcher={() => setAppSwitcherOpen(true)}
             />
-            <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main className="mx-auto w-full max-w-[1460px] flex-1 px-4 py-5 sm:px-6 lg:px-7">
               <Breadcrumbs />
               {children}
             </main>

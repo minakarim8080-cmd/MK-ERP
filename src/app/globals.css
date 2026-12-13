@@ -8,17 +8,17 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900 dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-[#EEF2F9] text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900 dark:bg-[#060B16] dark:text-slate-100;
     background-image:
-      radial-gradient(at 88% 0%, rgba(20, 184, 166, 0.07) 0px, transparent 48%),
-      radial-gradient(at 12% 4%, rgba(99, 102, 241, 0.06) 0px, transparent 42%);
+      radial-gradient(at 90% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+      radial-gradient(at 8% 6%, rgba(16, 185, 129, 0.07) 0px, transparent 44%);
     background-attachment: fixed;
   }
 
   .dark body {
     background-image:
-      radial-gradient(at 88% 0%, rgba(20, 184, 166, 0.09) 0px, transparent 48%),
-      radial-gradient(at 12% 4%, rgba(99, 102, 241, 0.08) 0px, transparent 42%);
+      radial-gradient(at 90% 0%, rgba(37, 99, 235, 0.14) 0px, transparent 50%),
+      radial-gradient(at 8% 6%, rgba(16, 185, 129, 0.10) 0px, transparent 44%);
   }
 }
 

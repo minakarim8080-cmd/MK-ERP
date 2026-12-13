@@ -141,7 +141,7 @@ export function KnowledgeWorkbench({ articles, canManage }: KnowledgeWorkbenchPr
           <button
             type="button"
             onClick={openNewEditor}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700"
           >
             <Plus className="h-4 w-4" />
             <span>مقال / دليل جديد</span>
@@ -168,7 +168,7 @@ export function KnowledgeWorkbench({ articles, canManage }: KnowledgeWorkbenchPr
                   onClick={() => setSelectedId(art.id)}
                   className={`w-full rounded-xl p-3 text-start transition-colors ${
                     activeArticle?.id === art.id
-                      ? "bg-[#714B67]/10 ring-1 ring-[#714B67]/25"
+                      ? "bg-brand-50/90 ring-1 ring-brand-200 dark:bg-brand-950/40 dark:ring-brand-800"
                       : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
                   }`}
                 >
@@ -183,7 +183,7 @@ export function KnowledgeWorkbench({ articles, canManage }: KnowledgeWorkbenchPr
                   <p className="mt-1 text-xs font-bold text-slate-900 dark:text-white">
                     {art.title_ar}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#00A09D]">
+                  <p className="mt-1 text-[11px] text-brand-600 dark:text-brand-400">
                     {CATEGORY_LABELS[art.category]}
                   </p>
                 </button>
@@ -330,7 +330,7 @@ export function KnowledgeWorkbench({ articles, canManage }: KnowledgeWorkbenchPr
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#00A09D] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white"
                 >
                   حفظ ونشر
                 </button>

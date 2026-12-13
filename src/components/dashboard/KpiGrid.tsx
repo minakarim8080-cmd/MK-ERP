@@ -12,7 +12,7 @@ export interface FoundationStatCard {
 
 const ACCENT_STYLES: Record<FoundationStatCard["accent"], string> = {
   brand:
-    "bg-gradient-to-br from-brand-500 to-teal-600 text-white shadow-sm shadow-brand-500/20",
+    "bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-sm shadow-brand-600/20",
   emerald:
     "bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-sm shadow-emerald-500/20",
   amber:

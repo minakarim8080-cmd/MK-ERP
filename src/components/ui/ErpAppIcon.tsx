@@ -31,11 +31,11 @@ export type ErpAppKey =
 export type ErpAppIconSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 const TILE_SIZES: Record<ErpAppIconSize, string> = {
-  xs: "h-7 w-7 rounded-lg p-1",
-  sm: "h-9 w-9 rounded-xl p-1.5",
-  md: "h-14 w-14 rounded-2xl p-2.5",
-  lg: "h-[74px] w-[74px] rounded-[20px] p-3.5",
-  xl: "h-20 w-20 rounded-3xl p-4",
+  xs: "h-7 w-7 rounded-xl p-1",
+  sm: "h-9 w-9 rounded-xl p-1",
+  md: "h-[52px] w-[52px] rounded-2xl p-1.5",
+  lg: "h-[74px] w-[74px] rounded-[22px] p-2.5",
+  xl: "h-20 w-20 rounded-3xl p-3",
 };
 
 const BARE_SIZES: Record<ErpAppIconSize, string> = {
@@ -46,134 +46,241 @@ const BARE_SIZES: Record<ErpAppIconSize, string> = {
   xl: "h-14 w-14",
 };
 
-function renderArtwork(app: ErpAppKey) {
+interface TonePalette {
+  from: string;
+  to: string;
+  glyphFrom: string;
+  glyphTo: string;
+  spark: string;
+}
+
+const APP_TONES: Record<ErpAppKey, TonePalette> = {
+  accounting: {
+    from: "#2563EB",
+    to: "#4F46E5",
+    glyphFrom: "#1E40AF",
+    glyphTo: "#2563EB",
+    spark: "#10B981",
+  },
+  invoicing: {
+    from: "#1D4ED8",
+    to: "#0EA5E9",
+    glyphFrom: "#1E3A8A",
+    glyphTo: "#2563EB",
+    spark: "#10B981",
+  },
+  esign: {
+    from: "#2563EB",
+    to: "#06B6D4",
+    glyphFrom: "#0F172A",
+    glyphTo: "#1D4ED8",
+    spark: "#10B981",
+  },
+  treasury: {
+    from: "#059669",
+    to: "#10B981",
+    glyphFrom: "#065F46",
+    glyphTo: "#059669",
+    spark: "#38BDF8",
+  },
+  subscriptions: {
+    from: "#10B981",
+    to: "#0284C7",
+    glyphFrom: "#047857",
+    glyphTo: "#0D9488",
+    spark: "#FBBF24",
+  },
+  payroll: {
+    from: "#059669",
+    to: "#2563EB",
+    glyphFrom: "#065F46",
+    glyphTo: "#059669",
+    spark: "#F59E0B",
+  },
+  quality: {
+    from: "#10B981",
+    to: "#14B8A6",
+    glyphFrom: "#065F46",
+    glyphTo: "#059669",
+    spark: "#FBBF24",
+  },
+  ai: {
+    from: "#4F46E5",
+    to: "#7C3AED",
+    glyphFrom: "#3730A3",
+    glyphTo: "#6D28D9",
+    spark: "#34D399",
+  },
+  crm: {
+    from: "#4F46E5",
+    to: "#2563EB",
+    glyphFrom: "#312E81",
+    glyphTo: "#4F46E5",
+    spark: "#10B981",
+  },
+  projects: {
+    from: "#6366F1",
+    to: "#0EA5E9",
+    glyphFrom: "#3730A3",
+    glyphTo: "#4F46E5",
+    spark: "#10B981",
+  },
+  knowledge: {
+    from: "#7C3AED",
+    to: "#EC4899",
+    glyphFrom: "#5B21B6",
+    glyphTo: "#7C3AED",
+    spark: "#38BDF8",
+  },
+  pos: {
+    from: "#0284C7",
+    to: "#06B6D4",
+    glyphFrom: "#0369A1",
+    glyphTo: "#0284C7",
+    spark: "#10B981",
+  },
+  support: {
+    from: "#0EA5E9",
+    to: "#2563EB",
+    glyphFrom: "#0369A1",
+    glyphTo: "#0284C7",
+    spark: "#34D399",
+  },
+  documents: {
+    from: "#0284C7",
+    to: "#6366F1",
+    glyphFrom: "#1E40AF",
+    glyphTo: "#0284C7",
+    spark: "#FBBF24",
+  },
+  timesheets: {
+    from: "#06B6D4",
+    to: "#2563EB",
+    glyphFrom: "#0F172A",
+    glyphTo: "#0284C7",
+    spark: "#F59E0B",
+  },
+  inventory: {
+    from: "#D97706",
+    to: "#F59E0B",
+    glyphFrom: "#B45309",
+    glyphTo: "#D97706",
+    spark: "#2563EB",
+  },
+  purchases: {
+    from: "#EA580C",
+    to: "#F59E0B",
+    glyphFrom: "#9A3412",
+    glyphTo: "#EA580C",
+    spark: "#38BDF8",
+  },
+  assets: {
+    from: "#D97706",
+    to: "#2563EB",
+    glyphFrom: "#1E3A8A",
+    glyphTo: "#D97706",
+    spark: "#10B981",
+  },
+  automations: {
+    from: "#F59E0B",
+    to: "#6366F1",
+    glyphFrom: "#3730A3",
+    glyphTo: "#4F46E5",
+    spark: "#F59E0B",
+  },
+  manufacturing: {
+    from: "#1E40AF",
+    to: "#0EA5E9",
+    glyphFrom: "#0F172A",
+    glyphTo: "#1E40AF",
+    spark: "#F59E0B",
+  },
+  maintenance: {
+    from: "#334155",
+    to: "#2563EB",
+    glyphFrom: "#0F172A",
+    glyphTo: "#334155",
+    spark: "#38BDF8",
+  },
+  expenses: {
+    from: "#E11D48",
+    to: "#F97316",
+    glyphFrom: "#9F1239",
+    glyphTo: "#E11D48",
+    spark: "#FBBF24",
+  },
+  marketing: {
+    from: "#F43F5E",
+    to: "#FB7185",
+    glyphFrom: "#BE123C",
+    glyphTo: "#F43F5E",
+    spark: "#38BDF8",
+  },
+  reports: {
+    from: "#2563EB",
+    to: "#10B981",
+    glyphFrom: "#1E3A8A",
+    glyphTo: "#2563EB",
+    spark: "#10B981",
+  },
+  hr: {
+    from: "#4F46E5",
+    to: "#EC4899",
+    glyphFrom: "#312E81",
+    glyphTo: "#4F46E5",
+    spark: "#34D399",
+  },
+  settings: {
+    from: "#1E293B",
+    to: "#2563EB",
+    glyphFrom: "#0F172A",
+    glyphTo: "#334155",
+    spark: "#10B981",
+  },
+};
+
+function renderForegroundGlyph(
+  app: ErpAppKey,
+  fgUrl: string,
+  spark: string
+) {
   switch (app) {
     case "accounting":
       return (
         <>
-          <circle cx="15" cy="15" r="7" fill="#FBBF24" />
-          <circle cx="33" cy="33" r="7" fill="#14B8A6" />
-          <rect
-            x="6"
-            y="21"
-            width="36"
-            height="7"
-            rx="3.5"
-            transform="rotate(-45 24 24.5)"
-            fill="#714B67"
-          />
-          <rect
-            x="22"
-            y="21"
-            width="6"
-            height="7"
-            rx="2"
-            transform="rotate(-45 24 24.5)"
-            fill="#9C6ADE"
-            opacity="0.4"
-          />
+          {/* Precision equilibrium beam & dual ledger pillars */}
+          <rect x="16" y="21" width="22" height="3.2" rx="1.6" fill={fgUrl} />
+          <rect x="17" y="26.5" width="7" height="12.5" rx="2.5" fill={fgUrl} opacity="0.9" />
+          <rect x="30" y="29.5" width="7" height="9.5" rx="2.5" fill={spark} />
+          <circle cx="27" cy="22.6" r="3" fill={spark} />
         </>
       );
 
-    case "knowledge":
+    case "invoicing":
       return (
         <>
+          <rect x="16" y="20" width="15" height="3.2" rx="1.6" fill={fgUrl} />
+          <rect x="16" y="26.5" width="11" height="3" rx="1.5" fill={fgUrl} opacity="0.65" />
+          <rect x="16" y="32.5" width="8" height="3" rx="1.5" fill={fgUrl} opacity="0.45" />
+          <circle cx="34.5" cy="33.5" r="6.5" fill={spark} />
           <path
-            d="M11 8C11 6.34 12.34 5 14 5H27C28.66 5 30 6.34 30 8V40L20.5 34L11 40V8Z"
-            fill="#8F5B82"
-          />
-          <path
-            d="M20 11C20 9.34 21.34 8 23 8H34C35.66 8 37 9.34 37 11V43L28.5 37.5L20 43V11Z"
-            fill="#14B8A6"
-          />
-          <path
-            d="M20 11C20 9.34 21.34 8 23 8H30V37.5L20 34V11Z"
-            fill="#0F766E"
-            opacity="0.45"
-          />
-        </>
-      );
-
-    case "esign":
-      return (
-        <>
-          <path
-            d="M9 28C13 15 17 11 19 11C21 11 16 29 19 29C22 29 25 20 27 20C29 20 28 27 31 27C34 27 36 23 40 24"
-            stroke="#0F4C5C"
-            strokeWidth="4"
+            d="M31.8 33.5L33.7 35.4L37.4 31.6"
+            stroke="white"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            fill="none"
           />
-          <rect x="8" y="34" width="32" height="4.5" rx="2.25" fill="#0EA5E9" />
-          <circle cx="38" cy="14" r="4" fill="#14B8A6" />
         </>
       );
 
     case "crm":
       return (
         <>
-          <path
-            d="M22 10H38C40.2 10 41.5 12.5 40 14.3L28 29L18 19L22 10Z"
-            fill="#8F5B82"
-          />
-          <path
-            d="M10 10H28L33 17L24 28C22.4 29.8 19.6 29.8 18 28L8 14.5C6.8 12.8 7.9 10 10 10Z"
-            fill="#14B8A6"
-          />
-          <rect
-            x="21"
-            y="24"
-            width="10"
-            height="10"
-            rx="3"
-            transform="rotate(45 26 29)"
-            fill="#0D9488"
-          />
-          <rect
-            x="16"
-            y="29"
-            width="7"
-            height="7"
-            rx="2"
-            transform="rotate(45 19.5 32.5)"
-            fill="#0284C7"
-          />
-        </>
-      );
-
-    case "maintenance":
-      return (
-        <>
-          <rect
-            x="20"
-            y="7"
-            width="8"
-            height="34"
-            rx="4"
-            transform="rotate(45 24 24)"
-            fill="#0284C7"
-          />
-          <circle cx="13" cy="13" r="7.5" fill="#38BDF8" />
-          <circle cx="13" cy="13" r="3" fill="#FFFFFF" />
-          <rect
-            x="20"
-            y="7"
-            width="8"
-            height="34"
-            rx="4"
-            transform="rotate(-45 24 24)"
-            fill="#714B67"
-          />
-          <rect
-            x="31"
-            y="7"
-            width="10"
-            height="8"
-            rx="3"
-            transform="rotate(-45 36 11)"
-            fill="#9C6ADE"
-          />
+          <line x1="27" y1="30" x2="18.5" y2="23" stroke={fgUrl} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="27" y1="30" x2="36" y2="22" stroke={spark} strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="27" cy="31" r="5.2" fill={fgUrl} />
+          <circle cx="18" cy="22.5" r="3.4" fill={fgUrl} opacity="0.72" />
+          <circle cx="36.5" cy="21.5" r="4" fill={spark} />
         </>
       );
 
@@ -181,29 +288,238 @@ function renderArtwork(app: ErpAppKey) {
       return (
         <>
           <path
-            d="M24 9A15 15 0 0 0 11 32"
-            stroke="#F59E0B"
-            strokeWidth="5.5"
+            d="M17.5 30C17.5 25.5 21 23.5 24.5 26.8L29.5 31.4C33 34.7 36.5 32.7 36.5 28.2C36.5 24.5 33.2 22.8 30 25.4"
+            stroke={fgUrl}
+            strokeWidth="3.8"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M15 36.5A15 15 0 0 0 38 19"
-            stroke="#10B981"
-            strokeWidth="5.5"
+            d="M24 31.6C21 34.4 17.5 33 17.5 30"
+            stroke={spark}
+            strokeWidth="3.8"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle cx="35.5" cy="22.5" r="3.2" fill={spark} />
+        </>
+      );
+
+    case "pos":
+      return (
+        <>
+          <rect x="15" y="23" width="22" height="15" rx="3.5" fill={fgUrl} />
+          <rect x="18" y="28" width="6" height="4.5" rx="1.2" fill="#FBBF24" />
+          <path
+            d="M31 20C34.5 20.5 37.5 23.5 38 27"
+            stroke={spark}
+            strokeWidth="2.5"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M36 13A15 15 0 0 0 24 9"
-            stroke="#FB923C"
-            strokeWidth="5.5"
+            d="M31 24C32.8 24.4 34 25.6 34.4 27.4"
+            stroke="white"
+            strokeWidth="2.2"
             strokeLinecap="round"
             fill="none"
           />
-          <circle cx="24" cy="9" r="4.5" fill="#F97316" />
-          <circle cx="38" cy="20" r="4.5" fill="#059669" />
-          <circle cx="13" cy="34" r="4.5" fill="#FBBF24" />
+        </>
+      );
+
+    case "purchases":
+      return (
+        <>
+          <polygon points="27,18 37,23.5 27,29 17,23.5" fill={fgUrl} opacity="0.82" />
+          <polygon points="17,23.5 27,29 27,40 17,34.5" fill={fgUrl} />
+          <polygon points="37,23.5 27,29 27,40 37,34.5" fill={spark} />
+        </>
+      );
+
+    case "inventory":
+      return (
+        <>
+          <rect x="16" y="21" width="9.5" height="9.5" rx="2.5" fill={fgUrl} />
+          <rect x="28.5" y="21" width="9.5" height="9.5" rx="2.5" fill={fgUrl} opacity="0.72" />
+          <rect x="16" y="33" width="9.5" height="6.5" rx="2" fill={fgUrl} opacity="0.65" />
+          <rect x="28.5" y="33" width="9.5" height="6.5" rx="2" fill={spark} />
+        </>
+      );
+
+    case "manufacturing":
+      return (
+        <>
+          <circle cx="27" cy="29.5" r="8.5" stroke={fgUrl} strokeWidth="4.2" strokeDasharray="4.5 2.6" />
+          <circle cx="27" cy="29.5" r="3.8" fill={spark} />
+          <circle cx="36" cy="20.5" r="3" fill={spark} />
+        </>
+      );
+
+    case "maintenance":
+      return (
+        <>
+          <path
+            d="M16.5 34A11.5 11.5 0 0 1 37.5 34"
+            stroke={fgUrl}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <line x1="27" y1="34" x2="34.5" y2="24" stroke={spark} strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="27" cy="34" r="3.4" fill={fgUrl} />
+        </>
+      );
+
+    case "quality":
+      return (
+        <>
+          <path
+            d="M27 18L36.5 22V29.5C36.5 34.8 32.3 38.8 27 40.5C21.7 38.8 17.5 34.8 17.5 29.5V22L27 18Z"
+            fill={fgUrl}
+          />
+          <path
+            d="M22.8 29.2L25.8 32.2L31.8 26"
+            stroke={spark}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </>
+      );
+
+    case "treasury":
+      return (
+        <>
+          <circle cx="27" cy="29.5" r="10.5" stroke={fgUrl} strokeWidth="3.2" fill="none" />
+          <circle cx="27" cy="29.5" r="4.2" fill={spark} />
+          <line x1="27" y1="19" x2="27" y2="23" stroke={fgUrl} strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="27" y1="36" x2="27" y2="40" stroke={fgUrl} strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="16.5" y1="29.5" x2="20.5" y2="29.5" stroke={fgUrl} strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="33.5" y1="29.5" x2="37.5" y2="29.5" stroke={fgUrl} strokeWidth="2.6" strokeLinecap="round" />
+        </>
+      );
+
+    case "expenses":
+      return (
+        <>
+          <rect x="15.5" y="21.5" width="23" height="16" rx="3.5" fill={fgUrl} />
+          <rect x="15.5" y="25.5" width="23" height="3.2" fill="white" fillOpacity="0.45" />
+          <circle cx="32.5" cy="33" r="3" fill={spark} />
+          <rect x="19" y="32" width="8" height="2.4" rx="1.2" fill="white" fillOpacity="0.85" />
+        </>
+      );
+
+    case "assets":
+      return (
+        <>
+          <rect x="16.5" y="30" width="5" height="9" rx="1.5" fill={fgUrl} opacity="0.7" />
+          <rect x="24.5" y="25" width="5" height="14" rx="1.5" fill={fgUrl} />
+          <rect x="32.5" y="20" width="5" height="19" rx="1.5" fill={spark} />
+        </>
+      );
+
+    case "hr":
+      return (
+        <>
+          <circle cx="27" cy="23.5" r="4.6" fill={fgUrl} />
+          <path d="M17.5 39C17.5 33.8 21.7 30 27 30C32.3 30 36.5 33.8 36.5 39H17.5Z" fill={fgUrl} />
+          <circle cx="36" cy="22.5" r="3" fill={spark} />
+        </>
+      );
+
+    case "payroll":
+      return (
+        <>
+          <rect x="16" y="21" width="22" height="17" rx="3.5" fill={fgUrl} />
+          <rect x="19.5" y="25.5" width="9" height="2.6" rx="1.3" fill="white" fillOpacity="0.85" />
+          <rect x="19.5" y="30.5" width="6" height="2.6" rx="1.3" fill="white" fillOpacity="0.6" />
+          <circle cx="33.5" cy="32" r="4.8" fill={spark} />
+        </>
+      );
+
+    case "projects":
+      return (
+        <>
+          <rect x="15.5" y="20.5" width="10.5" height="18" rx="2.8" fill={fgUrl} />
+          <rect x="28.5" y="20.5" width="10" height="8" rx="2.5" fill={spark} />
+          <rect x="28.5" y="31" width="10" height="7.5" rx="2.5" fill={fgUrl} opacity="0.65" />
+        </>
+      );
+
+    case "timesheets":
+      return (
+        <>
+          <circle cx="27" cy="30" r="10.5" stroke={fgUrl} strokeWidth="3" fill="none" />
+          <path d="M27 23.5V30L32 33" stroke={spark} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="24" y="17" width="6" height="2.4" rx="1.2" fill={fgUrl} />
+        </>
+      );
+
+    case "support":
+      return (
+        <>
+          <path
+            d="M17.5 31V28A9.5 9.5 0 0 1 36.5 28V31"
+            stroke={fgUrl}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <rect x="15" y="29" width="4.8" height="8" rx="2.2" fill={fgUrl} />
+          <rect x="34.2" y="29" width="4.8" height="8" rx="2.2" fill={spark} />
+        </>
+      );
+
+    case "marketing":
+      return (
+        <>
+          <path d="M16 28.5L32 21.5V37.5L16 30.5V28.5Z" fill={fgUrl} />
+          <path d="M35.5 25C37.5 27 37.5 32 35.5 34" stroke={spark} strokeWidth="2.8" strokeLinecap="round" fill="none" />
+          <circle cx="37" cy="21" r="2.6" fill={spark} />
+        </>
+      );
+
+    case "documents":
+      return (
+        <>
+          <path
+            d="M16 22.5C16 21 17.2 19.8 18.7 19.8H24L26.5 22.5H35.3C36.8 22.5 38 23.7 38 25.2V36.3C38 37.8 36.8 39 35.3 39H18.7C17.2 39 16 37.8 16 36.3V22.5Z"
+            fill={fgUrl}
+          />
+          <rect x="20.5" y="28.5" width="13" height="2.5" rx="1.25" fill="white" fillOpacity="0.9" />
+          <circle cx="34" cy="20.5" r="2.8" fill={spark} />
+        </>
+      );
+
+    case "knowledge":
+      return (
+        <>
+          <path
+            d="M16 22C19.5 20.5 23.5 21.2 26.5 23.5V39C23.5 37 19.5 36.4 16 37.8V22Z"
+            fill={fgUrl}
+          />
+          <path
+            d="M38 22C34.5 20.5 30.5 21.2 27.5 23.5V39C30.5 37 34.5 36.4 38 37.8V22Z"
+            fill={fgUrl}
+            opacity="0.72"
+          />
+          <circle cx="27" cy="18.5" r="2.8" fill={spark} />
+        </>
+      );
+
+    case "esign":
+      return (
+        <>
+          <path
+            d="M16.5 33.5C19 25 22 21.5 23.5 21.5C25 21.5 22 33 24.5 33C27 33 29.5 25 31.5 25C33.5 25 33 32 37.5 29"
+            stroke={fgUrl}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <rect x="16" y="36.5" width="22" height="3" rx="1.5" fill={spark} />
         </>
       );
 
@@ -211,304 +527,37 @@ function renderArtwork(app: ErpAppKey) {
       return (
         <>
           <path
-            d="M7 36L15 11C15.6 9.2 17.8 9.2 18.4 11L26 36"
-            stroke="#714B67"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
+            d="M27 18.5L29.6 26.4L37.5 29L29.6 31.6L27 39.5L24.4 31.6L16.5 29L24.4 26.4L27 18.5Z"
+            fill={fgUrl}
           />
-          <path
-            d="M11 27C14 23 20 23 23 27"
-            stroke="#F97316"
-            strokeWidth="5.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <rect x="31" y="10" width="6.5" height="28" rx="3.25" fill="#FBBF24" />
-          <circle cx="34.25" cy="10" r="3.5" fill="#F59E0B" />
-        </>
-      );
-
-    case "pos":
-      return (
-        <>
-          <rect x="7" y="14" width="34" height="24" rx="4" fill="#F1F5F9" />
-          <path d="M8 10H18L16 28C16 30.2 14.2 32 12 32C9.8 32 8 30.2 8 28V10Z" fill="#FBBF24" />
-          <path d="M16 10H25V28C25 30.2 23 32 20.5 32C18 32 16 30.2 16 28V10Z" fill="#FB923C" />
-          <path d="M24 10H33V28C33 30.2 31 32 28.5 32C26 32 24 30.2 24 28V10Z" fill="#8F5B82" />
-          <path d="M32 10H40V28C40 30.2 38.2 32 36 32C33.8 32 32 30.2 32 28V10Z" fill="#714B67" />
-          <rect x="11" y="34" width="26" height="4.5" rx="2.25" fill="#0F766E" />
-        </>
-      );
-
-    case "documents":
-      return (
-        <>
-          <rect
-            x="9"
-            y="10"
-            width="16"
-            height="23"
-            rx="3.5"
-            transform="rotate(-12 17 21.5)"
-            fill="#0EA5E9"
-          />
-          <rect
-            x="22"
-            y="11"
-            width="16"
-            height="23"
-            rx="3.5"
-            transform="rotate(14 30 22.5)"
-            fill="#FBBF24"
-          />
-          <rect
-            x="16"
-            y="13"
-            width="16"
-            height="24"
-            rx="3.5"
-            fill="#F97316"
-          />
-          <rect x="19" y="19" width="10" height="2.5" rx="1.25" fill="#FFF7ED" />
-          <rect x="19" y="24" width="7" height="2.5" rx="1.25" fill="#FFF7ED" />
-        </>
-      );
-
-    case "projects":
-      return (
-        <>
-          <rect
-            x="7"
-            y="22"
-            width="17"
-            height="8.5"
-            rx="3"
-            transform="rotate(45 15.5 26.25)"
-            fill="#8F5B82"
-          />
-          <rect
-            x="16"
-            y="20"
-            width="26"
-            height="8.5"
-            rx="3"
-            transform="rotate(-45 29 24.25)"
-            fill="#14B8A6"
-          />
-          <polygon points="20,27 25,32 20,37 15,32" fill="#0F4C5C" />
-        </>
-      );
-
-    case "timesheets":
-      return (
-        <>
-          <circle cx="24" cy="25" r="15" fill="#38BDF8" />
-          <circle cx="24" cy="23.5" r="14.5" fill="#1E4E68" />
-          <path
-            d="M14 12.5A15 15 0 0 1 34 12.5"
-            stroke="#FB7185"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <line
-            x1="24"
-            y1="23.5"
-            x2="15"
-            y2="14.5"
-            stroke="#FFFFFF"
-            strokeWidth="3.8"
-            strokeLinecap="round"
-          />
-          <circle cx="24" cy="23.5" r="3" fill="#FBBF24" />
-        </>
-      );
-
-    case "invoicing":
-      return (
-        <>
-          <path
-            d="M11 8C11 6.34 12.34 5 14 5H34C35.66 5 37 6.34 37 8V34C37 38.4 33.4 42 29 42H14C12.34 42 11 40.66 11 39V8Z"
-            fill="#0EA5E9"
-          />
-          <path d="M11 34H37C37 38.4 33.4 42 29 42H14C12.34 42 11 40.66 11 39V34Z" fill="#0369A1" />
-          <path
-            d="M24 12V30M20 17C20 15.3 21.8 14 24 14C26.2 14 28 15.3 28 17C28 19 26 19.7 24 20.5C22 21.3 20 22 20 24.5C20 26.2 21.8 27.5 24 27.5C26.2 27.5 28 26.2 28 24.5"
-            stroke="#FFFFFF"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </>
-      );
-
-    case "automations":
-      return (
-        <>
-          <rect x="6" y="11" width="16" height="26" rx="4" fill="#FBBF24" />
-          <rect x="26" y="11" width="16" height="26" rx="4" fill="#14B8A6" />
-          <rect x="22" y="7" width="4" height="34" rx="2" fill="#8F5B82" />
-          <polygon points="16,19 16,29 10,24" fill="#FFFFFF" />
-          <polygon points="32,19 32,29 38,24" fill="#FFFFFF" />
-        </>
-      );
-
-    case "support":
-      return (
-        <>
-          <rect x="17" y="6" width="14" height="14" rx="3" fill="#00A09D" />
-          <rect x="28" y="17" width="14" height="14" rx="3" fill="#14B8A6" />
-          <rect x="17" y="28" width="14" height="14" rx="3" fill="#0D9488" />
-          <rect x="6" y="17" width="14" height="14" rx="3" fill="#0F766E" />
-          <rect x="17" y="17" width="14" height="14" rx="2" fill="#FFFFFF" />
-        </>
-      );
-
-    case "purchases":
-      return (
-        <>
-          <path
-            d="M17 16V13C17 9.13 20.13 6 24 6C27.87 6 31 9.13 31 13V16"
-            stroke="#8F5B82"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M10 15H38L40 37C40.2 39.2 38.4 41 36.2 41H11.8C9.6 41 7.8 39.2 8 37L10 15Z"
-            fill="#714B67"
-          />
-          <path d="M24 15H38L40 37C40.2 39.2 38.4 41 36.2 41H24V15Z" fill="#8F5B82" opacity="0.65" />
-          <circle cx="17" cy="21" r="2" fill="#FBBF24" />
-          <circle cx="31" cy="21" r="2" fill="#FBBF24" />
-        </>
-      );
-
-    case "marketing":
-      return (
-        <>
-          <polygon points="7,24 41,8 30,40 23,28" fill="#0EA5E9" />
-          <polygon points="41,8 30,40 23,28" fill="#714B67" />
-          <polygon points="23,28 29,39 20,36" fill="#0369A1" />
-        </>
-      );
-
-    case "treasury":
-      return (
-        <>
-          <rect x="7" y="10" width="34" height="12" rx="4" fill="#0F766E" />
-          <rect x="7" y="15" width="34" height="12" rx="4" fill="#14B8A6" />
-          <rect x="7" y="20" width="34" height="18" rx="4" fill="#714B67" />
-          <circle cx="33" cy="29" r="3" fill="#FBBF24" />
-        </>
-      );
-
-    case "inventory":
-      return (
-        <>
-          <polygon points="27,7 40,14.5 40,30 27,37.5 14,30 14,14.5" fill="#F59E0B" />
-          <polygon points="23,11 36,18.5 36,34 23,41.5 10,34 10,18.5" fill="#FB923C" />
-          <polygon points="19,14.5 32,22 32,37.5 19,45 6,37.5 6,22" fill="#8F5B82" />
-        </>
-      );
-
-    case "manufacturing":
-      return (
-        <>
-          <polygon points="29,12 42,17 42,39 29,39" fill="#FBBF24" />
-          <polygon points="18,14 33,19 33,39 18,39" fill="#0F4C5C" />
-          <polygon points="6,19 23,13 23,39 6,39" fill="#14B8A6" />
-          <rect x="11" y="29" width="5" height="10" rx="1" fill="#0F766E" />
+          <circle cx="36" cy="21" r="2.8" fill={spark} />
         </>
       );
 
     case "reports":
       return (
         <>
-          <rect x="9" y="23" width="9" height="16" rx="2.5" fill="#8F5B82" />
-          <rect x="20" y="15" width="9" height="24" rx="2.5" fill="#F97316" />
-          <rect x="31" y="9" width="9" height="30" rx="2.5" fill="#FBBF24" />
-        </>
-      );
-
-    case "hr":
-      return (
-        <>
-          <circle cx="24" cy="14" r="6" fill="#714B67" />
-          <path d="M13 38C13 31.4 17.9 26 24 26C30.1 26 35 31.4 35 38H13Z" fill="#714B67" />
-          <circle cx="11" cy="21" r="4" fill="#FBBF24" />
-          <path d="M4 38C4 33.6 7.1 30 11 30C12.8 30 14.4 30.8 15.6 32.1" fill="#F59E0B" />
-          <circle cx="37" cy="21" r="4" fill="#14B8A6" />
-          <path d="M44 38C44 33.6 40.9 30 37 30C35.2 30 33.6 30.8 32.4 32.1" fill="#0D9488" />
-        </>
-      );
-
-    case "payroll":
-      return (
-        <>
-          <rect x="8" y="9" width="32" height="30" rx="5" fill="#0F766E" />
-          <rect x="13" y="15" width="14" height="3.5" rx="1.75" fill="#CCFBF1" />
-          <rect x="13" y="22" width="10" height="3.5" rx="1.75" fill="#CCFBF1" />
-          <circle cx="33" cy="31" r="9" fill="#FBBF24" />
           <path
-            d="M33 26.5V35.5M29.5 31H36.5"
-            stroke="#714B67"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-        </>
-      );
-
-    case "expenses":
-      return (
-        <>
-          <path
-            d="M10 8C10 6.34 11.34 5 13 5H35C36.66 5 38 6.34 38 8V40L33 37L28.5 40L24 37L19.5 40L15 37L10 40V8Z"
-            fill="#FB7185"
-          />
-          <rect x="15" y="13" width="18" height="3.5" rx="1.75" fill="#FFF1F2" />
-          <rect x="15" y="20" width="12" height="3.5" rx="1.75" fill="#FFF1F2" />
-          <circle cx="33" cy="31" r="8" fill="#14B8A6" />
-          <path
-            d="M29.5 31L32 33.5L36.5 28.5"
-            stroke="#FFFFFF"
-            strokeWidth="2.5"
+            d="M16.5 35L22.5 28.5L27.5 31.5L36.5 21"
+            stroke={fgUrl}
+            strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
           />
+          <circle cx="36.5" cy="21" r="3.4" fill={spark} />
+          <rect x="16.5" y="37" width="20.5" height="2.4" rx="1.2" fill={fgUrl} opacity="0.35" />
         </>
       );
 
-    case "assets":
+    case "automations":
       return (
         <>
-          <polygon points="24,6 42,15 6,15" fill="#714B67" />
-          <rect x="9" y="18" width="6" height="17" rx="1.5" fill="#0EA5E9" />
-          <rect x="21" y="18" width="6" height="17" rx="1.5" fill="#14B8A6" />
-          <rect x="33" y="18" width="6" height="17" rx="1.5" fill="#FBBF24" />
-          <rect x="6" y="36" width="36" height="6" rx="2.5" fill="#1E3A5F" />
-        </>
-      );
-
-    case "quality":
-      return (
-        <>
-          <polygon
-            points="24,5 37,10 43,24 37,38 24,43 11,38 5,24 11,10"
-            fill="#10B981"
-          />
-          <circle cx="24" cy="24" r="11" fill="#0F766E" />
           <path
-            d="M18 24.5L22.2 28.5L30.5 19.5"
-            stroke="#FBBF24"
-            strokeWidth="3.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
+            d="M28.5 18.5L19.5 30.5H26.5L24.5 40.5L35 27.5H28L28.5 18.5Z"
+            fill={fgUrl}
           />
+          <circle cx="35.5" cy="21.5" r="2.8" fill={spark} />
         </>
       );
 
@@ -516,12 +565,10 @@ function renderArtwork(app: ErpAppKey) {
     default:
       return (
         <>
-          <rect x="8" y="8" width="14" height="14" rx="4" fill="#8F5B82" />
-          <rect x="26" y="8" width="14" height="8" rx="3" fill="#FB7185" />
-          <rect x="26" y="19" width="14" height="6" rx="2.5" fill="#F97316" />
-          <rect x="8" y="26" width="14" height="14" rx="4" fill="#0EA5E9" />
-          <rect x="26" y="28" width="6" height="12" rx="2.5" fill="#14B8A6" />
-          <rect x="34" y="28" width="6" height="12" rx="2.5" fill="#10B981" />
+          <line x1="16.5" y1="25" x2="37.5" y2="25" stroke={fgUrl} strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="23" cy="25" r="3.6" fill={spark} />
+          <line x1="16.5" y1="34" x2="37.5" y2="34" stroke={fgUrl} strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="31.5" cy="34" r="3.6" fill={fgUrl} />
         </>
       );
   }
@@ -538,15 +585,70 @@ export function ErpAppIcon({
   tile?: boolean;
   className?: string;
 }) {
+  const tone = APP_TONES[app] ?? APP_TONES.settings;
+  const bgId = `mk-bg-${app}`;
+  const fgId = `mk-fg-${app}`;
+  const glassId = `mk-gl-${app}`;
+
   const svg = (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="0 0 56 56"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn(tile ? "h-full w-full" : BARE_SIZES[size])}
       aria-hidden="true"
     >
-      {renderArtwork(app)}
+      <defs>
+        <linearGradient id={bgId} x1="10" y1="6" x2="46" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={tone.from} />
+          <stop offset="100%" stopColor={tone.to} />
+        </linearGradient>
+        <linearGradient id={fgId} x1="15" y1="18" x2="38" y2="41" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={tone.glyphFrom} />
+          <stop offset="100%" stopColor={tone.glyphTo} />
+        </linearGradient>
+        <linearGradient id={glassId} x1="8" y1="12" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.94" />
+          <stop offset="100%" stopColor="#F1F5F9" stopOpacity="0.72" />
+        </linearGradient>
+      </defs>
+
+      {/* Layer 1: Tilted Colored Ambient Backplate */}
+      <rect
+        x="11"
+        y="7"
+        width="33"
+        height="33"
+        rx="10"
+        transform="rotate(11 27.5 23.5)"
+        fill={`url(#${bgId})`}
+      />
+
+      {/* Layer 2: Translucent Frosted-Glass Front Lens */}
+      <rect
+        x="8"
+        y="12"
+        width="38"
+        height="36"
+        rx="11"
+        fill={`url(#${glassId})`}
+        stroke="white"
+        strokeOpacity="0.95"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="8.6"
+        y="12.6"
+        width="36.8"
+        height="34.8"
+        rx="10.4"
+        stroke={tone.from}
+        strokeOpacity="0.16"
+        strokeWidth="0.9"
+      />
+
+      {/* Layer 3: Bespoke 3D-Lit Foreground Vector Glyph */}
+      {renderForegroundGlyph(app, `url(#${fgId})`, tone.spark)}
     </svg>
   );
 
@@ -561,10 +663,10 @@ export function ErpAppIcon({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center bg-white dark:bg-slate-900",
-        "shadow-[0_6px_18px_-3px_rgba(15,23,42,0.08),0_2px_6px_-2px_rgba(15,23,42,0.04)]",
-        "ring-1 ring-slate-200/85 dark:ring-slate-700/80",
-        "transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_14px_28px_-6px_rgba(15,23,42,0.14)]",
+        "inline-flex shrink-0 items-center justify-center bg-gradient-to-b from-white to-slate-50/90 dark:from-slate-800 dark:to-slate-900/95",
+        "border border-white dark:border-slate-700/80 ring-1 ring-slate-200/80 dark:ring-slate-800",
+        "shadow-[0_8px_22px_-4px_rgba(37,99,235,0.10),0_2px_6px_-2px_rgba(15,23,42,0.04)]",
+        "transition-all duration-200 group-hover:-translate-y-1 group-hover:ring-brand-300 group-hover:shadow-[0_16px_32px_-6px_rgba(37,99,235,0.20)]",
         TILE_SIZES[size],
         className
       )}

@@ -14,14 +14,14 @@ const PLATFORM_HIGHLIGHTS = [
     title: "منصة SaaS متعددة الشركات والفروع",
     description:
       "لكل شركة فروعها، مستخدموها، صلاحياتها، وبياناتها المعزولة كليًا على مستوى قاعدة البيانات.",
-    tone: "bg-teal-500/15 text-teal-300 ring-teal-400/25",
+    tone: "bg-brand-500/20 text-brand-300 ring-brand-400/30",
   },
   {
     icon: ShieldCheck,
     title: "أمان وعزل صارم بـ PostgreSQL RLS",
     description:
       "تحقق مركزي على الخادم لعضوية الشركة ونطاق الفروع مع سجل تدقيق غير قابل للتعديل.",
-    tone: "bg-indigo-500/15 text-indigo-300 ring-indigo-400/25",
+    tone: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/25",
   },
   {
     icon: Layers3,
@@ -41,15 +41,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const configured = isSupabaseConfigured();
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-slate-50 dark:bg-slate-950 lg:grid-cols-12">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-[#080e1d] via-[#0c1428] to-[#081b21] p-10 text-white lg:col-span-5 lg:flex xl:p-12">
+    <div className="grid min-h-screen grid-cols-1 bg-[#EEF2F9] dark:bg-[#060B16] lg:grid-cols-12">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-[#070E20] via-[#0D1B3E] to-[#071F24] p-10 text-white lg:col-span-5 lg:flex xl:p-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-brand-500/25 blur-3xl"
+          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-brand-600/30 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl"
         />
 
         <div className="relative z-10">
@@ -64,9 +64,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </div>
 
           <div className="mt-12 space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/30 bg-brand-500/15 px-3.5 py-1 text-xs font-semibold text-teal-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
-              Enterprise Cloud ERP Platform
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/35 bg-brand-500/15 px-3.5 py-1 text-xs font-semibold text-brand-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              MK Signature • Bento FinTech ERP
             </span>
             <h2 className="text-3xl font-extrabold leading-snug text-white">
               إدارة مؤسسية متكاملة لشركتك وفروعك بعزل كامل وتجربة احترافية

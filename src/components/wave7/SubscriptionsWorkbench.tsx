@@ -246,7 +246,7 @@ export function SubscriptionsWorkbench({
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-slate-500">العقود النشطة</p>
-          <p className="mt-1.5 font-mono text-xl font-extrabold text-[#714B67] dark:text-teal-300">
+          <p className="mt-1.5 font-mono text-xl font-extrabold text-brand-600 dark:text-brand-400">
             {metrics.activeCount}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">من إجمالي {subscriptions.length} عقد</p>
@@ -268,7 +268,7 @@ export function SubscriptionsWorkbench({
             onClick={() => setTab("contracts")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
               tab === "contracts"
-                ? "bg-[#714B67] text-white"
+                ? "bg-brand-600 text-white"
                 : "text-slate-600 hover:bg-slate-50 dark:text-slate-300"
             }`}
           >
@@ -279,7 +279,7 @@ export function SubscriptionsWorkbench({
             onClick={() => setTab("plans")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
               tab === "plans"
-                ? "bg-[#714B67] text-white"
+                ? "bg-brand-600 text-white"
                 : "text-slate-600 hover:bg-slate-50 dark:text-slate-300"
             }`}
           >
@@ -300,7 +300,7 @@ export function SubscriptionsWorkbench({
             <button
               type="button"
               onClick={() => setShowSubModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700"
             >
               <Plus className="h-4 w-4" />
               <span>عقد اشتراك جديد</span>
@@ -376,7 +376,7 @@ export function SubscriptionsWorkbench({
                           {sub.last_sales_invoice_id ? (
                             <Link
                               href={`/sales/${sub.last_sales_invoice_id}`}
-                              className="mt-0.5 block text-[10px] font-semibold text-[#00A09D] hover:underline"
+                              className="mt-0.5 block text-[10px] font-semibold text-brand-600 hover:underline"
                             >
                               عرض آخر فاتورة ←
                             </Link>
@@ -392,7 +392,7 @@ export function SubscriptionsWorkbench({
                                 type="button"
                                 disabled={isPending}
                                 onClick={() => handleGenerateInvoice(sub.id)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#00A09D]/10 px-2.5 py-1 text-[11px] font-bold text-[#00A09D] hover:bg-[#00A09D]/20 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-100 disabled:opacity-50 dark:bg-brand-950/60 dark:text-brand-300"
                               >
                                 <FilePlus2 className="h-3.5 w-3.5" />
                                 <span>إصدار فاتورة</span>
@@ -453,7 +453,7 @@ export function SubscriptionsWorkbench({
               <Card key={p.id} className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-[11px] font-bold text-[#714B67]">
+                    <span className="font-mono text-[11px] font-bold text-brand-700 dark:text-brand-300">
                       {p.code}
                     </span>
                     <h3 className="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">
@@ -464,7 +464,7 @@ export function SubscriptionsWorkbench({
                     {INTERVAL_LABELS[p.billing_interval]}
                   </Badge>
                 </div>
-                <p className="mt-4 font-mono text-2xl font-extrabold text-[#00A09D]">
+                <p className="mt-4 font-mono text-2xl font-extrabold text-emerald-600">
                   {formatMoney(p.unit_price, p.currency_code)}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">
@@ -636,7 +636,7 @@ export function SubscriptionsWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 font-bold text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>حفظ العقد</span>
@@ -758,7 +758,7 @@ export function SubscriptionsWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#714B67] px-4 py-2 font-bold text-white disabled:opacity-50"
+                  className="rounded-xl bg-brand-700 px-4 py-2 font-bold text-white disabled:opacity-50"
                 >
                   حفظ الباقة
                 </button>

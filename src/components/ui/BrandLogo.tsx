@@ -17,12 +17,12 @@ export function BrandLogo({
   variant = "brand",
   className,
 }: BrandLogoProps) {
-  const gradId = variant === "indigo" ? "mkGradIndigo" : "mkGradTeal";
+  const gradId = variant === "indigo" ? "mkSigIndigo" : "mkSigCobalt";
 
   return (
     <div
       className={cn(
-        "relative flex shrink-0 items-center justify-center rounded-xl shadow-md ring-1 ring-white/20",
+        "relative flex shrink-0 items-center justify-center rounded-2xl shadow-md shadow-brand-600/20 ring-1 ring-white/30",
         SIZE_CLASSES[size],
         className
       )}
@@ -32,47 +32,67 @@ export function BrandLogo({
         viewBox="0 0 40 40"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-full w-full rounded-xl"
+        className="h-full w-full rounded-2xl"
       >
         <defs>
-          <linearGradient id="mkGradTeal" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0f766e" />
-            <stop offset="55%" stopColor="#14b8a6" />
-            <stop offset="100%" stopColor="#4f46e5" />
+          <linearGradient
+            id="mkSigCobalt"
+            x1="0"
+            y1="0"
+            x2="40"
+            y2="40"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#1D4ED8" />
+            <stop offset="58%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#10B981" />
           </linearGradient>
-          <linearGradient id="mkGradIndigo" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#3730a3" />
-            <stop offset="55%" stopColor="#6366f1" />
-            <stop offset="100%" stopColor="#0ea5e9" />
+          <linearGradient
+            id="mkSigIndigo"
+            x1="0"
+            y1="0"
+            x2="40"
+            y2="40"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#312E81" />
+            <stop offset="58%" stopColor="#4F46E5" />
+            <stop offset="100%" stopColor="#0EA5E9" />
           </linearGradient>
         </defs>
-        <rect width="40" height="40" rx="10" fill={`url(#${gradId})`} />
+        <rect width="40" height="40" rx="11" fill={`url(#${gradId})`} />
         <rect
-          x="1"
-          y="1"
-          width="38"
-          height="38"
-          rx="9"
+          x="1.2"
+          y="1.2"
+          width="37.6"
+          height="37.6"
+          rx="10"
           stroke="white"
-          strokeOpacity="0.22"
-          strokeWidth="1"
+          strokeOpacity="0.32"
+          strokeWidth="1.2"
+        />
+        {/* Frosted top-left glass reflection */}
+        <path
+          d="M3 14C3 7.9 7.9 3 14 3H29L12 24H3V14Z"
+          fill="white"
+          fillOpacity="0.09"
         />
         {/* Architectural M + K geometric monogram */}
         <path
-          d="M9 28V13L15.5 21.5L22 13V28"
+          d="M8.5 28V13.5L15 21.5L21.5 13.5V28"
           stroke="white"
-          strokeWidth="2.6"
+          strokeWidth="2.7"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
-          d="M26 13V28M26 21L32.5 13M28 19L33 28"
+          d="M25.8 13.5V28M25.8 21.2L32.2 13.5M27.8 19L32.8 28"
           stroke="white"
-          strokeWidth="2.6"
+          strokeWidth="2.7"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="33" cy="9.5" r="2" fill="#99f6e4" />
+        <circle cx="33.2" cy="9" r="2.2" fill="#34D399" />
       </svg>
     </div>
   );

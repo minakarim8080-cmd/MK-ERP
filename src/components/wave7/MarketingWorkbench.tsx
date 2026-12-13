@@ -175,7 +175,7 @@ export function MarketingWorkbench({
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500">التحويلات والصفقات</p>
-          <p className="mt-1 font-mono text-xl font-extrabold text-[#00A09D]">
+          <p className="mt-1 font-mono text-xl font-extrabold text-emerald-600">
             {kpis.totalConv}
           </p>
         </Card>
@@ -187,7 +187,7 @@ export function MarketingWorkbench({
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500">العائد على الإنفاق (ROI)</p>
-          <p className="mt-1 font-mono text-xl font-extrabold text-[#714B67]">
+          <p className="mt-1 font-mono text-xl font-extrabold text-brand-700 dark:text-brand-300">
             {kpis.roiPct}%
           </p>
           <p className="mt-1 text-[11px] text-slate-400">
@@ -209,7 +209,7 @@ export function MarketingWorkbench({
               type="button"
               onClick={() => setFilterTab(t.id)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
-                filterTab === t.id ? "bg-[#714B67] text-white" : "text-slate-600"
+                filterTab === t.id ? "bg-brand-600 text-white" : "text-slate-600"
               }`}
             >
               {t.label}
@@ -221,7 +221,7 @@ export function MarketingWorkbench({
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700"
           >
             <Plus className="h-4 w-4" />
             <span>حملة تسويقية جديدة</span>
@@ -295,7 +295,7 @@ export function MarketingWorkbench({
                               type="button"
                               disabled={isPending}
                               onClick={() => handleLaunch(c.id)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#00A09D]/10 px-2.5 py-1 text-[11px] font-bold text-[#00A09D] hover:bg-[#00A09D]/20"
+                              className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/50 dark:text-brand-300"
                             >
                               <Rocket className="h-3.5 w-3.5" />
                               <span>إطلاق الآن</span>
@@ -443,7 +443,7 @@ export function MarketingWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#00A09D] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white"
                 >
                   حفظ الحملة
                 </button>
@@ -522,7 +522,7 @@ export function MarketingWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#714B67] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-700 px-4 py-2 font-bold text-white"
                 >
                   حفظ النتائج
                 </button>

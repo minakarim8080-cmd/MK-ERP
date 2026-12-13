@@ -154,7 +154,7 @@ export function DocumentsWorkbench({
             onClick={() => setViewTab("archive")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold ${
               viewTab === "archive"
-                ? "bg-[#714B67] text-white"
+                ? "bg-brand-600 text-white"
                 : "text-slate-600 dark:text-slate-300"
             }`}
           >
@@ -165,7 +165,7 @@ export function DocumentsWorkbench({
             onClick={() => setViewTab("attachments")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold ${
               viewTab === "attachments"
-                ? "bg-[#714B67] text-white"
+                ? "bg-brand-600 text-white"
                 : "text-slate-600 dark:text-slate-300"
             }`}
           >
@@ -186,7 +186,7 @@ export function DocumentsWorkbench({
             <button
               type="button"
               onClick={() => setShowDocModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700"
             >
               <Plus className="h-4 w-4" />
               <span>إضافة مستند</span>
@@ -208,7 +208,7 @@ export function DocumentsWorkbench({
                 onClick={() => setSelectedFolder("all")}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2 font-semibold ${
                   selectedFolder === "all"
-                    ? "bg-[#714B67]/10 text-[#714B67]"
+                    ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200/80 dark:bg-brand-950/50 dark:text-brand-300"
                     : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
               >
@@ -227,12 +227,12 @@ export function DocumentsWorkbench({
                     onClick={() => setSelectedFolder(f.id)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2 font-semibold ${
                       selectedFolder === f.id
-                        ? "bg-[#714B67]/10 text-[#714B67]"
+                        ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200/80 dark:bg-brand-950/50 dark:text-brand-300"
                         : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
                     }`}
                   >
                     <span className="inline-flex items-center gap-2 truncate">
-                      <FolderOpen className="h-4 w-4 shrink-0 text-[#00A09D]" />
+                      <FolderOpen className="h-4 w-4 shrink-0 text-brand-600" />
                       <span className="truncate">{f.name_ar}</span>
                     </span>
                     <span className="font-mono text-[11px]">{count}</span>
@@ -347,7 +347,7 @@ export function DocumentsWorkbench({
                       ) : null}
                       <Link
                         href="/esign"
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#00A09D]/10 px-2.5 py-1.5 text-[11px] font-bold text-[#00A09D] hover:bg-[#00A09D]/20"
+                        className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-[11px] font-bold text-brand-700 hover:bg-brand-100 dark:bg-brand-950/50 dark:text-brand-300"
                       >
                         <Stamp className="h-3.5 w-3.5" />
                         <span>إرسال للتوقيع</span>
@@ -385,7 +385,7 @@ export function DocumentsWorkbench({
               attachments.map((att) => (
                 <div key={att.id} className="flex items-center justify-between gap-4 p-4 text-xs">
                   <div className="flex items-center gap-3">
-                    <Paperclip className="h-4 w-4 text-[#00A09D]" />
+                    <Paperclip className="h-4 w-4 text-brand-600" />
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">{att.file_name}</p>
                       <p className="text-[11px] text-slate-500">
@@ -399,7 +399,7 @@ export function DocumentsWorkbench({
                         ? `/sales/${att.entity_id}`
                         : `/purchases/${att.entity_id}`
                     }
-                    className="font-bold text-[#714B67] hover:underline"
+                    className="font-bold text-brand-700 hover:underline dark:text-brand-300"
                   >
                     فتح المستند المرتبط ←
                   </Link>
@@ -514,7 +514,7 @@ export function DocumentsWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#00A09D] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white"
                 >
                   حفظ المستند
                 </button>
@@ -576,7 +576,7 @@ export function DocumentsWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#714B67] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-700 px-4 py-2 font-bold text-white"
                 >
                   حفظ المجلد
                 </button>

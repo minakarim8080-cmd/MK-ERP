@@ -210,7 +210,7 @@ export function MaintenanceWorkbench({
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500">طلبات الصيانة المفتوحة</p>
-          <p className="mt-1 font-mono text-xl font-extrabold text-[#714B67]">
+          <p className="mt-1 font-mono text-xl font-extrabold text-brand-700 dark:text-brand-300">
             {kpis.openReqs}
           </p>
         </Card>
@@ -228,7 +228,7 @@ export function MaintenanceWorkbench({
             type="button"
             onClick={() => setTab("requests")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold ${
-              tab === "requests" ? "bg-[#714B67] text-white" : "text-slate-600"
+              tab === "requests" ? "bg-brand-600 text-white" : "text-slate-600"
             }`}
           >
             طلبات الصيانة ({requests.length})
@@ -237,7 +237,7 @@ export function MaintenanceWorkbench({
             type="button"
             onClick={() => setTab("equipment")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold ${
-              tab === "equipment" ? "bg-[#714B67] text-white" : "text-slate-600"
+              tab === "equipment" ? "bg-brand-600 text-white" : "text-slate-600"
             }`}
           >
             سجل المعدات ({equipment.length})
@@ -261,7 +261,7 @@ export function MaintenanceWorkbench({
                 setReqEqId(equipment[0]?.id ?? "");
                 setShowReqModal(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#00A09D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-700 disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               <span>أمر صيانة جديد</span>
@@ -529,7 +529,7 @@ export function MaintenanceWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#714B67] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-700 px-4 py-2 font-bold text-white"
                 >
                   حفظ المعدة
                 </button>
@@ -636,7 +636,7 @@ export function MaintenanceWorkbench({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-[#00A09D] px-4 py-2 font-bold text-white"
+                  className="rounded-xl bg-brand-600 px-4 py-2 font-bold text-white"
                 >
                   إنشاء الأمر
                 </button>

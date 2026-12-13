@@ -174,11 +174,11 @@ export function Sidebar() {
     const collapsed = !isMobile && isSidebarCollapsed;
 
     return (
-      <div className="flex h-full flex-col bg-white text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+      <div className="flex h-full flex-col bg-transparent text-slate-700 dark:text-slate-200">
         {/* Brand */}
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-slate-200/80 px-4 dark:border-slate-800",
+            "flex h-16 shrink-0 items-center border-b border-slate-100 px-4 dark:border-slate-800",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
@@ -190,9 +190,14 @@ export function Sidebar() {
             <BrandLogo size="md" />
             {!collapsed ? (
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold tracking-wide text-slate-900 dark:text-white">
-                  MK ERP
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-sm font-extrabold tracking-wide text-slate-900 dark:text-white">
+                    MK ERP
+                  </p>
+                  <span className="rounded-md bg-brand-50 px-1.5 py-0.5 font-mono text-[9px] font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+                    BENTO
+                  </span>
+                </div>
                 <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
                   {t.brandSubtitle}
                 </p>
@@ -251,7 +256,7 @@ export function Sidebar() {
                       className={cn(
                         "flex-1 truncate rounded-lg px-2 py-1.5 text-xs transition-colors",
                         pathname === href
-                          ? "bg-white font-bold text-[#714B67] shadow-xs dark:bg-slate-800 dark:text-teal-300"
+                          ? "bg-white font-bold text-brand-700 shadow-xs ring-1 ring-brand-200 dark:bg-slate-800 dark:text-brand-300"
                           : "text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
                       )}
                     >
@@ -342,14 +347,14 @@ export function Sidebar() {
                               "relative flex flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 text-xs font-medium transition-all",
                               collapsed ? "justify-center px-2 py-2" : "justify-between",
                               isActive
-                                ? "bg-[#714B67]/[0.08] font-bold text-[#714B67] ring-1 ring-[#714B67]/20 dark:bg-teal-950/50 dark:text-teal-300 dark:ring-teal-500/30"
-                                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
+                                ? "bg-gradient-to-l from-brand-600/12 to-emerald-500/8 font-bold text-brand-700 ring-1 ring-brand-500/25 shadow-xs dark:from-brand-500/20 dark:to-emerald-500/10 dark:text-brand-200 dark:ring-brand-400/30"
+                                : "text-slate-600 hover:bg-slate-100/75 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
                             )}
                           >
                             {isActive && !collapsed ? (
                               <span
                                 aria-hidden="true"
-                                className="absolute start-0 top-1.5 bottom-1.5 w-1 rounded-full bg-[#714B67] dark:bg-teal-400"
+                                className="absolute start-0 top-1.5 bottom-1.5 w-1 rounded-full bg-brand-600 dark:bg-brand-400"
                               />
                             ) : null}
                             <span className="flex min-w-0 items-center gap-2.5">
@@ -358,7 +363,7 @@ export function Sidebar() {
                                 size="xs"
                                 tile
                                 className={cn(
-                                  isActive && "ring-[#714B67]/40 dark:ring-teal-400/50"
+                                  isActive && "ring-brand-300 dark:ring-brand-500/50"
                                 )}
                               />
                               {!collapsed ? (
@@ -465,11 +470,13 @@ export function Sidebar() {
     <>
       <aside
         className={cn(
-          "no-print hidden shrink-0 border-e border-slate-200/90 transition-[width] duration-200 dark:border-slate-800 lg:block",
-          isSidebarCollapsed ? "w-[78px]" : "w-[280px]"
+          "no-print hidden shrink-0 py-3 ps-3 transition-[width] duration-200 lg:block",
+          isSidebarCollapsed ? "w-[92px]" : "w-[288px]"
         )}
       >
-        <div className="sticky top-0 h-screen">{renderSidebarContent(false)}</div>
+        <div className="sticky top-3 h-[calc(100vh-24px)] overflow-hidden rounded-[26px] border border-white/95 bg-white/88 backdrop-blur-2xl ring-1 ring-slate-200/80 shadow-island dark:border-slate-800 dark:bg-slate-900/88 dark:ring-slate-800">
+          {renderSidebarContent(false)}
+        </div>
       </aside>
 
       {isMobileMenuOpen ? (
@@ -484,7 +491,7 @@ export function Sidebar() {
             onClick={closeMobileMenu}
             aria-hidden="true"
           />
-          <div className="relative z-10 h-full w-[288px] max-w-[85vw] shadow-2xl">
+          <div className="relative z-10 h-full w-[288px] max-w-[85vw] bg-white shadow-2xl dark:bg-slate-900">
             {renderSidebarContent(true)}
           </div>
         </div>

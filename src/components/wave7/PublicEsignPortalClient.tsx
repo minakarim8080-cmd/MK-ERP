@@ -114,13 +114,13 @@ export function PublicEsignPortalClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9] px-4 py-8 text-slate-900">
+    <div className="min-h-screen bg-[#EEF2F9] px-4 py-8 text-slate-900">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-4">
             <ErpAppIcon app="esign" size="md" tile />
             <div>
-              <p className="font-mono text-xs font-bold text-[#00A09D]">
+              <p className="font-mono text-xs font-bold text-brand-600">
                 {envelope.request_number} • {envelope.tenant_name}
               </p>
               <h1 className="mt-1 text-xl font-extrabold text-slate-900">
@@ -203,7 +203,7 @@ export function PublicEsignPortalClient({
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                <PenTool className="h-4 w-4 text-[#714B67]" />
+                <PenTool className="h-4 w-4 text-brand-600" />
                 <span>لوحة التوقيع الإلكتروني</span>
               </h3>
               <button
@@ -252,7 +252,7 @@ export function PublicEsignPortalClient({
                 type="text"
                 value={typedName}
                 onChange={(e) => setTypedName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold focus:border-[#00A09D] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold focus:border-brand-500 focus:outline-none"
               />
             </div>
 
@@ -315,7 +315,7 @@ export function PublicEsignPortalClient({
                   type="button"
                   disabled={isPending}
                   onClick={handleSign}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00A09D] px-6 py-3 text-sm font-extrabold text-white shadow-md hover:brightness-110 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-extrabold text-white shadow-md hover:bg-brand-700 disabled:opacity-50"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   <span>{isPending ? "جاري التوثيق..." : "اعتماد وتوقيع المستند"}</span>

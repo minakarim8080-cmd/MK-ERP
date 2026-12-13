@@ -1,15 +1,14 @@
 import Link from "next/link";
 import {
   AlertTriangle,
-  Boxes,
   Crown,
   Database,
   FileClock,
-  Landmark,
+  FilePlus,
+  MonitorSmartphone,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
-  Truck,
-  Users,
 } from "lucide-react";
 import { BranchPerformance } from "@/components/dashboard/BranchPerformance";
 import { HomeAppsWorkspace } from "@/components/dashboard/HomeAppsWorkspace";
@@ -170,7 +169,7 @@ export function DashboardView({
     },
   ];
 
-  // Financial intelligence math + pure SVG donut segments
+  // Live financial telemetry & SVG curves
   const cashVal = Math.max(0, Number(kpis.cash_and_bank_balance || 0));
   const arVal = Math.max(0, Number(kpis.total_receivables || 0));
   const invVal = Math.max(0, Number(kpis.inventory_value || 0));
@@ -178,7 +177,6 @@ export function DashboardView({
 
   const rev = Math.max(0, Number(kpis.total_revenue || 0));
   const exp = Math.max(0, Number(kpis.total_expenses || 0));
-  const maxFlow = Math.max(rev, exp, 1);
   const netMarginPct = rev > 0 ? Math.round(((rev - exp) / rev) * 100) : 0;
 
   const liq = cashVal + arVal;
@@ -192,217 +190,205 @@ export function DashboardView({
   const arArc = totalCurrentAssets > 0 ? (arVal / totalCurrentAssets) * ringCirc : 0;
   const invArc = totalCurrentAssets > 0 ? (invVal / totalCurrentAssets) * ringCirc : 0;
 
+  // Deterministic normalized Y coordinates (18..96) for the FinTech Area Spline
+  const normScale = Math.max(rev, exp, cashVal, arVal, 1);
+  const yCash = Math.round(92 - (cashVal / normScale) * 58);
+  const yRev = Math.round(92 - (rev / normScale) * 66);
+  const yAr = Math.round(92 - (arVal / normScale) * 54);
+  const yExp = Math.round(95 - (exp / normScale) * 48);
+
+  const primarySpline = `M 16 ${Math.min(96, yCash + 18)} C 95 ${Math.min(96, yCash + 14)}, 145 ${yAr}, 225 ${yAr} C 305 ${yAr}, 345 ${yRev}, 420 ${yRev} C 460 ${yRev}, 485 ${yCash}, 504 ${yCash}`;
+  const secondarySpline = `M 16 98 C 110 92, 180 ${yExp + 6}, 260 ${yExp} C 340 ${yExp - 4}, 420 ${Math.min(98, yExp + 8)}, 504 ${yExp}`;
+
   return (
     <div className="space-y-6">
-      {/* Odoo-Style Floating White App Grid + Categorized Mega-Menu Workspace */}
-      <HomeAppsWorkspace
-        tenantName={tenant.name}
-        currencyCode={currency}
-        branchLabel={branchLabel}
-      />
+      {/* Row 1: Asymmetric FinTech Bento Command Center (8 + 4) */}
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* 8-Column North-Star FinTech Liquidity & Area Spline Hero Bento Card */}
+        <Card className="relative overflow-hidden p-6 xl:col-span-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -end-20 h-64 w-64 rounded-full bg-brand-500/10 blur-3xl dark:bg-brand-500/20"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 start-12 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-500/15"
+          />
 
-      {/* Flagship Financial KPI Cards */}
-      <section aria-label="المؤشرات المالية الفورية" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="relative overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-teal-500 to-cyan-500" />
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                السيولة بالخزائن والبنوك
-              </p>
-              <p className="mt-2 font-mono text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
-                {formatMoney(kpis.cash_and_bank_balance, currency)}
-              </p>
+          <div className="relative z-10 flex flex-col justify-between gap-5">
+            {/* Top Context + Quick Actions */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                  {tenant.name}
+                </h1>
+                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-700 ring-1 ring-brand-200/80 dark:bg-brand-950/60 dark:text-brand-300 dark:ring-brand-800">
+                  {currency}
+                </span>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  {branchLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  <span>LIVE LEDGER</span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/sales/new"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 via-brand-600 to-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-brand-600/25 transition-all hover:brightness-110"
+                >
+                  <FilePlus className="h-3.5 w-3.5" />
+                  <span>فاتورة مبيعات</span>
+                </Link>
+                <Link
+                  href="/pos"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <MonitorSmartphone className="h-3.5 w-3.5 text-brand-600" />
+                  <span>POS</span>
+                </Link>
+                <Link
+                  href="/ai"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>المساعد الذكي</span>
+                </Link>
+              </div>
             </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-md shadow-teal-500/20">
-              <Landmark className="h-5 w-5" />
-            </span>
+
+            {/* North-Star Metric + Net Profit Pill */}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  السيولة الفورية بالخزائن والبنوك (North-Star Cash Position)
+                </p>
+                <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums dark:text-white sm:text-4xl">
+                  {formatMoney(kpis.cash_and_bank_balance, currency)}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-2 dark:border-emerald-900 dark:bg-emerald-950/40">
+                <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <div>
+                  <p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    صافي الربح التشغيلي (هامش {netMarginPct}%)
+                  </p>
+                  <p className="font-mono text-sm font-extrabold text-emerald-800 tabular-nums dark:text-emerald-200">
+                    {formatMoney(kpis.net_profit, currency)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Smooth Dual-Curve SVG FinTech Area Chart */}
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-950/50">
+              <div className="mb-1.5 flex items-center justify-between px-1 text-[10px] font-semibold text-slate-400">
+                <span className="inline-flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-brand-700 dark:text-brand-300">
+                    <span className="h-2 w-2 rounded-full bg-brand-600" />
+                    مؤشر الإيرادات والسيولة
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    منحنى المصروفات
+                  </span>
+                </span>
+                <Link href="/reports" className="text-brand-600 hover:underline dark:text-brand-400">
+                  التقارير المالية الكاملة ←
+                </Link>
+              </div>
+
+              <svg viewBox="0 0 520 116" className="h-28 w-full overflow-visible">
+                <defs>
+                  <linearGradient id="mkSplineArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.24" />
+                    <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
+                  </linearGradient>
+                </defs>
+                {/* Dashed grid lines */}
+                <line x1="16" y1="26" x2="504" y2="26" stroke="currentColor" strokeOpacity="0.07" strokeDasharray="4 4" />
+                <line x1="16" y1="60" x2="504" y2="60" stroke="currentColor" strokeOpacity="0.07" strokeDasharray="4 4" />
+                <line x1="16" y1="94" x2="504" y2="94" stroke="currentColor" strokeOpacity="0.07" strokeDasharray="4 4" />
+
+                {/* Area fill under primary spline */}
+                <path
+                  d={`${primarySpline} L 504 112 L 16 112 Z`}
+                  fill="url(#mkSplineArea)"
+                />
+                {/* Secondary spline */}
+                <path
+                  d={secondarySpline}
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                {/* Primary Royal Cobalt spline */}
+                <path
+                  d={primarySpline}
+                  fill="none"
+                  stroke="#2563EB"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                {/* Glowing endpoint node */}
+                <circle cx="504" cy={yCash} r="6" fill="#2563EB" fillOpacity="0.22" />
+                <circle cx="504" cy={yCash} r="3.5" fill="#2563EB" stroke="white" strokeWidth="1.5" />
+              </svg>
+            </div>
+
+            {/* Bottom 3-Column Bento Sub-Metrics */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-100 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                <p className="text-[11px] font-medium text-slate-500">إيرادات الفترة</p>
+                <p className="mt-1 font-mono text-base font-extrabold text-slate-900 tabular-nums dark:text-white">
+                  {formatMoney(rev, currency)}
+                </p>
+                <p className="mt-0.5 text-[10px] text-slate-400">
+                  مصروفات: {formatMoney(exp, currency)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-100 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                <p className="text-[11px] font-medium text-slate-500">ذمم العملاء (AR)</p>
+                <p className="mt-1 font-mono text-base font-extrabold text-brand-700 tabular-nums dark:text-brand-300">
+                  {formatMoney(arVal, currency)}
+                </p>
+                <p className="mt-0.5 text-[10px] text-slate-400">
+                  موردون (AP): {formatMoney(pay, currency)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-100 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                <p className="text-[11px] font-medium text-slate-500">قيمة المخزون (IAS 2)</p>
+                <p className="mt-1 font-mono text-base font-extrabold text-amber-700 tabular-nums dark:text-amber-300">
+                  {formatMoney(invVal, currency)}
+                </p>
+                <p className="mt-0.5 text-[10px] text-slate-400">
+                  متوسط مرجح + FIFO
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="mt-3 text-[11px] text-slate-400">رصيد فعلي من الأستاذ العام</p>
         </Card>
 
-        <Card className="relative overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-emerald-500 to-green-500" />
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                صافي الربح التشغيلي
-              </p>
-              <p className="mt-2 font-mono text-xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
-                {formatMoney(kpis.net_profit, currency)}
-              </p>
-            </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-md shadow-emerald-500/20">
-              <TrendingUp className="h-5 w-5" />
-            </span>
-          </div>
-          <p className="mt-3 text-[11px] text-slate-400">
-            إيراد {formatMoney(kpis.total_revenue, currency)} • مصروف{" "}
-            {formatMoney(kpis.total_expenses, currency)}
-          </p>
-        </Card>
-
-        <Card className="relative overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-indigo-500 to-violet-500" />
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                ذمم العملاء / الموردين
-              </p>
-              <p className="mt-2 font-mono text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
-                {formatMoney(kpis.total_receivables, currency)}
-              </p>
-            </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20">
-              <Users className="h-5 w-5" />
-            </span>
-          </div>
-          <p className="mt-3 flex items-center gap-1 text-[11px] text-slate-400">
-            <Truck className="h-3 w-3" />
-            <span>موردون: {formatMoney(kpis.total_payables, currency)}</span>
-          </p>
-        </Card>
-
-        <Card className="relative overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-amber-500 to-orange-500" />
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                قيمة المخزون (IAS 2 WAC)
-              </p>
-              <p className="mt-2 font-mono text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
-                {formatMoney(kpis.inventory_value, currency)}
-              </p>
-            </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20">
-              <Boxes className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1">
-              <AlertTriangle className="h-3 w-3 text-rose-500" />
-              نواقص: {kpis.low_stock_count}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <FileClock className="h-3 w-3 text-amber-500" />
-              مسودات: {kpis.pending_drafts_count}
-            </span>
-          </div>
-        </Card>
-      </section>
-
-      {/* Financial Intelligence Charts + Pure SVG Asset Composition Ring */}
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <Card className="p-5 xl:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                تحليل التدفق التشغيلي وتغطية الالتزامات
+        {/* 4-Column Asset Composition Donut & Operational Alerts Bento Card */}
+        <Card className="flex flex-col justify-between p-6 xl:col-span-4">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                هيكل الأصول والالتزامات
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                مقارنة مباشرة بين الإيرادات والمصروفات والمركز النقدي
-              </p>
+              <Badge variant="brand">تغطية {coverageRatio}x</Badge>
             </div>
-            <Link
-              href="/reports"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
-            >
-              التقارير المالية الكاملة ←
-            </Link>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span>الإيرادات مقابل المصروفات</span>
-                <Badge variant={netMarginPct >= 0 ? "emerald" : "rose"}>
-                  هامش {netMarginPct}%
-                </Badge>
-              </div>
-              <div className="space-y-2.5">
-                <div>
-                  <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                    <span>إيرادات الفترة</span>
-                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                      {formatMoney(rev, currency)}
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-teal-500"
-                      style={{ width: `${Math.min(100, Math.round((rev / maxFlow) * 100))}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                    <span>مصروفات الفترة</span>
-                    <span className="font-mono font-bold text-rose-700 dark:text-rose-400">
-                      {formatMoney(exp, currency)}
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-l from-rose-500 to-orange-500"
-                      style={{ width: `${Math.min(100, Math.round((exp / maxFlow) * 100))}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span>السيولة مقابل الموردين</span>
-                <Badge variant="brand">تغطية {coverageRatio}x</Badge>
-              </div>
-              <div className="space-y-2.5">
-                <div>
-                  <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                    <span>النقدية + ذمم العملاء</span>
-                    <span className="font-mono font-bold text-indigo-700 dark:text-indigo-400">
-                      {formatMoney(liq, currency)}
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-l from-indigo-500 to-sky-500"
-                      style={{ width: `${Math.min(100, Math.round((liq / maxPos) * 100))}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                    <span>مستحقات الموردين</span>
-                    <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
-                      {formatMoney(pay, currency)}
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-l from-amber-500 to-yellow-500"
-                      style={{ width: `${Math.min(100, Math.round((pay / maxPos) * 100))}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Pure SVG Asset Composition Ring */}
-        <Card className="p-5 xl:col-span-5">
-          <div className="mb-4">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              هيكل الأصول المتداولة والسيولة
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              توزيع النقدية، ذمم العملاء، والمخزون من الأستاذ العام
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              توزيع الأصول المتداولة وموقف الموردين
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-around gap-5">
-            <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
+          <div className="my-5 flex items-center justify-center">
+            <div className="relative flex h-36 w-36 items-center justify-center">
               <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
                 <circle
                   cx="60"
@@ -420,7 +406,7 @@ export function DashboardView({
                       cy="60"
                       r={ringRadius}
                       fill="none"
-                      stroke="#14b8a6"
+                      stroke="#2563EB"
                       strokeWidth="12"
                       strokeDasharray={`${cashArc} ${ringCirc}`}
                       strokeDashoffset={0}
@@ -431,7 +417,7 @@ export function DashboardView({
                       cy="60"
                       r={ringRadius}
                       fill="none"
-                      stroke="#6366f1"
+                      stroke="#10B981"
                       strokeWidth="12"
                       strokeDasharray={`${arArc} ${ringCirc}`}
                       strokeDashoffset={-cashArc}
@@ -441,7 +427,7 @@ export function DashboardView({
                       cy="60"
                       r={ringRadius}
                       fill="none"
-                      stroke="#f59e0b"
+                      stroke="#F59E0B"
                       strokeWidth="12"
                       strokeDasharray={`${invArc} ${ringCirc}`}
                       strokeDashoffset={-(cashArc + arArc)}
@@ -450,7 +436,7 @@ export function DashboardView({
                 ) : null}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[10px] font-medium text-slate-400">الإجمالي</span>
+                <span className="text-[10px] font-medium text-slate-400">إجمالي الأصول</span>
                 <span className="font-mono text-xs font-extrabold text-slate-900 dark:text-slate-100">
                   {totalCurrentAssets > 0
                     ? formatMoney(totalCurrentAssets, currency)
@@ -458,40 +444,86 @@ export function DashboardView({
                 </span>
               </div>
             </div>
+          </div>
 
-            <div className="min-w-[180px] flex-1 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-teal-500" />
-                  <span>النقدية والبنوك</span>
-                </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                  {formatMoney(cashVal, currency)}
+          <div className="space-y-2.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />
+                <span>النقدية والبنوك</span>
+              </span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">
+                {formatMoney(cashVal, currency)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span>ذمم العملاء</span>
+              </span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">
+                {formatMoney(arVal, currency)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                <span>المخزون السلعي</span>
+              </span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">
+                {formatMoney(invVal, currency)}
+              </span>
+            </div>
+
+            <div className="mt-2 rounded-xl bg-slate-50/90 p-2.5 dark:bg-slate-800/50">
+              <div className="mb-1 flex justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                <span>ملاءة تغطية الموردين</span>
+                <span className="font-mono text-brand-700 dark:text-brand-300">
+                  {Math.min(100, Math.round((liq / maxPos) * 100))}%
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
-                  <span>ذمم العملاء</span>
-                </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                  {formatMoney(arVal, currency)}
-                </span>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-brand-600 to-emerald-500"
+                  style={{ width: `${Math.min(100, Math.round((liq / maxPos) * 100))}%` }}
+                />
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                  <span>المخزون السلعي</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+              <Link
+                href="/inventory"
+                className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-2.5 py-2 hover:border-rose-200 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                  <AlertTriangle className="h-3.5 w-3.5 text-rose-500" />
+                  <span>نواقص</span>
                 </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                  {formatMoney(invVal, currency)}
+                <span className="font-mono font-bold text-rose-600">
+                  {kpis.low_stock_count}
                 </span>
-              </div>
+              </Link>
+              <Link
+                href="/approvals"
+                className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-2.5 py-2 hover:border-amber-200 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                  <FileClock className="h-3.5 w-3.5 text-amber-500" />
+                  <span>مسودات</span>
+                </span>
+                <span className="font-mono font-bold text-amber-600">
+                  {kpis.pending_drafts_count}
+                </span>
+              </Link>
             </div>
           </div>
         </Card>
       </section>
 
+      {/* Row 2: MK Signature Tactile Bento Apps Hub */}
+      <HomeAppsWorkspace tenantName={tenant.name} />
+
+      {/* Row 3: Foundation Stats + Recent Transactions & Branch Performance */}
       <KpiGrid stats={stats} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
