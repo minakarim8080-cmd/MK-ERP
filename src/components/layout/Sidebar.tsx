@@ -4,148 +4,112 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Activity,
-  ArrowLeftRight,
-  Banknote,
-  BarChart3,
-  BookOpen,
-  Boxes,
-  Briefcase,
-  Building2,
-  Calculator,
-  CalendarCheck,
-  CalendarRange,
-  ChartNoAxesCombined,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ClipboardCheck,
   Clock,
-  Coins,
-  CreditCard,
   Crown,
-  Factory,
-  FileCheck,
-  FilePlus,
-  FileSearch,
-  FileSpreadsheet,
-  FolderKanban,
-  FolderTree,
-  GitBranch,
-  Handshake,
-  Headphones,
-  HelpCircle,
-  KeyRound,
-  Landmark,
-  LayoutDashboard,
-  MonitorSmartphone,
-  Package,
-  PieChart,
   Pin,
-  Plug,
-  Receipt,
-  ReceiptText,
-  Scale,
-  Settings,
-  ShieldCheck,
-  ShoppingBag,
-  ShoppingCart,
-  SlidersHorizontal,
-  Sparkles,
-  Stamp,
   Star,
-  Truck,
-  UserCheck,
-  UserCog,
-  UserRound,
-  Users,
-  Wallet,
-  Warehouse,
-  Webhook,
   X,
-  Zap,
-  type LucideIcon,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ErpAppIcon, type ErpAppKey } from "@/components/ui/ErpAppIcon";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { useSidebar } from "@/hooks/useSidebar";
 import { useTenant } from "@/hooks/useTenant";
 import { getRouteLabel, SHELL_STRINGS } from "@/lib/i18n/dictionary";
 import { TENANT_NAV_SECTIONS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import type { NavIconName } from "@/types";
+import type { NavItem } from "@/types";
 
-const ICON_MAP: Record<NavIconName, LucideIcon> = {
-  LayoutDashboard,
-  Calculator,
-  BookOpen,
-  ShoppingCart,
-  ShoppingBag,
-  Truck,
-  Warehouse,
-  Boxes,
-  Users,
-  Wallet,
-  Landmark,
-  PieChart,
-  ShieldCheck,
-  ChartNoAxesCombined,
-  BarChart3,
-  FileSearch,
-  Building2,
-  GitBranch,
-  UserRound,
-  UserCog,
-  KeyRound,
-  Settings,
-  Crown,
-  CreditCard,
-  Activity,
-  FolderTree,
-  FileSpreadsheet,
-  Scale,
-  CalendarRange,
-  ReceiptText,
-  ScaleIcon: Scale,
-  MonitorSmartphone,
-  Receipt,
-  Briefcase,
-  Handshake,
-  Sparkles,
-  SlidersHorizontal,
-  HelpCircle,
-  ArrowLeftRight,
-  Banknote,
-  CalendarCheck,
-  ClipboardCheck,
-  Coins,
-  Factory,
-  FileCheck,
-  FilePlus,
-  FolderKanban,
-  Headphones,
-  Package,
-  Plug,
-  Stamp,
-  UserCheck,
-  Webhook,
-  Zap,
+const ITEM_APP_ICON_MAP: Record<string, ErpAppKey> = {
+  dashboard: "settings",
+  "ai-center": "ai",
+  "crm-workbench": "crm",
+  subscriptions: "subscriptions",
+  "accounting-dashboard": "accounting",
+  "accounting-accounts": "accounting",
+  "accounting-journals": "accounting",
+  "accounting-gl": "accounting",
+  "accounting-tb": "reports",
+  "accounting-fiscal": "accounting",
+  "accounting-currencies": "treasury",
+  "accounting-fixed-assets": "assets",
+  "accounting-budgets": "reports",
+  "cost-centers": "accounting",
+  "treasury-overview": "treasury",
+  "treasury-accounts": "treasury",
+  "treasury-vouchers": "treasury",
+  "treasury-reconciliation": "treasury",
+  "parties-hub": "crm",
+  "parties-customers": "crm",
+  "parties-suppliers": "purchases",
+  "parties-aging": "reports",
+  "pos-cashier": "pos",
+  "sales-orders": "invoicing",
+  "sales-register": "invoicing",
+  "sales-new": "invoicing",
+  "purchases-orders": "purchases",
+  "purchases-register": "purchases",
+  "purchases-new": "purchases",
+  "inventory-valuation": "inventory",
+  "inventory-items": "inventory",
+  "inventory-warehouses": "inventory",
+  "inventory-stocktaking": "inventory",
+  "inventory-transfers": "inventory",
+  manufacturing: "manufacturing",
+  maintenance: "maintenance",
+  quality: "quality",
+  expenses: "expenses",
+  hr: "hr",
+  "hr-attendance": "timesheets",
+  "hr-payroll": "payroll",
+  reports: "reports",
+  projects: "projects",
+  support: "support",
+  marketing: "marketing",
+  documents: "documents",
+  knowledge: "knowledge",
+  esign: "esign",
+  approvals: "projects",
+  automations: "automations",
+  "settings-company": "settings",
+  "settings-billing": "subscriptions",
+  "settings-tax-eta": "invoicing",
+  "settings-integrations": "settings",
+  "settings-branches": "assets",
+  "settings-modules": "settings",
+  "settings-users": "hr",
+  "settings-roles": "settings",
+  "audit-log": "reports",
 };
 
-const SECTION_ICON_STYLES: Record<string, string> = {
-  overview: "bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/20",
-  crm: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/20",
-  accounting: "bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/20",
-  treasury: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20",
-  parties: "bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/20",
-  commercial: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/20",
-  inventory: "bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/20",
-  "expenses-hr": "bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/20",
-  "reports-center": "bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/20",
-  services: "bg-fuchsia-500/15 text-fuchsia-300 ring-1 ring-fuchsia-400/20",
-  "tenant-admin": "bg-slate-400/15 text-slate-300 ring-1 ring-slate-400/20",
-  operations: "bg-lime-500/15 text-lime-300 ring-1 ring-lime-400/20",
-};
+function resolveItemAppIcon(item: NavItem, sectionId: string): ErpAppKey {
+  if (ITEM_APP_ICON_MAP[item.id]) return ITEM_APP_ICON_MAP[item.id];
+  switch (sectionId) {
+    case "crm":
+      return "crm";
+    case "accounting":
+      return "accounting";
+    case "treasury":
+      return "treasury";
+    case "commercial":
+      return "invoicing";
+    case "inventory":
+      return "inventory";
+    case "expenses-hr":
+      return "hr";
+    case "services":
+      return "projects";
+    case "productivity":
+      return "documents";
+    case "marketing":
+      return "marketing";
+    default:
+      return "settings";
+  }
+}
 
 function isItemActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -194,7 +158,6 @@ export function Sidebar() {
     return initial;
   });
 
-  // Automatically expand whichever section owns the currently active route
   useEffect(() => {
     for (const section of TENANT_NAV_SECTIONS) {
       if (section.items.some((item) => isItemActivePath(pathname, item.href))) {
@@ -211,11 +174,11 @@ export function Sidebar() {
     const collapsed = !isMobile && isSidebarCollapsed;
 
     return (
-      <div className="flex h-full flex-col bg-gradient-to-b from-[#090f1d] via-[#0b1324] to-[#080d1a] text-slate-200">
+      <div className="flex h-full flex-col bg-white text-slate-700 dark:bg-slate-900 dark:text-slate-200">
         {/* Brand */}
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-slate-800/80 px-4",
+            "flex h-16 shrink-0 items-center border-b border-slate-200/80 px-4 dark:border-slate-800",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
@@ -227,10 +190,10 @@ export function Sidebar() {
             <BrandLogo size="md" />
             {!collapsed ? (
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold tracking-wide text-white">
+                <p className="truncate text-sm font-extrabold tracking-wide text-slate-900 dark:text-white">
                   MK ERP
                 </p>
-                <p className="truncate text-[10px] text-slate-400">
+                <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
                   {t.brandSubtitle}
                 </p>
               </div>
@@ -242,7 +205,7 @@ export function Sidebar() {
               type="button"
               onClick={closeMobileMenu}
               aria-label="إغلاق القائمة الجانبية"
-              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -251,17 +214,17 @@ export function Sidebar() {
 
         {/* Active Tenant Badge */}
         {!collapsed && activeTenant ? (
-          <div className="mx-3 mt-3 rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2.5 shadow-inner">
+          <div className="mx-3 mt-3 rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-medium text-slate-400">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 {t.activeCompany}
               </p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-semibold text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Live
               </span>
             </div>
-            <p className="mt-1 truncate text-xs font-bold text-white">
+            <p className="mt-1 truncate text-xs font-bold text-slate-900 dark:text-white">
               {activeTenant.name}
             </p>
           </div>
@@ -270,13 +233,13 @@ export function Sidebar() {
         {/* Navigation */}
         <nav
           aria-label="أقسام النظام"
-          className="flex-1 space-y-3 overflow-y-auto px-3 py-4"
+          className="flex-1 space-y-2.5 overflow-y-auto px-3 py-4"
         >
           {/* Pinned Favorites */}
           {!collapsed && pinnedPaths.length > 0 ? (
-            <div className="rounded-xl border border-amber-500/15 bg-amber-500/[0.04] p-2">
-              <p className="mb-1.5 flex items-center gap-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300/90">
-                <Star className="h-3 w-3 fill-amber-300/60" aria-hidden="true" />
+            <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-2 dark:border-amber-900/40 dark:bg-amber-950/20">
+              <p className="mb-1.5 flex items-center gap-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
                 <span>{t.favorites}</span>
               </p>
               <ul className="space-y-0.5">
@@ -288,8 +251,8 @@ export function Sidebar() {
                       className={cn(
                         "flex-1 truncate rounded-lg px-2 py-1.5 text-xs transition-colors",
                         pathname === href
-                          ? "bg-brand-600/25 font-semibold text-teal-200"
-                          : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
+                          ? "bg-white font-bold text-[#714B67] shadow-xs dark:bg-slate-800 dark:text-teal-300"
+                          : "text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
                       )}
                     >
                       {getRouteLabel(href, locale)}
@@ -298,7 +261,7 @@ export function Sidebar() {
                       type="button"
                       onClick={() => togglePinPath(href)}
                       aria-label="إزالة من المفضلة"
-                      className="rounded p-1 text-amber-400 opacity-0 transition-opacity hover:bg-slate-800 group-hover:opacity-100"
+                      className="rounded p-1 text-amber-500 opacity-0 transition-opacity hover:bg-amber-100 group-hover:opacity-100 dark:hover:bg-slate-800"
                     >
                       <Pin className="h-3 w-3" />
                     </button>
@@ -323,9 +286,6 @@ export function Sidebar() {
             if (visibleItems.length === 0) return null;
 
             const isGroupOpen = collapsed || openGroups[section.id] === true;
-            const iconBoxTone =
-              SECTION_ICON_STYLES[section.id] ??
-              "bg-slate-700/40 text-slate-300 ring-1 ring-white/10";
 
             return (
               <div key={section.id}>
@@ -333,7 +293,7 @@ export function Sidebar() {
                   <button
                     type="button"
                     onClick={() => toggleGroup(section.id)}
-                    className="mb-1 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-bold tracking-wide text-slate-400 transition-colors hover:bg-slate-800/40 hover:text-slate-200"
+                    className="mb-1 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-bold tracking-wide text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-700 dark:hover:bg-slate-800/50 dark:hover:text-slate-200"
                   >
                     <span className="truncate">
                       {locale === "ar"
@@ -342,7 +302,7 @@ export function Sidebar() {
                     </span>
                     <span className="flex items-center gap-1.5">
                       {!isGroupOpen ? (
-                        <span className="rounded-full bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-slate-400">
+                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                           {visibleItems.length}
                         </span>
                       ) : null}
@@ -355,13 +315,13 @@ export function Sidebar() {
                     </span>
                   </button>
                 ) : (
-                  <div className="mx-auto my-2 h-px w-7 bg-slate-800" />
+                  <div className="mx-auto my-2 h-px w-7 bg-slate-200 dark:bg-slate-800" />
                 )}
 
                 {isGroupOpen ? (
                   <ul className="space-y-1">
                     {visibleItems.map((item) => {
-                      const Icon = ICON_MAP[item.icon];
+                      const appIconKey = resolveItemAppIcon(item, section.id);
                       const itemLabel =
                         locale === "ar"
                           ? item.label
@@ -382,27 +342,25 @@ export function Sidebar() {
                               "relative flex flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 text-xs font-medium transition-all",
                               collapsed ? "justify-center px-2 py-2" : "justify-between",
                               isActive
-                                ? "bg-gradient-to-l from-brand-600/25 via-brand-700/20 to-indigo-600/15 font-semibold text-white ring-1 ring-brand-500/35 shadow-sm"
-                                : "text-slate-300 hover:bg-slate-800/60 hover:text-white"
+                                ? "bg-[#714B67]/[0.08] font-bold text-[#714B67] ring-1 ring-[#714B67]/20 dark:bg-teal-950/50 dark:text-teal-300 dark:ring-teal-500/30"
+                                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
                             )}
                           >
                             {isActive && !collapsed ? (
                               <span
                                 aria-hidden="true"
-                                className="absolute start-0 top-1.5 bottom-1.5 w-1 rounded-full bg-brand-400"
+                                className="absolute start-0 top-1.5 bottom-1.5 w-1 rounded-full bg-[#714B67] dark:bg-teal-400"
                               />
                             ) : null}
                             <span className="flex min-w-0 items-center gap-2.5">
-                              <span
+                              <ErpAppIcon
+                                app={appIconKey}
+                                size="xs"
+                                tile
                                 className={cn(
-                                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105",
-                                  isActive
-                                    ? "bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-sm"
-                                    : iconBoxTone
+                                  isActive && "ring-[#714B67]/40 dark:ring-teal-400/50"
                                 )}
-                              >
-                                <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
-                              </span>
+                              />
                               {!collapsed ? (
                                 <span className="truncate">{itemLabel}</span>
                               ) : null}
@@ -415,10 +373,10 @@ export function Sidebar() {
                               onClick={() => togglePinPath(item.href)}
                               title={pinned ? "إزالة التثبيت" : "تثبيت في المفضلة"}
                               className={cn(
-                                "rounded-md p-1 transition-opacity hover:bg-slate-800",
+                                "rounded-md p-1 transition-opacity hover:bg-slate-100 dark:hover:bg-slate-800",
                                 pinned
-                                  ? "text-amber-400 opacity-85"
-                                  : "text-slate-500 opacity-0 group-hover:opacity-100"
+                                  ? "text-amber-500 opacity-90"
+                                  : "text-slate-400 opacity-0 group-hover:opacity-100"
                               )}
                             >
                               <Pin className="h-3 w-3" />
@@ -435,7 +393,7 @@ export function Sidebar() {
 
           {/* Recently Visited */}
           {!collapsed && recentPaths.length > 1 ? (
-            <div className="border-t border-slate-800/80 pt-3">
+            <div className="border-t border-slate-200/80 pt-3 dark:border-slate-800">
               <p className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[10px] font-semibold text-slate-400">
                 <Clock className="h-3 w-3" aria-hidden="true" />
                 <span>{t.recent}</span>
@@ -446,7 +404,7 @@ export function Sidebar() {
                     <Link
                       href={href}
                       onClick={closeMobileMenu}
-                      className="block truncate rounded-lg px-2.5 py-1 text-[11px] text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                      className="block truncate rounded-lg px-2.5 py-1 text-[11px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                     >
                       {getRouteLabel(href, locale)}
                     </Link>
@@ -458,14 +416,14 @@ export function Sidebar() {
         </nav>
 
         {/* Footer Controls */}
-        <div className="shrink-0 space-y-2 border-t border-slate-800/80 p-3">
+        <div className="shrink-0 space-y-2 border-t border-slate-200/80 p-3 dark:border-slate-800">
           {isPlatformAdmin ? (
             <Link
               href="/platform"
               onClick={closeMobileMenu}
               title={collapsed ? t.platformAdmin : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-xl border border-indigo-500/35 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-200 transition-colors hover:bg-indigo-500/25 hover:text-white",
+                "flex items-center gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200",
                 collapsed && "justify-center px-2"
               )}
             >
@@ -480,7 +438,7 @@ export function Sidebar() {
               onClick={toggleSidebarCollapsed}
               aria-label={t.collapseSidebar}
               className={cn(
-                "flex w-full items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white",
+                "flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300",
                 collapsed ? "justify-center px-2" : "justify-between"
               )}
             >
@@ -507,8 +465,8 @@ export function Sidebar() {
     <>
       <aside
         className={cn(
-          "no-print hidden shrink-0 border-e border-slate-800 transition-[width] duration-200 lg:block",
-          isSidebarCollapsed ? "w-[78px]" : "w-[284px]"
+          "no-print hidden shrink-0 border-e border-slate-200/90 transition-[width] duration-200 dark:border-slate-800 lg:block",
+          isSidebarCollapsed ? "w-[78px]" : "w-[280px]"
         )}
       >
         <div className="sticky top-0 h-screen">{renderSidebarContent(false)}</div>

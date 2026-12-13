@@ -1,43 +1,27 @@
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowUpLeft,
-  Banknote,
   Boxes,
-  Building2,
-  Calculator,
-  ChartNoAxesCombined,
   Crown,
   Database,
-  Factory,
   FileClock,
-  FilePlus,
-  FolderKanban,
-  Headphones,
   Landmark,
-  MonitorSmartphone,
-  Plug,
   ShieldCheck,
-  ShoppingBag,
-  Sparkles,
   TrendingUp,
   Truck,
   Users,
-  Warehouse,
-  Zap,
 } from "lucide-react";
 import { BranchPerformance } from "@/components/dashboard/BranchPerformance";
+import { HomeAppsWorkspace } from "@/components/dashboard/HomeAppsWorkspace";
 import {
   KpiGrid,
   type FoundationStatCard,
 } from "@/components/dashboard/KpiGrid";
 import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactionsTable";
 import { Badge } from "@/components/ui/Badge";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
 import { formatMoney } from "@/lib/accounting/format";
-import { cn } from "@/lib/utils";
 import type {
   AuditLogRecord,
   ExecutiveDashboardKpis,
@@ -53,107 +37,6 @@ const SUBSCRIPTION_LABELS: Record<string, string> = {
   canceled: "ملغى",
   archived: "مؤرشف",
 };
-
-const BENTO_APPS = [
-  {
-    label: "كاشير نقاط البيع",
-    sub: "POS",
-    href: "/pos",
-    icon: MonitorSmartphone,
-    grad: "from-teal-500 to-emerald-600 shadow-teal-500/20",
-  },
-  {
-    label: "المبيعات والفوترة",
-    sub: "Sales",
-    href: "/sales/new",
-    icon: FilePlus,
-    grad: "from-emerald-500 to-green-600 shadow-emerald-500/20",
-  },
-  {
-    label: "المشتريات والتوريد",
-    sub: "Purchases",
-    href: "/purchases/new",
-    icon: ShoppingBag,
-    grad: "from-amber-500 to-orange-600 shadow-amber-500/20",
-  },
-  {
-    label: "المخزون والمستودعات",
-    sub: "IAS 2",
-    href: "/inventory",
-    icon: Warehouse,
-    grad: "from-orange-500 to-red-500 shadow-orange-500/20",
-  },
-  {
-    label: "التصنيع وBOM",
-    sub: "MRP",
-    href: "/manufacturing",
-    icon: Factory,
-    grad: "from-rose-500 to-pink-600 shadow-rose-500/20",
-  },
-  {
-    label: "المحاسبة والأستاذ",
-    sub: "IFRS GL",
-    href: "/accounting",
-    icon: Calculator,
-    grad: "from-indigo-500 to-blue-600 shadow-indigo-500/20",
-  },
-  {
-    label: "الأصول والموازنات",
-    sub: "IAS 16",
-    href: "/accounting/fixed-assets",
-    icon: Building2,
-    grad: "from-blue-500 to-cyan-600 shadow-blue-500/20",
-  },
-  {
-    label: "الخزائن والبنوك",
-    sub: "Treasury",
-    href: "/treasury",
-    icon: Landmark,
-    grad: "from-cyan-500 to-teal-600 shadow-cyan-500/20",
-  },
-  {
-    label: "الرواتب والحضور",
-    sub: "HR & IAS 19",
-    href: "/hr/payroll",
-    icon: Banknote,
-    grad: "from-pink-500 to-rose-600 shadow-pink-500/20",
-  },
-  {
-    label: "المشاريع والساعات",
-    sub: "Projects",
-    href: "/projects",
-    icon: FolderKanban,
-    grad: "from-fuchsia-500 to-purple-600 shadow-fuchsia-500/20",
-  },
-  {
-    label: "خدمة العملاء",
-    sub: "Support SLA",
-    href: "/support",
-    icon: Headphones,
-    grad: "from-purple-500 to-violet-600 shadow-purple-500/20",
-  },
-  {
-    label: "الأتمتة والتكرار",
-    sub: "Automations",
-    href: "/automations",
-    icon: Zap,
-    grad: "from-lime-500 to-emerald-600 shadow-lime-500/20",
-  },
-  {
-    label: "بوابات الدفع والربط",
-    sub: "Integrations",
-    href: "/settings/integrations",
-    icon: Plug,
-    grad: "from-brand-600 to-indigo-600 shadow-brand-500/25",
-  },
-  {
-    label: "التقارير المالية",
-    sub: "Reports",
-    href: "/reports",
-    icon: ChartNoAxesCombined,
-    grad: "from-violet-500 to-indigo-600 shadow-violet-500/20",
-  },
-];
 
 interface DashboardViewProps {
   session: ResolvedSessionContext;
@@ -249,6 +132,11 @@ export function DashboardView({
   const canManageBranches =
     session.activeMembership.permissions.includes("branches.manage");
 
+  const branchLabel =
+    session.activeBranchId === "all"
+      ? "جميع الفروع"
+      : session.activeBranch?.name_ar || session.activeBranch?.name || "فرع";
+
   const stats: FoundationStatCard[] = [
     {
       id: "branches",
@@ -306,73 +194,12 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      {/* Executive Hero Command Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-gradient-to-l from-[#0b1324] via-[#0f172a] to-[#0a2328] p-6 text-white shadow-elevated">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -end-16 h-64 w-64 rounded-full bg-brand-500/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 start-10 h-60 w-60 rounded-full bg-indigo-500/20 blur-3xl"
-        />
-
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
-          <div className="flex items-start gap-4">
-            <BrandLogo size="lg" className="hidden sm:flex" />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                  {tenant.name}
-                </h1>
-                <span className="rounded-full border border-teal-400/30 bg-teal-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-teal-200">
-                  {currency}
-                </span>
-                <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
-                  {session.activeBranchId === "all"
-                    ? "جميع الفروع"
-                    : session.activeBranch?.name_ar || session.activeBranch?.name}
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs text-slate-300 sm:text-sm">
-                {tenant.legal_name ? `${tenant.legal_name} — ` : ""}
-                مركز القيادة التنفيذي الموحد • كل الأرقام المالية مستخلصة لحظيًا من القيود المرحلة
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/sales/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-500 to-teal-500 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-brand-500/25 transition-all hover:brightness-110"
-            >
-              <FilePlus className="h-3.5 w-3.5" />
-              <span>فاتورة مبيعات</span>
-            </Link>
-            <Link
-              href="/settings/integrations"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-            >
-              <Plug className="h-3.5 w-3.5 text-teal-300" />
-              <span>بوابات الدفع والربط</span>
-            </Link>
-            <Link
-              href="/ai"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/30 bg-indigo-500/20 px-3.5 py-2 text-xs font-semibold text-indigo-100 transition-colors hover:bg-indigo-500/30"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-              <span>المساعد الذكي</span>
-            </Link>
-            <Link
-              href="/reports"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/50 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-800"
-            >
-              <ChartNoAxesCombined className="h-3.5 w-3.5 text-slate-300" />
-              <span>تقارير IFRS</span>
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* Odoo-Style Floating White App Grid + Categorized Mega-Menu Workspace */}
+      <HomeAppsWorkspace
+        tenantName={tenant.name}
+        currencyCode={currency}
+        branchLabel={branchLabel}
+      />
 
       {/* Flagship Financial KPI Cards */}
       <section aria-label="المؤشرات المالية الفورية" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -661,57 +488,6 @@ export function DashboardView({
                 </span>
               </div>
             </div>
-          </div>
-        </Card>
-      </section>
-
-      {/* Bento App Launcher Grid (Odoo / Zoho One Parity) */}
-      <section>
-        <Card className="p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                منظومة تطبيقات MK ERP المتكاملة
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                وصول فوري لجميع الموديولات التشغيلية والمالية وبوابات الربط الخارجي
-              </p>
-            </div>
-            <Link
-              href="/settings/modules"
-              className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
-            >
-              إدارة تفعيل الوحدات ←
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
-            {BENTO_APPS.map((app) => {
-              const Icon = app.icon;
-              return (
-                <Link
-                  key={app.href}
-                  href={app.href}
-                  className="group relative flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5 text-center transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:bg-white hover:shadow-card-hover dark:border-slate-800 dark:bg-slate-800/30 dark:hover:border-brand-700 dark:hover:bg-slate-800/80"
-                >
-                  <span
-                    className={cn(
-                      "flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md transition-transform duration-150 group-hover:scale-105",
-                      app.grad
-                    )}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="mt-2.5 line-clamp-1 text-xs font-bold text-slate-800 dark:text-slate-100">
-                    {app.label}
-                  </span>
-                  <span className="mt-0.5 flex items-center gap-0.5 font-mono text-[10px] text-slate-400">
-                    <span>{app.sub}</span>
-                    <ArrowUpLeft className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100" />
-                  </span>
-                </Link>
-              );
-            })}
           </div>
         </Card>
       </section>

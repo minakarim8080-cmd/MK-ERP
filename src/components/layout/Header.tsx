@@ -25,6 +25,8 @@ import {
   Menu,
   MonitorSmartphone,
   Moon,
+  PanelRightClose,
+  PanelRightOpen,
   PieChart,
   Plug,
   Plus,
@@ -43,6 +45,7 @@ import {
   markAllNotificationsReadAction,
   markNotificationReadAction,
 } from "@/app/actions/enterprise";
+import { AppsMegaMenu } from "@/components/layout/AppsMegaMenu";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { useBranch } from "@/hooks/useBranch";
 import { useSidebar } from "@/hooks/useSidebar";
@@ -51,7 +54,14 @@ import { SHELL_STRINGS } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 import type { NotificationRecord } from "@/types";
 
-type OpenMenu = "tenant" | "branch" | "quickCreate" | "notifications" | "user" | null;
+type OpenMenu =
+  | "megaMenu"
+  | "tenant"
+  | "branch"
+  | "quickCreate"
+  | "notifications"
+  | "user"
+  | null;
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -62,9 +72,10 @@ function getInitials(name: string): string {
 
 interface HeaderProps {
   onOpenSearch: () => void;
+  onOpenAppSwitcher: () => void;
 }
 
-export function Header({ onOpenSearch }: HeaderProps) {
+export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
   const { locale, theme, toggleLocale, toggleTheme } = useUiPreferences();
   const t = SHELL_STRINGS[locale];
   const {
@@ -88,7 +99,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
     canViewAllBranches,
     switchBranch,
   } = useBranch();
-  const { openMobileMenu } = useSidebar();
+  const { isSidebarCollapsed, toggleSidebarCollapsed, openMobileMenu } = useSidebar();
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -266,7 +277,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
         ref={containerRef}
         className="flex h-16 items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6"
       >
-        {/* Start side: Mobile Trigger + Tenant Switcher + Branch Switcher */}
+        {/* Start side: 9-Dots App Switcher + Sidebar Toggle + Mega-Menu + Tenant & Branch Switchers */}
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
@@ -276,6 +287,82 @@ export function Header({ onOpenSearch }: HeaderProps) {
           >
             <Menu className="h-5 w-5" />
           </button>
+
+          {/* 9-Dots Odoo App Switcher */}
+          <button
+            type="button"
+            onClick={onOpenAppSwitcher}
+            title={locale === "ar" ? "شاشة التطبيقات (Alt+A)" : "App Switcher (Alt+A)"}
+            aria-label={locale === "ar" ? "فتح شاشة التطبيقات" : "Open App Switcher"}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#714B67]/40 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800"
+          >
+            <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden="true">
+              <rect x="1" y="1" width="4" height="4" rx="1" fill="#714B67" />
+              <rect x="7" y="1" width="4" height="4" rx="1" fill="#00A09D" />
+              <rect x="13" y="1" width="4" height="4" rx="1" fill="#F59E0B" />
+              <rect x="1" y="7" width="4" height="4" rx="1" fill="#0EA5E9" />
+              <rect x="7" y="7" width="4" height="4" rx="1" fill="#714B67" />
+              <rect x="13" y="7" width="4" height="4" rx="1" fill="#FB7185" />
+              <rect x="1" y="13" width="4" height="4" rx="1" fill="#10B981" />
+              <rect x="7" y="13" width="4" height="4" rx="1" fill="#F97316" />
+              <rect x="13" y="13" width="4" height="4" rx="1" fill="#00A09D" />
+            </svg>
+          </button>
+
+          {/* Desktop Sidebar Collapse / Expand Toggle */}
+          <button
+            type="button"
+            onClick={toggleSidebarCollapsed}
+            title={
+              isSidebarCollapsed
+                ? locale === "ar"
+                  ? "توسيع القائمة الجانبية"
+                  : "Expand Sidebar"
+                : locale === "ar"
+                  ? "طي القائمة الجانبية"
+                  : "Collapse Sidebar"
+            }
+            aria-label={t.collapseSidebar}
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:inline-flex"
+          >
+            {isSidebarCollapsed ? (
+              <PanelRightOpen className="h-4 w-4" />
+            ) : (
+              <PanelRightClose className="h-4 w-4" />
+            )}
+          </button>
+
+          {/* Mega-Menu Categorized Apps Directory */}
+          <div className="relative hidden md:block">
+            <button
+              type="button"
+              onClick={() => toggleMenu("megaMenu")}
+              aria-expanded={openMenu === "megaMenu"}
+              className={cn(
+                "inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors",
+                openMenu === "megaMenu"
+                  ? "border-[#714B67]/30 bg-[#714B67]/10 text-[#714B67] dark:border-teal-500/40 dark:bg-teal-950/50 dark:text-teal-300"
+                  : "border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              )}
+            >
+              <span>{locale === "ar" ? "القطاعات والتطبيقات" : "Apps Directory"}</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform",
+                  openMenu === "megaMenu" && "rotate-180"
+                )}
+              />
+            </button>
+
+            {openMenu === "megaMenu" ? (
+              <div className="absolute start-0 mt-2.5 w-[860px] max-w-[92vw] rounded-2xl border border-slate-200/90 bg-white p-7 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+                <AppsMegaMenu
+                  onNavigate={() => setOpenMenu(null)}
+                  showMiniIcons
+                />
+              </div>
+            ) : null}
+          </div>
 
           {activeTenant ? (
             <div className="relative">

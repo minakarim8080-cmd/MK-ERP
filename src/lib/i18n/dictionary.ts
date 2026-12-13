@@ -61,6 +61,13 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
   "/automations": { ar: "الأتمتة والفواتير والقيود المتكررة", en: "Recurring & Automations" },
   "/projects": { ar: "المشاريع وساعات العمل", en: "Projects & Timesheets" },
   "/support": { ar: "خدمة العملاء والدعم (SLA)", en: "Support & Helpdesk" },
+  "/subscriptions": { ar: "الاشتراكات والعقود الدورية", en: "Subscriptions & Recurring" },
+  "/documents": { ar: "المستندات والأرشيف الرقمي", en: "Documents & Digital Archive" },
+  "/knowledge": { ar: "قاعدة المعرفة والأدلة", en: "Knowledge Base & SOPs" },
+  "/esign": { ar: "التوقيع الإلكتروني", en: "Electronic Signatures" },
+  "/maintenance": { ar: "الصيانة وإدارة المعدات", en: "Maintenance & Equipment" },
+  "/quality": { ar: "إدارة الجودة والفحص", en: "Quality Management" },
+  "/marketing": { ar: "التسويق وأتمتة الحملات", en: "Marketing & Campaigns" },
   "/reports": { ar: "التقارير والتحليلات", en: "Reports & Analytics" },
   "/audit-log": { ar: "سجل التدقيق والرقابة", en: "Audit Log" },
   "/settings/company": { ar: "إعدادات الشركة", en: "Company Settings" },
@@ -169,6 +176,9 @@ export function getRouteLabel(pathname: string, locale: UiLocale): string {
   }
   if (pathname.startsWith("/invite/")) {
     return locale === "ar" ? "قبول دعوة الانضمام" : "Accept Invitation";
+  }
+  if (pathname.startsWith("/sign/")) {
+    return locale === "ar" ? "بوابة التوقيع الإلكتروني" : "Public e-Signature Portal";
   }
   return pathname;
 }

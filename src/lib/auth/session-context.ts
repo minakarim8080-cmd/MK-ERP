@@ -90,9 +90,22 @@ const DEFAULT_ENABLED_MODULES = [
   "pos",
   "expenses",
   "hr",
+  "payroll",
+  "assets",
+  "manufacturing",
+  "projects",
+  "support",
+  "automations",
   "reports",
   "approvals",
   "ai_center",
+  "subscriptions",
+  "documents",
+  "knowledge",
+  "esign",
+  "maintenance",
+  "quality",
+  "marketing",
 ];
 
 const EMPTY_CONTEXT: ResolvedSessionContext = {
@@ -389,9 +402,18 @@ export const getSessionContext = cache(
       is_enabled: boolean;
     }>;
     if (entRows.length > 0) {
-      enabledModules = entRows
+      const disabledKeys = new Set(
+        entRows.filter((e) => !e.is_enabled).map((e) => e.module_key)
+      );
+      const enabledFromDb = entRows
         .filter((e) => e.is_enabled)
         .map((e) => e.module_key);
+      enabledModules = Array.from(
+        new Set([
+          ...DEFAULT_ENABLED_MODULES.filter((k) => !disabledKeys.has(k)),
+          ...enabledFromDb,
+        ])
+      );
     }
 
     unreadNotificationsCount = unreadRes.count ?? 0;

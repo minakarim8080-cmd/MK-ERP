@@ -7,7 +7,7 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
-const PUBLIC_PATHS = ["/login", "/pay", "/invite", "/api/webhooks"];
+const PUBLIC_PATHS = ["/login", "/pay", "/sign", "/invite", "/api/webhooks"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(
