@@ -30,6 +30,8 @@ interface TaxAndCompliancePanelProps {
   postableAccounts: AccountRecord[];
   canManageSettings: boolean;
   canManageTaxes: boolean;
+  isEtaActive?: boolean;
+  isPaymentGatewayActive?: boolean;
 }
 
 export function TaxAndCompliancePanel({
@@ -38,6 +40,8 @@ export function TaxAndCompliancePanel({
   postableAccounts,
   canManageSettings,
   canManageTaxes,
+  isEtaActive = false,
+  isPaymentGatewayActive = false,
 }: TaxAndCompliancePanelProps) {
   const [complianceState, complianceAction, isSavingCompliance] = useActionState(
     updateTenantComplianceSettingsAction,
@@ -47,6 +51,11 @@ export function TaxAndCompliancePanel({
     createTaxRateAction,
     INITIAL_TAX_STATE
   );
+  const defaultOutGl =
+    postableAccounts.find((a) => a.account_code === "223100")?.id ?? "";
+  const defaultInGl =
+    postableAccounts.find((a) => a.account_code === "124100")?.id ?? "";
+  const accountMap = new Map(postableAccounts.map((a) => [a.id, a]));
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -147,7 +156,21 @@ export function TaxAndCompliancePanel({
                   <span>مركز الضرائب وETA الكامل</span>
                   <ExternalLink className="h-3 w-3" />
                 </Link>
-                <Badge variant="amber">وضع التجهيز فقط</Badge>
+                <Badge
+                  variant={
+                    isEtaActive || settings.eta_environment === "production"
+                      ? "emerald"
+                      : settings.eta_environment === "preprod"
+                        ? "amber"
+                        : "slate"
+                  }
+                >
+                  {isEtaActive || settings.eta_environment === "production"
+                    ? "مفعّل"
+                    : settings.eta_environment === "preprod"
+                      ? "اختبار — قيد التفعيل"
+                      : "قيد التفعيل"}
+                </Badge>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -268,7 +291,23 @@ export function TaxAndCompliancePanel({
                 <CreditCard className="h-3.5 w-3.5 text-brand-600" />
                 <span>تهيئة بوابة الدفع المستقبلية (Payment Hook)</span>
               </p>
-              <Badge variant="slate">بدون تحصيل حي</Badge>
+              <Badge
+                variant={
+                  isPaymentGatewayActive ||
+                  (settings.payment_gateway_provider &&
+                    settings.payment_gateway_provider !== "none" &&
+                    settings.payment_gateway_mode === "live")
+                    ? "emerald"
+                    : "slate"
+                }
+              >
+                {isPaymentGatewayActive ||
+                (settings.payment_gateway_provider &&
+                  settings.payment_gateway_provider !== "none" &&
+                  settings.payment_gateway_mode === "live")
+                  ? "مفعّل"
+                  : "قيد التفعيل"}
+              </Badge>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -346,29 +385,52 @@ export function TaxAndCompliancePanel({
             </p>
           ) : (
             <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-              {taxRates.map((rate) => (
-                <div
-                  key={rate.id}
-                  className="flex items-center justify-between px-3.5 py-2.5 text-xs"
-                >
-                  <div>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">
-                      {rate.name_ar}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-500">
-                      {rate.code} • {rate.name_en}
-                    </p>
+              {taxRates.map((rate) => {
+                const outAcc = rate.output_tax_gl_account_id
+                  ? accountMap.get(rate.output_tax_gl_account_id)
+                  : undefined;
+                const inAcc = rate.input_tax_gl_account_id
+                  ? accountMap.get(rate.input_tax_gl_account_id)
+                  : undefined;
+                return (
+                  <div
+                    key={rate.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                          {rate.name_ar}
+                        </p>
+                        {rate.is_default ? (
+                          <Badge variant="brand">افتراضي</Badge>
+                        ) : null}
+                      </div>
+                      <p className="font-mono text-[11px] text-slate-500">
+                        {rate.code} • {rate.name_en}
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] text-slate-500">
+                        مخرجات:{" "}
+                        <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
+                          {outAcc ? `${outAcc.account_code} — ${outAcc.account_name_ar}` : "غير مربوط"}
+                        </span>{" "}
+                        • مدخلات:{" "}
+                        <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
+                          {inAcc ? `${inAcc.account_code} — ${inAcc.account_name_ar}` : "غير مربوط"}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-brand-700 dark:text-brand-300">
+                        {rate.rate_percent.toFixed(2)}%
+                      </span>
+                      <Badge variant={rate.is_active ? "emerald" : "slate"}>
+                        {rate.is_active ? "نشط" : "معطّل"}
+                      </Badge>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-brand-700 dark:text-brand-300">
-                      {rate.rate_percent.toFixed(2)}%
-                    </span>
-                    <Badge variant={rate.is_active ? "emerald" : "slate"}>
-                      {rate.is_active ? "نشط" : "معطّل"}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -481,9 +543,10 @@ export function TaxAndCompliancePanel({
                   <select
                     id="tax-out-gl"
                     name="output_tax_gl_account_id"
+                    defaultValue={defaultOutGl}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <option value="">بدون ربط افتراضي</option>
+                    <option value="">اختر حساب ضريبة المخرجات...</option>
                     {postableAccounts.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.account_code} - {a.account_name_ar}
@@ -501,9 +564,10 @@ export function TaxAndCompliancePanel({
                   <select
                     id="tax-in-gl"
                     name="input_tax_gl_account_id"
+                    defaultValue={defaultInGl}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <option value="">بدون ربط افتراضي</option>
+                    <option value="">اختر حساب ضريبة المدخلات...</option>
                     {postableAccounts.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.account_code} - {a.account_name_ar}

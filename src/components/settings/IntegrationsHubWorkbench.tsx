@@ -348,7 +348,11 @@ export function IntegrationsHubWorkbench({
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {liveCount > 0 ? `${liveCount} Live` : "Sandbox Ready"}
+            {liveCount > 0
+              ? `${liveCount} Live`
+              : enabledCount > 0
+                ? "وضع الاختبار (Sandbox)"
+                : "قيد التفعيل"}
           </p>
           <p className="mt-1 text-[11px] text-slate-500">
             خزنة مفاتيح معزولة على الخادم لا تصل للمتصفح نهائيًا
@@ -418,7 +422,7 @@ export function IntegrationsHubWorkbench({
                     </p>
                     <div className="flex items-center gap-1.5">
                       <Badge variant={state.isEnabled ? "emerald" : "slate"}>
-                        {state.isEnabled ? "مفعّل" : "اختياري / متوقف"}
+                        {state.isEnabled ? "مفعّل" : "قيد التفعيل"}
                       </Badge>
                       {state.isEnabled ? (
                         <Badge variant={state.environment === "live" ? "brand" : "amber"}>
@@ -459,7 +463,7 @@ export function IntegrationsHubWorkbench({
                   {selectedBlueprint.title}
                 </h2>
                 <Badge variant={selectedForm.isEnabled ? "emerald" : "slate"}>
-                  {selectedForm.isEnabled ? "متاح ويعمل" : "متوقف حاليًا"}
+                  {selectedForm.isEnabled ? "مفعّل ويعمل" : "قيد التفعيل"}
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

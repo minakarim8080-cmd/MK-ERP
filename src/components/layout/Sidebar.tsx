@@ -222,6 +222,35 @@ export function Sidebar() {
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const isHrefEnabled = useMemo(() => {
+    const hrefModuleMap = new Map<string, string>();
+    for (const sec of TENANT_NAV_SECTIONS) {
+      for (const it of sec.items) {
+        const modKey = it.moduleKey ?? sec.moduleKey;
+        if (modKey) hrefModuleMap.set(it.href, modKey);
+      }
+    }
+    for (const entry of SERVICE_DIRECTORY) {
+      if (entry.moduleKey && !hrefModuleMap.has(entry.href)) {
+        hrefModuleMap.set(entry.href, entry.moduleKey);
+      }
+    }
+    return (href: string) => {
+      const modKey = hrefModuleMap.get(href);
+      return modKey ? isModuleEnabled(modKey) : true;
+    };
+  }, [isModuleEnabled]);
+
+  const visiblePinnedPaths = useMemo(
+    () => pinnedPaths.filter(isHrefEnabled),
+    [pinnedPaths, isHrefEnabled]
+  );
+
+  const visibleRecentPaths = useMemo(
+    () => recentPaths.filter(isHrefEnabled),
+    [recentPaths, isHrefEnabled]
+  );
+
   const normalizedQuery = useMemo(
     () => normalizeSearchText(sidebarQuery),
     [sidebarQuery]
@@ -495,14 +524,14 @@ export function Sidebar() {
           ) : null}
 
           {/* Pinned Favorites */}
-          {!collapsed && !isFiltering && pinnedPaths.length > 0 ? (
+          {!collapsed && !isFiltering && visiblePinnedPaths.length > 0 ? (
             <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-2 dark:border-amber-900/40 dark:bg-amber-950/20">
               <p className="mb-1.5 flex items-center gap-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                 <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
                 <span>{t.favorites}</span>
               </p>
               <ul className="space-y-0.5">
-                {pinnedPaths.map((href) => (
+                {visiblePinnedPaths.map((href) => (
                   <li key={href} className="group flex items-center">
                     <Link
                       href={href}
@@ -665,14 +694,14 @@ export function Sidebar() {
           })}
 
           {/* Recently Visited */}
-          {!collapsed && !isFiltering && recentPaths.length > 1 ? (
+          {!collapsed && !isFiltering && visibleRecentPaths.length > 1 ? (
             <div className="border-t border-slate-200/80 pt-3 dark:border-slate-800">
               <p className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[10px] font-semibold text-slate-400">
                 <Clock className="h-3 w-3" aria-hidden="true" />
                 <span>{t.recent}</span>
               </p>
               <ul className="space-y-0.5">
-                {recentPaths.slice(0, 4).map((href) => (
+                {visibleRecentPaths.slice(0, 4).map((href) => (
                   <li key={href}>
                     <Link
                       href={href}

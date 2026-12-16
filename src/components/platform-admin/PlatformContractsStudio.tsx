@@ -149,7 +149,7 @@ export function PlatformContractsStudio({
   const [provDesignerName, setProvDesignerName] = useState(initialProvider.designer_name_ar);
   const [provDesignerTitle, setProvDesignerTitle] = useState(initialProvider.designer_title_ar);
   const [provEmail, setProvEmail] = useState(initialProvider.support_email);
-  const [provPhone, setProvPhone] = useState(initialProvider.support_phone);
+  const [provPhone, setProvPhone] = useState(initialProvider.support_phone ?? "");
   const [provAddress, setProvAddress] = useState(initialProvider.address_ar);
   const [provTax, setProvTax] = useState(initialProvider.tax_registration_number ?? "");
   const [provCr, setProvCr] = useState(initialProvider.commercial_register ?? "");
@@ -453,7 +453,7 @@ export function PlatformContractsStudio({
         designer_name_ar: provDesignerName,
         designer_title_ar: provDesignerTitle,
         support_email: provEmail,
-        support_phone: provPhone,
+        support_phone: provPhone.trim() || null,
         address_ar: provAddress,
         tax_registration_number: provTax || null,
         commercial_register: provCr || null,

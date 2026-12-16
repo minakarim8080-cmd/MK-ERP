@@ -109,6 +109,7 @@ const DEFAULT_ENABLED_MODULES = [
   "analytics",
   "alerts",
   "field_ops",
+  "trade_orders",
 ];
 
 const EMPTY_CONTEXT: ResolvedSessionContext = {

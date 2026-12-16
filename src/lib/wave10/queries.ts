@@ -15,10 +15,10 @@ export const DEFAULT_MSHUB_PROVIDER_PROFILE: PlatformProviderProfile = {
   tagline_ar:
     "شريكك الاستراتيجي في التحول الرقمي وبناء أنظمة ERP الذكية والحلول المالية المتكاملة",
   website_url: "https://mshubdigital.com",
-  designer_name_ar: "مينا بهاء — فريق هندسة النظم بـ MS.HUB Digital",
-  designer_title_ar: "مؤسس ومصمم معمارية نظم ERP والذكاء الاصطناعي",
-  support_email: "minakarim8080@gmail.com",
-  support_phone: "+20 100 000 0000",
+  designer_name_ar: "فريق هندسة النظم — MS.HUB Digital",
+  designer_title_ar: "هندسة وتطوير نظم تخطيط موارد المؤسسات والذكاء الاصطناعي",
+  support_email: "info@mshubdigital.com",
+  support_phone: null,
   address_ar: "القاهرة، جمهورية مصر العربية",
   tax_registration_number: null,
   commercial_register: null,
@@ -76,8 +76,7 @@ function normalizeProviderProfile(
       String(raw.designer_title_ar ?? "") || DEFAULT_MSHUB_PROVIDER_PROFILE.designer_title_ar,
     support_email:
       String(raw.support_email ?? "") || DEFAULT_MSHUB_PROVIDER_PROFILE.support_email,
-    support_phone:
-      String(raw.support_phone ?? "") || DEFAULT_MSHUB_PROVIDER_PROFILE.support_phone,
+    support_phone: raw.support_phone ? String(raw.support_phone).trim() || null : null,
     address_ar:
       String(raw.address_ar ?? "") || DEFAULT_MSHUB_PROVIDER_PROFILE.address_ar,
     tax_registration_number: raw.tax_registration_number

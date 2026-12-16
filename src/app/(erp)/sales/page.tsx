@@ -9,6 +9,7 @@ import {
   hasTenantPermission,
 } from "@/lib/auth/session-context";
 import { getSalesInvoices } from "@/lib/commercial/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata = {
   title: "فواتير المبيعات",
@@ -24,10 +25,23 @@ export default async function SalesPage() {
     );
   }
 
-  const invoices = await getSalesInvoices(
-    ctx.activeTenant.id,
-    ctx.activeBranchId
-  );
+  const supabase = await createSupabaseServerClient();
+  const [invoices, etaCfgRes, etaIntRes] = await Promise.all([
+    getSalesInvoices(ctx.activeTenant.id, ctx.activeBranchId),
+    supabase
+      .from("eta_configurations")
+      .select("is_enabled, last_connection_status")
+      .eq("tenant_id", ctx.activeTenant.id),
+    supabase
+      .from("tenant_integrations")
+      .select("is_enabled")
+      .eq("tenant_id", ctx.activeTenant.id)
+      .eq("category", "eta_live_signer"),
+  ]);
+  const isEtaConnected =
+    (etaCfgRes.data ?? []).some(
+      (c) => c.is_enabled && c.last_connection_status === "connected"
+    ) || (etaIntRes.data ?? []).some((i) => i.is_enabled);
   const posted = invoices.filter((i) => i.status === "posted");
   const totalSales = posted.reduce((s, i) => s + i.subtotal, 0);
   const totalVat = posted.reduce((s, i) => s + i.tax_total, 0);
@@ -113,7 +127,11 @@ export default async function SalesPage() {
           <p className="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {formatMoney(totalVat, currency)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">جاهزية الفاتورة الإلكترونية</p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {isEtaConnected
+              ? "الفاتورة الإلكترونية (ETA): مفعّلة"
+              : "الفاتورة الإلكترونية (ETA): قيد التفعيل"}
+          </p>
         </Card>
       </div>
 

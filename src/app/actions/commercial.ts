@@ -44,12 +44,19 @@ function sanitizeInvoiceLines(lines: InvoiceLineInput[]) {
     if (!Number.isFinite(qty) || qty <= 0) {
       throw new Error(`الكمية في السطر رقم ${idx + 1} يجب أن تكون أكبر من صفر.`);
     }
-    if (!Number.isFinite(unitAmt) || unitAmt < 0) {
-      throw new Error(`سعر/تكلفة السطر رقم ${idx + 1} لا يمكن أن يكون سالبًا.`);
+    if (!Number.isFinite(unitAmt) || unitAmt <= 0) {
+      throw new Error(
+        `سعر/تكلفة السطر رقم ${idx + 1} يجب أن يكون أكبر من صفر — لا يُسمح بحفظ فواتير أو مسودات بقيمة صفرية.`
+      );
     }
 
     const gross = qty * unitAmt;
     const net = Math.max(0, gross - disc);
+    if (net <= 0) {
+      throw new Error(
+        `صافي السطر رقم ${idx + 1} يجب أن يكون أكبر من صفر.`
+      );
+    }
     const tax = net * (rate / 100);
     const total = net + tax;
 
@@ -175,7 +182,9 @@ export async function createSalesInvoiceAction(input: {
   ) {
     return {
       status: "error",
-      message: "يرجى استكمال بيانات العميل والتواريخ وحسابات الربط المحاسبي وسطر واحد على الأقل.",
+      message: !input.customer_id
+        ? "يرجى اختيار العميل وإضافة صنف واحد على الأقل قبل حفظ المسودة أو الترحيل."
+        : "يرجى استكمال بيانات العميل والتواريخ وحسابات الربط المحاسبي وسطر واحد على الأقل.",
     };
   }
 
@@ -186,6 +195,14 @@ export async function createSalesInvoiceAction(input: {
     return {
       status: "error",
       message: err instanceof Error ? err.message : "بيانات أسطر الفاتورة غير صالحة.",
+    };
+  }
+
+  const totalNetOrGrand = computedLines.reduce((s, l) => s + l.total, 0);
+  if (totalNetOrGrand <= 0) {
+    return {
+      status: "error",
+      message: "لا يمكن حفظ فاتورة أو مسودة بإجمالي صفري.",
     };
   }
 
@@ -498,7 +515,9 @@ export async function createPurchaseInvoiceAction(input: {
   ) {
     return {
       status: "error",
-      message: "يرجى استكمال بيانات المورد والتواريخ وحسابات الربط المحاسبي وسطر واحد على الأقل.",
+      message: !input.supplier_id
+        ? "يرجى اختيار المورد وإضافة صنف واحد على الأقل قبل حفظ المسودة أو الترحيل."
+        : "يرجى استكمال بيانات المورد والتواريخ وحسابات الربط المحاسبي وسطر واحد على الأقل.",
     };
   }
 
@@ -509,6 +528,14 @@ export async function createPurchaseInvoiceAction(input: {
     return {
       status: "error",
       message: err instanceof Error ? err.message : "بيانات أسطر الفاتورة غير صالحة.",
+    };
+  }
+
+  const totalPurchaseGrand = computedLines.reduce((s, l) => s + l.total, 0);
+  if (totalPurchaseGrand <= 0) {
+    return {
+      status: "error",
+      message: "لا يمكن حفظ فاتورة مشتريات أو مسودة بإجمالي صفري.",
     };
   }
 

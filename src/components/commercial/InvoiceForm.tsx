@@ -136,8 +136,11 @@ export function InvoiceForm({
   const [isPending, startTransition] = useTransition();
 
   const today = new Date().toISOString().slice(0, 10);
-  const defaultTaxObj = taxRates.find((t) => t.is_default);
-  const defaultTaxRate = defaultTaxObj?.rate_percent ?? 0;
+  const defaultTaxObj =
+    taxRates.find((t) => t.is_active && t.is_default) ??
+    taxRates.find((t) => t.is_active && Number(t.rate_percent) > 0) ??
+    taxRates.find((t) => t.is_default);
+  const defaultTaxRate = defaultTaxObj ? Number(defaultTaxObj.rate_percent) : 14;
   const firstActiveWarehouse = warehouses.find((w) => w.is_active);
 
   const [partyId, setPartyId] = useState("");
@@ -152,6 +155,8 @@ export function InvoiceForm({
   const [serverErrorBlocker, setServerErrorBlocker] = useState<PostingBlocker | null>(
     null
   );
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [partyTouched, setPartyTouched] = useState(false);
 
   // Pre-default GL accounts so accountants don't hunt on every invoice
   const [partyGlId, setPartyGlId] = useState(() =>
@@ -247,7 +252,11 @@ export function InvoiceForm({
           unit_amount: String(
             mode === "sales" ? it.default_sale_price : it.default_purchase_cost
           ),
-          tax_rate: String(it.default_tax_rate || defaultTaxRate),
+          tax_rate: String(
+            Number(it.default_tax_rate) > 0
+              ? Number(it.default_tax_rate)
+              : defaultTaxRate
+          ),
         };
       })
     );
@@ -430,10 +439,23 @@ export function InvoiceForm({
   ]);
 
   const handleSubmit = (postImmediately: boolean) => {
+    setHasAttemptedSubmit(true);
     setServerErrorBlocker(null);
 
+    if (!partyId) {
+      pushToast({
+        title: mode === "sales" ? "العميل مطلوب" : "المورد مطلوب",
+        description:
+          mode === "sales"
+            ? "يرجى اختيار العميل قبل حفظ المسودة أو الترحيل."
+            : "يرجى اختيار المورد قبل حفظ المسودة أو الترحيل.",
+        variant: "error",
+      });
+      return;
+    }
+
     const validLines: InvoiceLineInput[] = lines
-      .filter((l) => l.item_id && Number(l.qty) > 0)
+      .filter((l) => l.item_id && Number(l.qty) > 0 && Number(l.unit_amount) > 0)
       .map((l) => ({
         item_id: l.item_id,
         description: l.description,
@@ -444,10 +466,20 @@ export function InvoiceForm({
         cost_center_id: l.cost_center_id || null,
       }));
 
-    if (validLines.length === 0) {
+    if (validLines.length === 0 || summary.grandTotal <= 0) {
       pushToast({
         title: "بيانات غير مكتملة",
-        description: "يرجى إضافة صنف واحد على الأقل بكمية موجبة.",
+        description:
+          "يرجى إضافة صنف واحد على الأقل بكمية وسعر أكبر من صفر — لا يُسمح بحفظ فاتورة أو مسودة فارغة.",
+        variant: "error",
+      });
+      return;
+    }
+
+    if (postImmediately && postingBlockers.length > 0) {
+      pushToast({
+        title: "يتطلب استيفاء متطلبات الترحيل",
+        description: postingBlockers[0].messageAr,
         variant: "error",
       });
       return;
@@ -517,9 +549,26 @@ export function InvoiceForm({
   const cogsAccLabel = accountById.get(cogsGlId);
   const invAccLabel = accountById.get(inventoryGlId);
 
+  const showBlockers =
+    hasAttemptedSubmit || partyTouched || Boolean(serverErrorBlocker);
+
   return (
     <div className="space-y-5">
-      <PostingBlockersPanel blockers={postingBlockers} />
+      {showBlockers ? (
+        <PostingBlockersPanel blockers={postingBlockers} />
+      ) : (
+        <div className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
+          <Info
+            className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400"
+            aria-hidden="true"
+          />
+          <span>
+            {mode === "sales"
+              ? "اختار العميل والمستودع، وبعدها أضف الأصناف"
+              : "اختار المورد والمستودع، وبعدها أضف الأصناف"}
+          </span>
+        </div>
+      )}
 
       <Card>
         <h2 className="mb-4 text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -536,9 +585,10 @@ export function InvoiceForm({
             <select
               value={partyId}
               onChange={(e) => handlePartyChange(e.target.value)}
+              onBlur={() => setPartyTouched(true)}
               required
               className={`h-10 w-full rounded-lg border px-3 text-xs dark:bg-slate-800 ${
-                !partyId
+                showBlockers && !partyId
                   ? "border-amber-300 dark:border-amber-700"
                   : "border-slate-300 dark:border-slate-700"
               }`}
@@ -1175,9 +1225,7 @@ export function InvoiceForm({
             {canPost ? (
               <button
                 type="button"
-                disabled={
-                  isPending || summary.grandTotal <= 0 || postingBlockers.length > 0
-                }
+                disabled={isPending}
                 onClick={() => handleSubmit(true)}
                 className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-700 px-5 text-xs font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
               >

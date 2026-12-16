@@ -78,7 +78,7 @@ begin
   perform public.provision_tenant_defaults(v_tenant_b);
 
   insert into public.branches (id, tenant_id, code, name, name_ar, is_headquarters)
-  values (v_br1, v_tenant_a, 'BR1', 'Roxy', 'فرع روكسي', true);
+  values (v_br1, v_tenant_a, 'BR1', 'Maadi', 'فرع المعادي', true);
 
   insert into auth.users (id, email, aud, role, raw_user_meta_data)
   values

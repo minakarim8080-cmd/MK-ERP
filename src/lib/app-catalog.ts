@@ -351,7 +351,7 @@ export const ERP_MEGA_MENU_CATEGORIES: MegaMenuCategory[] = [
     borderClass: "border-emerald-200/80 dark:border-emerald-900/60",
     items: [
       { labelAr: "إدارة علاقات العملاء", labelEn: "CRM", href: "/crm", app: "crm", moduleKey: "crm", requiredPermission: "crm.read" },
-      { labelAr: "المبيعات وعروض الأسعار", labelEn: "Sales Orders", href: "/sales/orders", app: "invoicing", moduleKey: "sales", requiredPermission: "sales.read" },
+      { labelAr: "المبيعات وعروض الأسعار", labelEn: "Sales Orders", href: "/sales/orders", app: "invoicing", moduleKey: "trade_orders", requiredPermission: "sales.read" },
       { labelAr: "الاشتراكات الدورية", labelEn: "Subscriptions", href: "/subscriptions", app: "subscriptions", moduleKey: "subscriptions", requiredPermission: "subscriptions.read" },
       { labelAr: "نقطة البيع السريعة (POS)", labelEn: "Point of Sale", href: "/pos", app: "pos", moduleKey: "pos", requiredPermission: "pos.access" },
       { labelAr: "العملاء وقوائم الأسعار", labelEn: "Customers", href: "/parties/customers", app: "crm", requiredPermission: "customers.read" },

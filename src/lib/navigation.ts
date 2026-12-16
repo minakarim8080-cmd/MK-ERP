@@ -57,7 +57,6 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
     title: "إدارة علاقات العملاء (CRM)",
     titleEn: "CRM & Pipeline",
     defaultOpen: true,
-    moduleKey: "crm",
     items: [
       {
         id: "crm-workbench",
@@ -158,6 +157,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/accounting/budgets",
         icon: "BarChart3",
         requiredPermission: "accounting.budgets.read",
+        moduleKey: "assets",
       },
       {
         id: "cost-centers",
@@ -272,7 +272,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/sales/orders",
         icon: "FileCheck",
         requiredPermission: "sales.read",
-        moduleKey: "sales",
+        moduleKey: "trade_orders",
       },
       {
         id: "subscriptions",
@@ -308,7 +308,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/purchases/orders",
         icon: "FileCheck",
         requiredPermission: "purchases.read",
-        moduleKey: "purchases",
+        moduleKey: "trade_orders",
       },
       {
         id: "purchases-register",
@@ -377,6 +377,7 @@ export const TENANT_NAV_SECTIONS: NavSection[] = [
         href: "/inventory/stocktaking",
         icon: "ClipboardCheck",
         requiredPermission: "inventory.read",
+        moduleKey: "trade_orders",
       },
       {
         id: "inventory-transfers",

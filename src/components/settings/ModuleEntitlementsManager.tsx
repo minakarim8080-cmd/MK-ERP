@@ -223,6 +223,13 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
     descriptionAr: "رادار وخريطة حية للمناديب، مسارات GPS، زيارات العملاء بالتحقق الجغرافي، وسياسات التتبع.",
     tier: "standard",
   },
+  {
+    key: "trade_orders",
+    titleAr: "عروض الأسعار وأوامر البيع والشراء والجرد",
+    titleEn: "Sales/Purchase Orders, GRN & Stocktaking",
+    descriptionAr: "عروض الأسعار، أوامر البيع والتوريد، سندات الاستلام (GRN)، وجلسات الجرد الفعلي.",
+    tier: "standard",
+  },
 ];
 
 interface ModuleEntitlementsManagerProps {

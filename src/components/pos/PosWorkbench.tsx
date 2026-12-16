@@ -461,13 +461,13 @@ export function PosWorkbench({
             <input
               name="code"
               required
-              placeholder="كود نقطة البيع (POS-ROXY-1)"
+              placeholder="كود نقطة البيع (POS-MAADI-1)"
               className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
             />
             <input
               name="name_ar"
               required
-              placeholder="الاسم بالعربية (كاشير روكسي 1)"
+              placeholder="الاسم بالعربية (كاشير المعادي 1)"
               className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
             />
             <input

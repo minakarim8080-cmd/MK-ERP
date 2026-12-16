@@ -25,7 +25,7 @@ export interface OfficialContractDocumentProps {
     designer_name_ar: string;
     designer_title_ar: string;
     support_email: string;
-    support_phone: string;
+    support_phone: string | null;
     address_ar: string;
     tax_registration_number?: string | null;
     commercial_register?: string | null;
@@ -155,7 +155,8 @@ export function OfficialContractPrintDocument({
             <div>
               <dt className="inline font-bold">التواصل: </dt>
               <dd className="inline font-mono" dir="ltr">
-                {doc.provider.support_email} • {doc.provider.support_phone}
+                {doc.provider.support_email}
+                {doc.provider.support_phone ? ` • ${doc.provider.support_phone}` : ""}
               </dd>
             </div>
             <div>

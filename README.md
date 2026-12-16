@@ -7,7 +7,7 @@ MK ERP is an enterprise-grade, Arabic-first (RTL) multi-tenant SaaS ERP platform
 <!-- METRICS:START -->
 | Metric | Count | Source |
 | --- | ---: | --- |
-| SQL Migrations | 72 | `supabase/migrations/*.sql` |
+| SQL Migrations | 73 | `supabase/migrations/*.sql` |
 | Public Base Tables | 142 | `CREATE TABLE public.*` |
 | PostgreSQL RPC Functions | 226 | `CREATE FUNCTION public.*` |
 | SQL Verification Suites | 21 | `supabase/tests/*.sql` |

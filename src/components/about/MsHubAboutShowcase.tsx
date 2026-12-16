@@ -78,13 +78,15 @@ export function MsHubAboutShowcase({
                 <ArrowUpLeft className="h-4 w-4" />
               </a>
 
-              <a
-                href={`mailto:${profile.support_email}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-              >
-                <Mail className="h-4 w-4" />
-                <span>{profile.support_email}</span>
-              </a>
+              {profile.support_email ? (
+                <a
+                  href={`mailto:${profile.support_email}`}
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                >
+                  <Mail className="h-4 w-4" />
+                  <span>{profile.support_email}</span>
+                </a>
+              ) : null}
 
               {isPlatformAdmin ? (
                 <Link
@@ -123,18 +125,22 @@ export function MsHubAboutShowcase({
                   {profile.website_url}
                 </a>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-sky-300" />
-                <span className="font-mono" dir="ltr">
-                  {profile.support_email}
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-emerald-300" />
-                <span className="font-mono" dir="ltr">
-                  {profile.support_phone}
-                </span>
-              </div>
+              {profile.support_email ? (
+                <div className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-sky-300" />
+                  <span className="font-mono" dir="ltr">
+                    {profile.support_email}
+                  </span>
+                </div>
+              ) : null}
+              {profile.support_phone ? (
+                <div className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-emerald-300" />
+                  <span className="font-mono" dir="ltr">
+                    {profile.support_phone}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex items-center gap-2.5">
                 <MapPin className="h-4 w-4 shrink-0 text-amber-300" />
                 <span>{profile.address_ar}</span>

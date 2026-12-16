@@ -72,7 +72,7 @@ begin
 
   insert into public.branches (id, tenant_id, code, name, name_ar, is_headquarters)
   values
-    (v_br1, v_tenant_a, 'BR1', 'Roxy', 'فرع روكسي', true),
+    (v_br1, v_tenant_a, 'BR1', 'Maadi', 'فرع المعادي', true),
     (v_br2, v_tenant_a, 'BR2', 'Obour', 'فرع العبور', false);
 
   insert into auth.users (id, email, aud, role, raw_user_meta_data)

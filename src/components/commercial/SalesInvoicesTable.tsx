@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
@@ -15,6 +16,18 @@ export function SalesInvoicesTable({
   rows,
   currencyCode,
 }: SalesInvoicesTableProps) {
+  const [showReversed, setShowReversed] = useState(false);
+
+  const reversedCount = useMemo(
+    () => rows.filter((r) => r.status === "reversed").length,
+    [rows]
+  );
+
+  const displayedRows = useMemo(
+    () => (showReversed ? rows : rows.filter((r) => r.status !== "reversed")),
+    [rows, showReversed]
+  );
+
   const columns: DataTableColumn<SalesInvoiceRecord>[] = [
     {
       id: "number",
@@ -103,12 +116,32 @@ export function SalesInvoicesTable({
   ];
 
   return (
-    <DataTable
-      rows={rows}
-      columns={columns}
-      getRowId={(r) => r.id}
-      exportFilename="mk-erp-sales-invoices"
-      emptyMessage="لا توجد فواتير مبيعات بعد. أنشئ فاتورة مبيعات جديدة للبدء."
-    />
+    <div className="space-y-3">
+      {reversedCount > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {showReversed
+              ? `عرض جميع الفواتير (${rows.length}) شاملاً ${reversedCount} فواتير معكوسة.`
+              : `عرض الفواتير النشطة (${displayedRows.length}) — ${reversedCount} فواتير معكوسة محفوظة في سجل التدقيق.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowReversed((v) => !v)}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            {showReversed
+              ? "إخفاء الفواتير المعكوسة"
+              : `إظهار الفواتير المعكوسة (${reversedCount})`}
+          </button>
+        </div>
+      ) : null}
+      <DataTable
+        rows={displayedRows}
+        columns={columns}
+        getRowId={(r) => r.id}
+        exportFilename="mk-erp-sales-invoices"
+        emptyMessage="لا توجد فواتير مبيعات بعد. أنشئ فاتورة مبيعات جديدة للبدء."
+      />
+    </div>
   );
 }

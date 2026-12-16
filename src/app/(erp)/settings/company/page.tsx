@@ -36,20 +36,44 @@ export default async function CompanySettingsPage() {
   const canManageTaxes = hasTenantPermission(session, "taxes.manage");
 
   const supabase = await createSupabaseServerClient();
-  const [taxRates, coaData, branchesRes, membersRes] = await Promise.all([
-    getTaxRates(tenant.id),
-    getChartOfAccountsData(tenant.id),
-    supabase
-      .from("branches")
-      .select("id", { count: "exact", head: true })
-      .eq("tenant_id", tenant.id)
-      .eq("is_active", true),
-    supabase
-      .from("memberships")
-      .select("id", { count: "exact", head: true })
-      .eq("tenant_id", tenant.id)
-      .in("status", ["active", "invited"]),
-  ]);
+  const [taxRates, coaData, branchesRes, membersRes, integrationsRes, etaRes] =
+    await Promise.all([
+      getTaxRates(tenant.id),
+      getChartOfAccountsData(tenant.id),
+      supabase
+        .from("branches")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenant.id)
+        .eq("is_active", true),
+      supabase
+        .from("memberships")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenant.id)
+        .in("status", ["active", "invited"]),
+      supabase
+        .from("tenant_integrations")
+        .select("category, is_enabled")
+        .eq("tenant_id", tenant.id),
+      supabase
+        .from("eta_configurations")
+        .select("is_enabled, last_connection_status")
+        .eq("tenant_id", tenant.id),
+    ]);
+
+  const integrationList = (integrationsRes.data ?? []) as Array<{
+    category: string;
+    is_enabled: boolean;
+  }>;
+  const isEtaActive =
+    (etaRes.data ?? []).some(
+      (c) => c.is_enabled && c.last_connection_status === "connected"
+    ) ||
+    integrationList.some(
+      (i) => i.category === "eta_live_signer" && i.is_enabled
+    );
+  const isPaymentGatewayActive = integrationList.some(
+    (i) => i.category === "payment_gateway" && i.is_enabled
+  );
 
   const postableAccounts = coaData.accounts.filter(
     (a) => a.is_postable && a.is_active
@@ -148,6 +172,8 @@ export default async function CompanySettingsPage() {
         postableAccounts={postableAccounts}
         canManageSettings={canEdit}
         canManageTaxes={canManageTaxes}
+        isEtaActive={isEtaActive}
+        isPaymentGatewayActive={isPaymentGatewayActive}
       />
     </div>
   );

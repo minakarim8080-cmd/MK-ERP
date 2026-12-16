@@ -25,7 +25,7 @@ export interface PlatformProviderProfile {
   designer_name_ar: string;
   designer_title_ar: string;
   support_email: string;
-  support_phone: string;
+  support_phone: string | null;
   address_ar: string;
   tax_registration_number: string | null;
   commercial_register: string | null;
