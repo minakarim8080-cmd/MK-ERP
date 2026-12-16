@@ -17,6 +17,10 @@ import {
   type FoundationStatCard,
 } from "@/components/dashboard/KpiGrid";
 import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactionsTable";
+import {
+  SetupChecklistCard,
+  type TenantSetupStatus,
+} from "@/components/dashboard/SetupChecklistCard";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { SetupNoticeBanner } from "@/components/ui/DemoBanner";
@@ -44,6 +48,8 @@ interface DashboardViewProps {
   rolesCount: number;
   recentLogs: AuditLogRecord[];
   kpis: ExecutiveDashboardKpis;
+  setupStatus?: TenantSetupStatus;
+  hasPostedActivity?: boolean;
 }
 
 export function DashboardView({
@@ -52,6 +58,8 @@ export function DashboardView({
   rolesCount,
   recentLogs,
   kpis,
+  setupStatus,
+  hasPostedActivity = true,
 }: DashboardViewProps) {
   if (!session.isConfigured) {
     return (
@@ -131,6 +139,12 @@ export function DashboardView({
   const currency = tenant.currency_code;
   const canManageBranches =
     session.activeMembership.permissions.includes("branches.manage");
+  const canManageSetup =
+    session.activeMembership.permissions.includes("tenant.settings.manage") ||
+    session.activeMembership.permissions.includes("accounting.coa.manage");
+
+  const showMoney = (amount: number) =>
+    !hasPostedActivity && amount === 0 ? "—" : formatMoney(amount, currency);
 
   const branchLabel =
     session.activeBranchId === "all"
@@ -203,6 +217,13 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
+      {setupStatus ? (
+        <SetupChecklistCard
+          setupStatus={setupStatus}
+          canManageSetup={canManageSetup}
+        />
+      ) : null}
+
       {/* Row 1: Asymmetric FinTech Bento Command Center (8 + 4) */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* 8-Column North-Star FinTech Liquidity & Area Spline Hero Bento Card */}
@@ -231,7 +252,7 @@ export function DashboardView({
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                  <span>LIVE LEDGER</span>
+                  <span>دفتر الأستاذ المباشر</span>
                 </span>
               </div>
 
@@ -264,28 +285,35 @@ export function DashboardView({
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  السيولة الفورية بالخزائن والبنوك (North-Star Cash Position)
+                  السيولة الفورية بالخزائن والبنوك (المركز النقدي الصافي)
                 </p>
                 <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums dark:text-white sm:text-4xl">
-                  {formatMoney(kpis.cash_and_bank_balance, currency)}
+                  {showMoney(kpis.cash_and_bank_balance)}
                 </p>
+                {!hasPostedActivity ? (
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    لا توجد حركات مرحّلة بعد
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex items-center gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-2 dark:border-emerald-900 dark:bg-emerald-950/40">
                 <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <div>
                   <p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
-                    صافي الربح التشغيلي (هامش {netMarginPct}%)
+                    {hasPostedActivity
+                      ? `صافي الربح التشغيلي (هامش ${netMarginPct}%)`
+                      : "صافي الربح التشغيلي"}
                   </p>
                   <p className="font-mono text-sm font-extrabold text-emerald-800 tabular-nums dark:text-emerald-200">
-                    {formatMoney(kpis.net_profit, currency)}
+                    {showMoney(kpis.net_profit)}
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Smooth Dual-Curve SVG FinTech Area Chart */}
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-950/50">
+            <div className="relative rounded-2xl border border-slate-100 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-950/50">
               <div className="mb-1.5 flex items-center justify-between px-1 text-[10px] font-semibold text-slate-400">
                 <span className="inline-flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 text-brand-700 dark:text-brand-300">
@@ -302,7 +330,14 @@ export function DashboardView({
                 </Link>
               </div>
 
-              <svg viewBox="0 0 520 116" className="h-28 w-full overflow-visible">
+              <svg
+                viewBox="0 0 520 116"
+                className={
+                  !hasPostedActivity
+                    ? "h-28 w-full overflow-visible opacity-20"
+                    : "h-28 w-full overflow-visible"
+                }
+              >
                 <defs>
                   <linearGradient id="mkSplineArea" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#2563EB" stopOpacity="0.24" />
@@ -339,6 +374,21 @@ export function DashboardView({
                 <circle cx="504" cy={yCash} r="6" fill="#2563EB" fillOpacity="0.22" />
                 <circle cx="504" cy={yCash} r="3.5" fill="#2563EB" stroke="white" strokeWidth="1.5" />
               </svg>
+
+              {!hasPostedActivity ? (
+                <div className="absolute inset-x-3 bottom-3 top-9 flex flex-col items-center justify-center gap-2 rounded-xl bg-white/75 px-4 text-center backdrop-blur-[1px] dark:bg-slate-950/75">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    لا توجد حركات مرحّلة لعرض المنحنى المالي بعد
+                  </p>
+                  <Link
+                    href="/sales/new"
+                    className="inline-flex items-center gap-1 rounded-lg bg-brand-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-800"
+                  >
+                    <FilePlus className="h-3.5 w-3.5" />
+                    <span>إنشاء أول فاتورة مبيعات</span>
+                  </Link>
+                </div>
+              ) : null}
             </div>
 
             {/* Bottom 3-Column Bento Sub-Metrics */}
@@ -346,28 +396,28 @@ export function DashboardView({
               <div className="rounded-2xl border border-slate-100 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
                 <p className="text-[11px] font-medium text-slate-500">إيرادات الفترة</p>
                 <p className="mt-1 font-mono text-base font-extrabold text-slate-900 tabular-nums dark:text-white">
-                  {formatMoney(rev, currency)}
+                  {showMoney(rev)}
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">
-                  مصروفات: {formatMoney(exp, currency)}
+                  {hasPostedActivity ? `مصروفات: ${formatMoney(exp, currency)}` : "لا توجد حركات مرحّلة بعد"}
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
                 <p className="text-[11px] font-medium text-slate-500">ذمم العملاء (AR)</p>
                 <p className="mt-1 font-mono text-base font-extrabold text-brand-700 tabular-nums dark:text-brand-300">
-                  {formatMoney(arVal, currency)}
+                  {showMoney(arVal)}
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">
-                  موردون (AP): {formatMoney(pay, currency)}
+                  {hasPostedActivity ? `موردون (AP): ${formatMoney(pay, currency)}` : "لا توجد حركات مرحّلة بعد"}
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
                 <p className="text-[11px] font-medium text-slate-500">قيمة المخزون (IAS 2)</p>
                 <p className="mt-1 font-mono text-base font-extrabold text-amber-700 tabular-nums dark:text-amber-300">
-                  {formatMoney(invVal, currency)}
+                  {showMoney(invVal)}
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">
-                  متوسط مرجح + FIFO
+                  {hasPostedActivity ? "متوسط مرجح + FIFO" : "لا توجد حركات مرحّلة بعد"}
                 </p>
               </div>
             </div>
@@ -441,7 +491,7 @@ export function DashboardView({
                 <span className="font-mono text-xs font-extrabold text-slate-900 dark:text-slate-100">
                   {totalCurrentAssets > 0
                     ? formatMoney(totalCurrentAssets, currency)
-                    : "0"}
+                    : "—"}
                 </span>
               </div>
             </div>
@@ -454,7 +504,7 @@ export function DashboardView({
                 <span>النقدية والبنوك</span>
               </span>
               <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {formatMoney(cashVal, currency)}
+                {showMoney(cashVal)}
               </span>
             </div>
             <div className="flex items-center justify-between">
@@ -463,7 +513,7 @@ export function DashboardView({
                 <span>ذمم العملاء</span>
               </span>
               <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {formatMoney(arVal, currency)}
+                {showMoney(arVal)}
               </span>
             </div>
             <div className="flex items-center justify-between">
@@ -472,7 +522,7 @@ export function DashboardView({
                 <span>المخزون السلعي</span>
               </span>
               <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {formatMoney(invVal, currency)}
+                {showMoney(invVal)}
               </span>
             </div>
 

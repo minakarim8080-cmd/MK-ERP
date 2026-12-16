@@ -9,6 +9,7 @@
 --   5. Complete production -> FG receipt + Lot tracking + Labor/OH absorption
 --   6. WIP GL balance returns to zero & Finished Goods Inventory matches subledger
 --   7. Cross-tenant RLS isolation & 100% balanced posted journals
+-- Triage note (2026-12-14): Aligned test setup to live public.memberships schema and scalar create_fiscal_year_with_periods return.
 -- ============================================================================
 
 begin;
@@ -89,10 +90,10 @@ begin
   select id into v_role_a from public.roles where tenant_id = v_tenant_a and code = 'tenant_admin';
   select id into v_role_b from public.roles where tenant_id = v_tenant_b and code = 'tenant_admin';
 
-  insert into public.tenant_members (tenant_id, user_id, role_id, is_active, all_branches)
+  insert into public.memberships (tenant_id, user_id, role_id, branch_scope, status)
   values
-    (v_tenant_a, v_user_a, v_role_a, true, true),
-    (v_tenant_b, v_user_b, v_role_b, true, true);
+    (v_tenant_a, v_user_a, v_role_a, 'all', 'active'),
+    (v_tenant_b, v_user_b, v_role_b, 'all', 'active');
 
   insert into public.accounts (id, tenant_id, account_type_code, account_code, account_name_ar, account_name_en, normal_balance, financial_statement, account_level, is_postable, allow_manual_entries)
   values
@@ -117,7 +118,7 @@ begin
   perform set_config('request.jwt.claim.sub', v_user_a::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
 
-  select id into v_fy_id from public.create_fiscal_year_with_periods(
+  v_fy_id := public.create_fiscal_year_with_periods(
     v_tenant_a, '2026', 'السنة المالية 2026', date '2026-01-01', date '2026-12-31'
   );
 

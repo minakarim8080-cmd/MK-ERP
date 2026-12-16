@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HrManager } from "@/components/hr/HrManager";
 import { HrSubNav } from "@/components/hr/HrSubNav";
 import { Badge } from "@/components/ui/Badge";
@@ -12,6 +13,10 @@ import {
   getEmployeeAdjustments,
   getEmployees,
 } from "@/lib/expenses/queries";
+
+export const metadata: Metadata = {
+  title: "الموارد البشرية",
+};
 
 export default async function HrPage() {
   const ctx = await getSessionContext();

@@ -10,6 +10,10 @@ import {
 } from "@/lib/auth/session-context";
 import { getSalesInvoices } from "@/lib/commercial/queries";
 
+export const metadata = {
+  title: "فواتير المبيعات",
+};
+
 export default async function SalesPage() {
   const ctx = await getSessionContext();
   if (!ctx.isAuthenticated || !ctx.activeTenant) {

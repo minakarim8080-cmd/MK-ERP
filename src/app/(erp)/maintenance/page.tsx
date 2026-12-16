@@ -13,7 +13,7 @@ import {
 import { getMaintenanceWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "الصيانة وإدارة المعدات | MK ERP",
+  title: "الصيانة وإدارة المعدات",
 };
 
 export default async function MaintenancePage() {

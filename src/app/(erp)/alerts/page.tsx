@@ -13,7 +13,7 @@ import {
 import { getAlertsRemindersWorkbenchData } from "@/lib/wave9/queries";
 
 export const metadata: Metadata = {
-  title: "التنبيهات والتذكيرات الذكية | MK ERP",
+  title: "التنبيهات والتذكيرات الذكية",
 };
 
 export default async function AlertsPage() {

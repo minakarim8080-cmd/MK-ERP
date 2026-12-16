@@ -6,6 +6,7 @@ import {
   getSessionContext,
   hasTenantPermission,
 } from "@/lib/auth/session-context";
+import { mapPostingError } from "@/lib/errors/posting-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PosPaymentMethod } from "@/types";
 
@@ -13,6 +14,13 @@ export interface PosActionState {
   status: "idle" | "success" | "error";
   message: string | null;
   orderNumber?: string;
+  shiftReport?: {
+    expectedCash: number;
+    countedCash: number;
+    cashVariance: number;
+    notes: string;
+    closedAt: string;
+  };
 }
 
 export async function createPosTerminalAction(
@@ -115,7 +123,7 @@ export async function openPosShiftAction(
   });
 
   if (error) {
-    return { status: "error", message: error.message };
+    return { status: "error", message: mapPostingError(error).messageAr };
   }
 
   const row = Array.isArray(data) ? data[0] : null;
@@ -144,15 +152,23 @@ export async function closePosShiftAction(
   });
 
   if (error) {
-    return { status: "error", message: error.message };
+    return { status: "error", message: mapPostingError(error).messageAr };
   }
 
   const row = Array.isArray(data) ? data[0] : null;
+  const expectedCash = Number(row?.expected_cash ?? 0);
   const variance = Number(row?.cash_variance ?? 0);
   revalidatePath("/pos");
   return {
     status: "success",
-    message: `تم إقفال الوردية بنجاح. المتوقع: ${Number(row?.expected_cash ?? 0).toFixed(2)} — الفرق: ${variance.toFixed(2)}.`,
+    message: `تم إقفال الوردية بنجاح. المتوقع: ${expectedCash.toFixed(2)} — الفرق: ${variance.toFixed(2)}.`,
+    shiftReport: {
+      expectedCash,
+      countedCash,
+      cashVariance: variance,
+      notes: notes.trim(),
+      closedAt: new Date().toISOString(),
+    },
   };
 }
 
@@ -191,7 +207,7 @@ export async function postPosSaleAction(input: {
   });
 
   if (error) {
-    return { status: "error", message: error.message };
+    return { status: "error", message: mapPostingError(error).messageAr };
   }
 
   const row = Array.isArray(data) ? data[0] : null;

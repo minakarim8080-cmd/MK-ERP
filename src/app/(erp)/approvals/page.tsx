@@ -5,7 +5,7 @@ import { getPendingApprovalsInbox } from "@/lib/approvals/queries";
 import { getSessionContext } from "@/lib/auth/session-context";
 
 export const metadata: Metadata = {
-  title: "مركز الاعتمادات والترحيل | MK ERP",
+  title: "مركز الاعتمادات والترحيل",
 };
 
 export default async function ApprovalsPage() {

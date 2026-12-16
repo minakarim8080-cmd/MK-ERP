@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
-import { formatMoney, JOURNAL_STATUS_LABELS } from "@/lib/accounting/format";
+import { formatDate, formatMoney, JOURNAL_STATUS_LABELS } from "@/lib/accounting/format";
 import type { PurchaseInvoiceRecord } from "@/types";
 
 interface PurchaseInvoicesTableProps {
@@ -26,7 +26,15 @@ export function PurchaseInvoicesTable({
           href={`/purchases/${r.id}`}
           className="font-mono text-xs font-bold text-brand-700 hover:underline dark:text-brand-300"
         >
-          {r.invoice_number ?? "مسودة (DRAFT)"}
+          {r.invoice_number ?? (
+            <span
+              className="text-slate-400"
+              aria-label="بدون رقم"
+              title="مسودة — لم يُخصَّص رقم بعد"
+            >
+              —
+            </span>
+          )}
         </Link>
       ),
     },
@@ -37,9 +45,9 @@ export function PurchaseInvoicesTable({
       sortable: true,
       render: (r) => (
         <div>
-          <p className="font-mono text-xs">{r.invoice_date}</p>
+          <p className="font-mono text-xs">{formatDate(r.invoice_date)}</p>
           <p className="font-mono text-[10px] text-slate-500">
-            استحقاق: {r.due_date}
+            استحقاق: {formatDate(r.due_date)}
           </p>
         </div>
       ),

@@ -11,7 +11,7 @@ import {
 } from "@/lib/auth/session-context";
 
 export const metadata: Metadata = {
-  title: "مركز الذكاء الاصطناعي (AI Center) | MK ERP",
+  title: "مركز الذكاء الاصطناعي (AI Center)",
 };
 
 export default async function AiCenterPage() {

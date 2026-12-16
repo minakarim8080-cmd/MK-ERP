@@ -10,7 +10,7 @@ import {
 import { getEtaAndTaxWorkbenchData } from "@/lib/finance/phase3-queries";
 
 export const metadata: Metadata = {
-  title: "الضرائب والفاتورة الإلكترونية (ETA) | MK ERP",
+  title: "الضرائب والفاتورة الإلكترونية (ETA)",
 };
 
 export default async function TaxAndEtaSettingsPage() {

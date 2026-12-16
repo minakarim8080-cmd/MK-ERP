@@ -31,8 +31,8 @@ export function CompanyProfileForm({
           role="status"
           className={
             state.status === "success"
-              ? "rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
-              : "rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+              ? "rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+              : "rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
           }
         >
           {state.message}
@@ -43,7 +43,7 @@ export function CompanyProfileForm({
         <div>
           <label
             htmlFor="name"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
             اسم الشركة التجاري
           </label>
@@ -54,14 +54,14 @@ export function CompanyProfileForm({
             required
             disabled={!canEdit}
             defaultValue={tenant.name}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-400"
           />
         </div>
 
         <div>
           <label
             htmlFor="legal_name"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
             الاسم القانوني (اختياري)
           </label>
@@ -71,14 +71,14 @@ export function CompanyProfileForm({
             type="text"
             disabled={!canEdit}
             defaultValue={tenant.legal_name ?? ""}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-400"
           />
         </div>
 
         <div>
           <label
             htmlFor="currency_code"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
             العملة الافتراضية (ISO 3)
           </label>
@@ -90,14 +90,14 @@ export function CompanyProfileForm({
             dir="ltr"
             disabled={!canEdit}
             defaultValue={tenant.currency_code}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-left font-mono text-sm uppercase text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-left font-mono text-sm uppercase text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-400"
           />
         </div>
 
         <div>
           <label
             htmlFor="timezone"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
             المنطقة الزمنية
           </label>
@@ -108,13 +108,13 @@ export function CompanyProfileForm({
             dir="ltr"
             disabled={!canEdit}
             defaultValue={tenant.timezone}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-left font-mono text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-left font-mono text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-400"
           />
         </div>
       </div>
 
       {canEdit ? (
-        <div className="flex justify-end border-t border-slate-100 pt-4">
+        <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
           <button
             type="submit"
             disabled={isPending}
@@ -125,7 +125,7 @@ export function CompanyProfileForm({
           </button>
         </div>
       ) : (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           عرض للقراءة فقط — يتطلب التعديل صلاحية{" "}
           <code className="font-mono">tenant.settings.manage</code>.
         </p>

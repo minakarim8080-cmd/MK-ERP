@@ -10,7 +10,7 @@ import {
 } from "@/lib/auth/session-context";
 
 export const metadata: Metadata = {
-  title: "الأصول الثابتة والإهلاك | MK ERP",
+  title: "الأصول الثابتة والإهلاك",
 };
 
 export default async function FixedAssetsPage() {

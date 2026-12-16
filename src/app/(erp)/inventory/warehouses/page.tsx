@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { InventorySubNav } from "@/components/inventory/InventorySubNav";
 import { WarehousesManager } from "@/components/inventory/WarehousesManager";
 import { Card } from "@/components/ui/Card";
@@ -8,7 +9,17 @@ import {
 } from "@/lib/auth/session-context";
 import { getItemsCatalog, getWarehouses } from "@/lib/inventory/queries";
 
-export default async function InventoryWarehousesPage() {
+export const metadata: Metadata = {
+  title: "المستودعات والأرصدة الافتتاحية",
+};
+
+interface InventoryWarehousesPageProps {
+  searchParams?: Promise<{ item?: string; warehouse?: string }>;
+}
+
+export default async function InventoryWarehousesPage({
+  searchParams,
+}: InventoryWarehousesPageProps) {
   const ctx = await getSessionContext();
   if (!ctx.isAuthenticated || !ctx.activeTenant) {
     return (
@@ -18,6 +29,7 @@ export default async function InventoryWarehousesPage() {
     );
   }
 
+  const resolvedParams = searchParams ? await searchParams : {};
   const [warehouses, items, coa] = await Promise.all([
     getWarehouses(ctx.activeTenant.id),
     getItemsCatalog(ctx.activeTenant.id),
@@ -46,6 +58,8 @@ export default async function InventoryWarehousesPage() {
         postableAccounts={postableAccounts}
         canManageWarehouses={hasTenantPermission(ctx, "inventory.warehouses.manage")}
         canPostMovements={hasTenantPermission(ctx, "inventory.movements.post")}
+        initialItemId={resolvedParams.item}
+        initialWarehouseId={resolvedParams.warehouse}
       />
     </div>
   );

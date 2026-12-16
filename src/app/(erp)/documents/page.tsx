@@ -13,7 +13,7 @@ import {
 import { getDocumentsWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "المستندات والأرشيف الرقمي | MK ERP",
+  title: "المستندات والأرشيف الرقمي",
 };
 
 export default async function DocumentsPage() {

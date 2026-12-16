@@ -307,3 +307,40 @@ export async function updateTenantComplianceSettingsAction(
     message: "تم حفظ إعدادات الضرائب وجاهزية الفاتورة الإلكترونية وبوابة الدفع بنجاح.",
   };
 }
+
+/**
+ * Idempotently provisions operational defaults (COA template, open fiscal year,
+ * main warehouse, standard VAT rates, main treasury cashbox) for the active tenant.
+ */
+export async function provisionCurrentTenantAction(): Promise<TenantActionState> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAuthenticated || !ctx.user || !ctx.activeTenant) {
+    return { status: "error", message: "جلسة غير مصرح بها." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("provision_tenant", {
+    p_tenant_id: ctx.activeTenant.id,
+    p_options: {},
+  });
+
+  if (error) {
+    return {
+      status: "error",
+      message: `تعذّر تهيئة البيانات الأساسية تلقائيًا: ${error.message}`,
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/accounting");
+  revalidatePath("/accounting/accounts");
+  revalidatePath("/accounting/fiscal-years");
+  revalidatePath("/inventory/warehouses");
+  revalidatePath("/sales/new");
+  revalidatePath("/purchases/new");
+
+  return {
+    status: "success",
+    message: "تم تهيئة شجرة الحسابات والسنة المالية والمستودع الرئيسي والضرائب بنجاح.",
+  };
+}

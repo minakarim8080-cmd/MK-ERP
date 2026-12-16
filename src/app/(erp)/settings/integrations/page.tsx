@@ -10,7 +10,7 @@ import { getIntegrationsHubData } from "@/lib/integrations/queries";
 import { getTreasuryAccounts } from "@/lib/treasury/queries";
 
 export const metadata: Metadata = {
-  title: "مركز الربط الخارجي وبوابات الدفع | MK ERP",
+  title: "مركز الربط الخارجي وبوابات الدفع",
 };
 
 export default async function ExternalIntegrationsSettingsPage() {

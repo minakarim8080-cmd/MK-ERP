@@ -13,7 +13,7 @@ import {
 import { getEsignWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "التوقيع الإلكتروني للعقود | MK ERP",
+  title: "التوقيع الإلكتروني للعقود",
 };
 
 export default async function EsignPage() {

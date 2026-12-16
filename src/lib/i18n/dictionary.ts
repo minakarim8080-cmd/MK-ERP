@@ -77,6 +77,7 @@ export const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
     en: "Field Tracking & Geofence Settings",
   },
   "/audit-log": { ar: "سجل التدقيق والرقابة", en: "Audit Log" },
+  "/settings": { ar: "الإعدادات", en: "Settings" },
   "/settings/company": { ar: "إعدادات الشركة", en: "Company Settings" },
   "/settings/billing": { ar: "الاشتراك والفوترة", en: "Subscription & Billing" },
   "/settings/tax-eta": {

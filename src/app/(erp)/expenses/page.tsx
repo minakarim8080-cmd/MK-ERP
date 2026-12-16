@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ExpensesManager } from "@/components/expenses/ExpensesManager";
 import { ExpenseClaimsPanel } from "@/components/expenses/ExpenseClaimsPanel";
 import { Badge } from "@/components/ui/Badge";
@@ -17,6 +18,10 @@ import {
 } from "@/lib/expenses/queries";
 import { getExpenseClaimsData } from "@/lib/operations/phase4-queries";
 import { getTreasuryAccounts } from "@/lib/treasury/queries";
+
+export const metadata: Metadata = {
+  title: "المصروفات وعهد الموظفين",
+};
 
 export default async function ExpensesPage() {
   const ctx = await getSessionContext();

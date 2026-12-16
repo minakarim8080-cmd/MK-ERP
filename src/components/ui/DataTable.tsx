@@ -279,7 +279,7 @@ export function DataTable<T>({
       ) : null}
 
       {/* Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-full min-w-[680px] border-collapse text-xs">
           <thead>
             <tr className="border-y border-slate-200 bg-slate-50/90 font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">

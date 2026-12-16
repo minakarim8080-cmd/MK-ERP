@@ -9,7 +9,7 @@ import {
 import { getAutomationsWorkbenchData } from "@/lib/automations/queries";
 
 export const metadata: Metadata = {
-  title: "الأتمتة والفواتير المتكررة | MK ERP",
+  title: "الأتمتة والفواتير المتكررة",
 };
 
 export default async function AutomationsPage() {

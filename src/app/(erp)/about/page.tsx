@@ -4,7 +4,7 @@ import { getSessionContext } from "@/lib/auth/session-context";
 import { getPlatformProviderProfile } from "@/lib/wave10/queries";
 
 export const metadata: Metadata = {
-  title: "من نحن — MS.HUB Digital | MK ERP",
+  title: "من نحن — MS.HUB Digital",
 };
 
 export default async function AboutMsHubPage() {

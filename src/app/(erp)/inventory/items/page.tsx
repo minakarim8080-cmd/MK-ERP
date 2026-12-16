@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { InventorySubNav } from "@/components/inventory/InventorySubNav";
 import { ItemsManager } from "@/components/inventory/ItemsManager";
 import { Card } from "@/components/ui/Card";
@@ -10,7 +11,12 @@ import {
   getItemCategories,
   getItemsCatalog,
   getUnitsOfMeasure,
+  getWarehouses,
 } from "@/lib/inventory/queries";
+
+export const metadata: Metadata = {
+  title: "دليل الأصناف",
+};
 
 export default async function InventoryItemsPage() {
   const ctx = await getSessionContext();
@@ -22,15 +28,17 @@ export default async function InventoryItemsPage() {
     );
   }
 
-  const [items, categories, uoms, coa] = await Promise.all([
+  const [items, categories, uoms, coa, warehouses] = await Promise.all([
     getItemsCatalog(ctx.activeTenant.id),
     getItemCategories(ctx.activeTenant.id),
     getUnitsOfMeasure(ctx.activeTenant.id),
     getChartOfAccountsData(ctx.activeTenant.id),
+    getWarehouses(ctx.activeTenant.id),
   ]);
 
   const postableAccounts = coa.accounts.filter((a) => a.is_active && a.is_postable);
   const canManage = hasTenantPermission(ctx, "inventory.items.manage");
+  const canPostMovements = hasTenantPermission(ctx, "inventory.movements.post");
 
   return (
     <div className="space-y-6">
@@ -49,9 +57,11 @@ export default async function InventoryItemsPage() {
         items={items}
         categories={categories}
         uoms={uoms}
+        warehouses={warehouses}
         postableAccounts={postableAccounts}
         currencyCode={ctx.activeTenant.currency_code}
         canManage={canManage}
+        canPostMovements={canPostMovements}
       />
     </div>
   );

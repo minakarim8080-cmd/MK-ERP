@@ -10,7 +10,7 @@ import {
 import { getHrAttendanceAndLeaveData } from "@/lib/hr/payroll-queries";
 
 export const metadata: Metadata = {
-  title: "الحضور والانصراف والإجازات | MK ERP",
+  title: "الحضور والانصراف والإجازات",
 };
 
 export default async function HrAttendancePage() {

@@ -11,7 +11,7 @@ import { getTenantBillingPortalData } from "@/lib/billing/queries";
 import { getTenantOfficialContracts } from "@/lib/wave10/queries";
 
 export const metadata: Metadata = {
-  title: "الاشتراك والفوترة | MK ERP",
+  title: "الاشتراك والفوترة",
 };
 
 export default async function TenantBillingPage({

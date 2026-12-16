@@ -10,7 +10,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { TenantModuleEntitlementRecord } from "@/types";
 
 export const metadata: Metadata = {
-  title: "وحدات النظام المفعّلة | MK ERP",
+  title: "وحدات النظام المفعّلة",
 };
 
 export default async function TenantModulesPage() {

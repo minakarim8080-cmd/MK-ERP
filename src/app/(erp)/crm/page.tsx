@@ -11,7 +11,7 @@ import {
 import { getCrmWorkbenchData } from "@/lib/crm/queries";
 
 export const metadata: Metadata = {
-  title: "إدارة علاقات العملاء (CRM) | MK ERP",
+  title: "إدارة علاقات العملاء (CRM)",
 };
 
 export default async function CrmPage() {

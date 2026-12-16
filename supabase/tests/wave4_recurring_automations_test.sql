@@ -8,6 +8,7 @@
 --   4. Monthly recurring sales invoice (auto_post=false) -> draft invoice + lines
 --   5. Paused template skipped by execution engine
 --   6. Cross-tenant RLS isolation across templates & execution logs
+-- Triage note (2026-12-14): Aligned test setup to live public.memberships schema.
 -- ============================================================================
 
 begin;
@@ -70,10 +71,10 @@ begin
   select id into v_role_a from public.roles where tenant_id = v_tenant_a and code = 'tenant_admin';
   select id into v_role_b from public.roles where tenant_id = v_tenant_b and code = 'tenant_admin';
 
-  insert into public.tenant_members (tenant_id, user_id, role_id, is_active, all_branches)
+  insert into public.memberships (tenant_id, user_id, role_id, branch_scope, status)
   values
-    (v_tenant_a, v_user_a, v_role_a, true, true),
-    (v_tenant_b, v_user_b, v_role_b, true, true);
+    (v_tenant_a, v_user_a, v_role_a, 'all', 'active'),
+    (v_tenant_b, v_user_b, v_role_b, 'all', 'active');
 
   insert into public.accounts (id, tenant_id, account_type_code, account_code, account_name_ar, account_name_en, normal_balance, financial_statement, account_level, is_postable, allow_manual_entries)
   values

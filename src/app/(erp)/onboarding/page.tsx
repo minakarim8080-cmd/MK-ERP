@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { SubscriptionPlanRecord } from "@/types";
 
 export const metadata: Metadata = {
-  title: "تأسيس شركة جديدة | MK ERP",
+  title: "تأسيس شركة جديدة",
 };
 
 export default async function OnboardingPage() {

@@ -6,6 +6,7 @@ import {
   getSessionContext,
   hasTenantPermission,
 } from "@/lib/auth/session-context";
+import { mapPostingError } from "@/lib/errors/posting-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ItemTrackingMode, ItemType, ValuationMethod } from "@/types";
 
@@ -183,9 +184,78 @@ export async function createItemAction(
     metadata: { sku, name_ar: nameAr, item_type: itemType },
   });
 
+  // Optional Opening Stock Receipt upon stocked item creation
+  const openingQty = Number(formData.get("opening_qty") ?? 0);
+  const openingUnitCost = Number(formData.get("opening_unit_cost") ?? 0);
+  const openingWarehouseId = String(formData.get("opening_warehouse_id") ?? "").trim();
+  const openingOffsetGlId = String(
+    formData.get("opening_offset_gl_account_id") ?? ""
+  ).trim();
+
+  let openingMsg = "";
+  if (
+    itemType === "stocked" &&
+    Number.isFinite(openingQty) &&
+    openingQty > 0 &&
+    openingWarehouseId &&
+    openingOffsetGlId
+  ) {
+    const today = new Date().toISOString().slice(0, 10);
+    const costStr =
+      Number.isFinite(openingUnitCost) && openingUnitCost >= 0
+        ? openingUnitCost.toFixed(4)
+        : "0.0000";
+
+    const docRes = await supabase.rpc("create_and_post_stock_adjustment_doc", {
+      p_tenant_id: ctx.activeTenant.id,
+      p_warehouse_id: openingWarehouseId,
+      p_item_id: created.id,
+      p_movement_date: today,
+      p_direction: "opening_stock",
+      p_qty: openingQty.toFixed(4),
+      p_unit_cost: costStr,
+      p_offset_gl_account_id: openingOffsetGlId,
+      p_reason_code: "opening_balance",
+      p_notes: `رصيد افتتاحي عند تعريف الصنف ${sku}`,
+    });
+
+    let openingErr = docRes.error;
+    if (
+      openingErr &&
+      (openingErr.code === "PGRST202" ||
+        openingErr.message.toLowerCase().includes("could not find the function"))
+    ) {
+      const legacyRes = await supabase.rpc("post_stock_adjustment", {
+        p_tenant_id: ctx.activeTenant.id,
+        p_warehouse_id: openingWarehouseId,
+        p_item_id: created.id,
+        p_movement_date: today,
+        p_direction: "opening_stock",
+        p_qty: openingQty.toFixed(4),
+        p_unit_cost: costStr,
+        p_offset_gl_account_id: openingOffsetGlId,
+        p_notes: `رصيد افتتاحي عند تعريف الصنف ${sku}`,
+      });
+      openingErr = legacyRes.error;
+    }
+
+    if (openingErr) {
+      const mapped = mapPostingError(openingErr);
+      openingMsg = ` (تم حفظ الصنف، لكن تعذّر ترحيل الرصيد الافتتاحي: ${mapped.messageAr})`;
+    } else {
+      openingMsg = ` وتم ترحيل الرصيد الافتتاحي (${openingQty}) بنجاح.`;
+    }
+    revalidatePath("/inventory/warehouses");
+    revalidatePath("/accounting/journals");
+    revalidatePath("/accounting/trial-balance");
+  }
+
   revalidatePath("/inventory");
   revalidatePath("/inventory/items");
-  return { status: "success", message: `تم تسجيل الصنف "${nameAr}" (${sku}) بنجاح.` };
+  return {
+    status: "success",
+    message: `تم تسجيل الصنف "${nameAr}" (${sku}) بنجاح.${openingMsg}`,
+  };
 }
 
 export async function createWarehouseAction(
@@ -264,6 +334,7 @@ export async function postStockAdjustmentAction(
   const itemId = String(formData.get("item_id") ?? "").trim();
   const movementDate = String(formData.get("movement_date") ?? "").trim();
   const direction = String(formData.get("direction") ?? "opening_stock").trim();
+  const reasonCode = String(formData.get("reason_code") ?? "count_variance").trim();
   const qty = Number(formData.get("qty") ?? 0);
   const unitCost = Number(formData.get("unit_cost") ?? 0);
   const offsetGlId = String(formData.get("offset_gl_account_id") ?? "").trim();
@@ -277,23 +348,55 @@ export async function postStockAdjustmentAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("post_stock_adjustment", {
+  const unitCostStr =
+    Number.isFinite(unitCost) && unitCost >= 0 ? unitCost.toFixed(4) : "0.0000";
+
+  let docNumber: string | undefined;
+  let entryNumber: string | undefined;
+
+  const docRes = await supabase.rpc("create_and_post_stock_adjustment_doc", {
     p_tenant_id: ctx.activeTenant.id,
     p_warehouse_id: warehouseId,
     p_item_id: itemId,
     p_movement_date: movementDate,
     p_direction: direction,
     p_qty: qty.toFixed(4),
-    p_unit_cost: Number.isFinite(unitCost) && unitCost >= 0 ? unitCost.toFixed(4) : "0.0000",
+    p_unit_cost: unitCostStr,
     p_offset_gl_account_id: offsetGlId,
+    p_reason_code: reasonCode,
     p_notes: notes,
   });
 
-  if (error) {
-    return { status: "error", message: error.message };
+  let rpcError = docRes.error;
+  if (!rpcError) {
+    const row = Array.isArray(docRes.data) ? docRes.data[0] : null;
+    docNumber = row?.adjustment_number;
+    entryNumber = row?.entry_number;
+  } else if (
+    rpcError.code === "PGRST202" ||
+    rpcError.message.toLowerCase().includes("could not find the function")
+  ) {
+    const legacyRes = await supabase.rpc("post_stock_adjustment", {
+      p_tenant_id: ctx.activeTenant.id,
+      p_warehouse_id: warehouseId,
+      p_item_id: itemId,
+      p_movement_date: movementDate,
+      p_direction: direction,
+      p_qty: qty.toFixed(4),
+      p_unit_cost: unitCostStr,
+      p_offset_gl_account_id: offsetGlId,
+      p_notes: notes,
+    });
+    rpcError = legacyRes.error;
+    const row = Array.isArray(legacyRes.data) ? legacyRes.data[0] : null;
+    entryNumber = row?.entry_number;
   }
 
-  const row = Array.isArray(data) ? data[0] : null;
+  if (rpcError) {
+    const mapped = mapPostingError(rpcError);
+    return { status: "error", message: mapped.messageAr };
+  }
+
   revalidatePath("/inventory");
   revalidatePath("/inventory/warehouses");
   revalidatePath("/inventory/transfers");
@@ -302,8 +405,8 @@ export async function postStockAdjustmentAction(
 
   return {
     status: "success",
-    message: row?.entry_number
-      ? `تم ترحيل الحركة المخزنية وإنشاء القيد ${row.entry_number} بنجاح.`
+    message: entryNumber
+      ? `تم ترحيل مستند التسوية ${docNumber ?? ""} وإنشاء القيد ${entryNumber} بنجاح.`
       : "تم ترحيل الحركة المخزنية بنجاح.",
   };
 }

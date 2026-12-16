@@ -1,69 +1,38 @@
-# MK ERP — Commercial Multi-Tenant SaaS ERP Platform
+# MK ERP — Multi-Tenant SaaS Enterprise Resource Planning
 
-**MK ERP** هي منصة سحابية تجارية متعددة الشركات (**Multi-Tenant SaaS ERP**) مبنية على **Next.js 15 (App Router)** و**React 19** و**TypeScript** و**Tailwind CSS** و**Supabase PostgreSQL** و**Row Level Security (RLS)** وفقًا للمعايير المحاسبية الدولية (**IAS 1**, **IAS 2**, **IAS 7**, **IFRS 15**, و**FIFO AR/AP Aging**).
+MK ERP is an enterprise-grade, Arabic-first (RTL) multi-tenant SaaS ERP platform built with **Next.js App Router (TypeScript)**, **Tailwind CSS**, and **Supabase PostgreSQL** (`SECURITY DEFINER` accounting/inventory engines + 100% `FORCE ROW LEVEL SECURITY`).
 
-## 1. البنية المعمارية والمعايير الدولية
+## Automated Repository Metrics
 
-- **هوية المنتج:** `MK ERP` — منصة SaaS تجارية مستقلة؛ العملاء (مثل شركة `Michael Roxi` وفروعها `Roxy` و`Downtown` و`Obour`) هم مجرّد سجلات ديناميكية في جدولي `tenants` و`branches`.
-- **الدقة المالية والرقابية:**
-  - جميع المبالغ تُخزّن بدقة `NUMERIC(18, 4)` وأسعار الصرف بدقة `NUMERIC(18, 6)` دون أي حسابات Floating-Point.
-  - الترحيل الذري (Atomic Posting) عبر دوال `PostgreSQL SECURITY DEFINER` مع منع تعديل أو حذف المستندات المرحّلة (`FORCE ROW LEVEL SECURITY` + Immutability Triggers) واعتماد العكس المحاسبي فقط (Reversal Entries).
-  - عزل كامل للمستأجرين عبر `tenant_id` ومفاتيح خارجية مركبة `(tenant_id, id)` و`FORCE ROW LEVEL SECURITY` على **49 جدولًا** في مخطط `public` بنسبة **100%**.
+<!-- METRICS:START -->
+| Metric | Count | Source |
+| --- | ---: | --- |
+| SQL Migrations | 72 | `supabase/migrations/*.sql` |
+| Public Base Tables | 142 | `CREATE TABLE public.*` |
+| PostgreSQL RPC Functions | 226 | `CREATE FUNCTION public.*` |
+| SQL Verification Suites | 21 | `supabase/tests/*.sql` |
+| Next.js App Routes (Pages) | 83 | `src/app/**/page.tsx` |
+| Next.js API Route Handlers | 2 | `src/app/**/route.ts` |
+<!-- METRICS:END -->
 
-## 2. الوحدات المكتملة (Modules)
+## Architecture & Engineering Docs
 
-1. **الأساس متعدد المستأجرين وحوكمة SaaS:**
-   - إدارة الشركات المشتركة، الباقات، قيود الحصص (`guard_tenant_branch_quota` و`guard_tenant_membership_quota`)، الأدوار والصلاحيات (`RBAC`)، وسجل التدقيق غير القابل للتعديل (`audit_logs` و`subscription_events`).
-   - بوابة تأسيس ذاتية للعملاء الجدد (`/onboarding`) لإنشاء شركة وفترة تجريبية تلقائيًا.
-   - لوحة إدارة منصة MK ERP المستقلة (`/platform`, `/platform/tenants`, `/platform/plans`, `/platform/audit`) مع إحصائيات الاستخدام الفعلية وصحة النظام.
-2. **المحاسبة المالية (Core Double-Entry Engine):**
-   - شجرة الحسابات الهرمية، مراكز التكلفة، السنوات والفترات المالية (فتح/إغلاق/إعادة فتح مع سجل تدقيق)، قيود اليومية المزدوجة، الأستاذ العام، وميزان المراجعة (`/accounting/*`, `/cost-centers`).
-3. **الخزائن والبنوك والتسويات (`/treasury/*`):**
-   - حسابات الصناديق والبنوك المرتبطة بشجرة الحسابات، سندات القبض والصرف والتحويل الداخلي، جرد الخزينة، وكشوف التسوية البنكية.
-4. **العملاء والموردون وأعمار الديون (`/parties/*`):**
-   - ملفات العملاء والموردين، حدود الائتمان، الأرصدة الافتتاحية عبر قيود اليومية، كشوف الحساب التفصيلية، وأعمار الذمم بنظام التخصيص الدولي **FIFO** (`get_party_aging`).
-5. **المخزون والمستودعات — IAS 2 (`/inventory/*`):**
-   - الأصناف والباركود، المستودعات المرتبطة بالفروع، الجرد المستمر وتحديث متوسط التكلفة المرجح (**Perpetual WAC**)، التسويات المخزنية، والتحويلات بين المستودعات والفروع.
-6. **المبيعات والمشتريات ونقاط البيع — IFRS 15 (`/sales/*`, `/purchases/*`, `/pos`):**
-   - فواتير المبيعات والمشتريات والضرائب القابلة للتخصيص، وتوليد قيود الإيراد و`COGS` والمخزون والذمم ذريًا.
-   - كاشير نقاط البيع السريعة (`POS`) بفتح وإغلاق الورديات، فحص حدود الخصم (`discount_limit_percent`)، الدفع المختلط (نقدي + شبكة)، وحساب عجز/زيادة الصندوق.
-7. **المصروفات والموارد البشرية التأسيسية (`/expenses`, `/hr`):**
-   - فئات وسندات المصروفات مع دورة الاعتماد والترحيل والعكس.
-   - الأقسام والملفات الوظيفية والرواتب الأساسية والسلف والحوافز والخصومات.
-8. **مركز التقارير المالية (IFRS) ولوحة الإدارة التنفيذية (`/reports`, `/`):**
-   - قائمة الدخل (**IAS 1**)، قائمة المركز المالي المتوازنة (**IAS 1**: `Assets = Liabilities + Equity`)، قائمة التدفقات النقدية (**IAS 7**)، ومقارنة أداء الفروع.
-9. **مركز الاعتمادات الموحد وإعدادات الضرائب والامتثال (`/approvals`, `/settings/company`):**
-   - صندوق موحّد لمراجعة واعتماد وترحيل مسودات القيود والسندات والمصروفات والفواتير.
-   - إدارة معدلات الضرائب (`tax_rates`) وتهيئة التسجيل الضريبي والفاتورة الإلكترونية المصرية (ETA Readiness) وبوابات الدفع (وضع تجهيز فقط).
+- [Posting Paths & GL Lifecycle](docs/posting-paths.md) — unified `post_document()` entrypoint, atomic `create_and_post_*_invoice()` RPCs, and period/immutability invariants.
+- [Inventory Costing & Valuation](docs/costing.md) — perpetual Weighted Average Cost (WAC), lot traceability, and `stock_adjustment_documents`.
+- [Financial Reporting & Reconciliation](docs/reporting.md) — Trial Balance, IAS 1 Income Statement / Balance Sheet, IAS 7 Cash Flow, and Year-End Closing.
 
-## 3. قاعدة البيانات والاختبارات المؤتمتة
+## Verification & Local Setup
 
-- **الترحيلات (`supabase/migrations/`):** 23 ملف ترحيل مرقم (`202612100001` حتى `202612100023`).
-- **الاختبارات المعاملاتية (`supabase/tests/`):** 7 حزم اختبارات SQL (`BEGIN ... ROLLBACK`) تغطي:
-  1. `rls_isolation_test.sql` (عزل المستأجرين والصلاحيات)
-  2. `accounting_engine_test.sql` (التوازن المحاسبي، الفترات المغلقة، العكس، ومنع التعديل)
-  3. `treasury_engine_test.sql` (السندات والتحويلات والجرد والتسوية)
-  4. `parties_engine_test.sql` (العملاء والموردون وFIFO Aging)
-  5. `inventory_sales_purchases_test.sql` (WAC، التحويلات، وفواتير المبيعات والمشتريات)
-  6. `pos_expenses_reports_test.sql` (POS، المصروفات، HR، وIFRS Reports)
-  7. `saas_platform_onboarding_test.sql` (التأسيس الذاتي، حدود الباقات، وإدارة المنصة)
-
-## 4. التشغيل المحلي والفحوصات
-
-1. تثبيت الاعتماديات:
-   ```cmd
+1. Install dependencies:
+   ```bash
    npm install
    ```
-2. إعداد متغيرات البيئة (انسخ `.env.example` إلى `.env.local` وأضف مفاتيح مشروع Supabase):
-   ```cmd
-   copy .env.example .env.local
-   ```
-   > تنبيه أمني: لا تضع `SUPABASE_SERVICE_ROLE_KEY` أبدًا في أي كود واجهة (`NEXT_PUBLIC_*`).
-3. فحص الأنواع وجودة الكود وبناء الإنتاج:
-   ```cmd
-   npm run typecheck && npm run lint && npm run build
-   ```
-4. تشغيل خادم التطوير:
-   ```cmd
-   npm run dev
+2. Apply Supabase migrations in order (`supabase/migrations/*.sql`) or run `supabase/APPLY_WAVE11_AUDIT_REMEDIATION.sql` on an existing database, followed by `supabase/tests/wave11_audit_acceptance_test.sql`.
+3. Verify SQL hygiene, types, lint, and production build:
+   ```bash
+   npm run metrics:readme
+   npm run verify:hygiene
+   npm run typecheck
+   npm run lint
+   npm run build
    ```

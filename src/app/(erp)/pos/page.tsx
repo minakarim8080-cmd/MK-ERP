@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PosWorkbench } from "@/components/pos/PosWorkbench";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -14,6 +15,10 @@ import {
   getRecentPosOrders,
 } from "@/lib/pos/queries";
 import { getTreasuryAccounts } from "@/lib/treasury/queries";
+
+export const metadata: Metadata = {
+  title: "نقطة البيع (POS)",
+};
 
 export default async function PosPage() {
   const ctx = await getSessionContext();

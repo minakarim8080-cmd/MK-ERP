@@ -17,7 +17,9 @@ import type {
   AccountRecord,
   ItemCategoryRecord,
   ItemRecord,
+  ItemType,
   UomRecord,
+  WarehouseRecord,
 } from "@/types";
 
 const INITIAL_STATE: InventoryActionState = { status: "idle", message: null };
@@ -26,9 +28,11 @@ interface ItemsManagerProps {
   items: ItemRecord[];
   categories: ItemCategoryRecord[];
   uoms: UomRecord[];
+  warehouses?: WarehouseRecord[];
   postableAccounts: AccountRecord[];
   currencyCode: string;
   canManage: boolean;
+  canPostMovements?: boolean;
 }
 
 const ITEM_TYPE_LABEL: Record<string, string> = {
@@ -41,14 +45,26 @@ export function ItemsManager({
   items,
   categories,
   uoms,
+  warehouses = [],
   postableAccounts,
   currencyCode,
   canManage,
+  canPostMovements = false,
 }: ItemsManagerProps) {
   const { pushToast } = useUiPreferences();
   const [activeForm, setActiveForm] = useState<"item" | "category" | "uom" | null>(
     null
   );
+  const [newItemType, setNewItemType] = useState<ItemType>("stocked");
+
+  const defaultOpeningOffsetGl =
+    postableAccounts.find(
+      (a) => a.account_code === "311100" || a.account_code === "3101"
+    )?.id ??
+    postableAccounts.find((a) => a.account_type_code === "equity")?.id ??
+    "";
+  const activeWarehouses = warehouses.filter((w) => w.is_active);
+  const defaultWarehouseId = activeWarehouses[0]?.id ?? "";
 
   const [itemState, itemAction, itemPending] = useActionState(
     createItemAction,
@@ -339,7 +355,8 @@ export function ItemsManager({
               </label>
               <select
                 name="item_type"
-                defaultValue="stocked"
+                value={newItemType}
+                onChange={(e) => setNewItemType(e.target.value as ItemType)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="stocked">صنف مخزني (جرد مستمر IAS 2)</option>
@@ -539,6 +556,75 @@ export function ItemsManager({
                 ))}
               </select>
             </div>
+
+            {newItemType === "stocked" && canPostMovements && activeWarehouses.length > 0 ? (
+              <div className="rounded-xl border border-brand-200/80 bg-brand-50/40 p-3 dark:border-brand-900/50 dark:bg-brand-950/20 sm:col-span-3">
+                <p className="mb-2 text-xs font-bold text-brand-900 dark:text-brand-200">
+                  رصيد افتتاحي عند الإنشاء (اختياري — يُرحّل قيد افتتاحي تلقائيًا)
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                      الكمية الافتتاحية
+                    </label>
+                    <input
+                      name="opening_qty"
+                      type="number"
+                      step="0.0001"
+                      min="0"
+                      defaultValue="0"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                      تكلفة الوحدة ({currencyCode})
+                    </label>
+                    <input
+                      name="opening_unit_cost"
+                      type="number"
+                      step="0.0001"
+                      min="0"
+                      defaultValue="0"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                      المستودع
+                    </label>
+                    <select
+                      name="opening_warehouse_id"
+                      defaultValue={defaultWarehouseId}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    >
+                      {activeWarehouses.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.code} — {w.name_ar}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                      حساب المقابل (أرصدة افتتاحية)
+                    </label>
+                    <select
+                      name="opening_offset_gl_account_id"
+                      defaultValue={defaultOpeningOffsetGl}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    >
+                      <option value="">اختر الحساب...</option>
+                      {postableAccounts.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.account_code} — {a.account_name_ar}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ) : null}
 
             <div className="flex justify-end gap-2 pt-2 sm:col-span-3">
               <button

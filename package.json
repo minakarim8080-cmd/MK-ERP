@@ -5,10 +5,12 @@
   "description": "MK ERP — Commercial Multi-Tenant SaaS ERP Platform",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-with-heap.mjs",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:hygiene": "node scripts/verify-sql-hygiene.mjs && node scripts/generate-readme-metrics.mjs --check",
+    "metrics:readme": "node scripts/generate-readme-metrics.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

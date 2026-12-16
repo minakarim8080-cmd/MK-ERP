@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight, Home } from "lucide-react";
 import { useUiPreferences } from "@/components/ui/UiPreferencesProvider";
 import { getRouteLabel } from "@/lib/i18n/dictionary";
 
+const CONTAINER_ONLY_ROUTES = new Set(["/settings"]);
+
 export function Breadcrumbs() {
   const pathname = usePathname();
   const { locale } = useUiPreferences();
@@ -40,8 +42,14 @@ export function Breadcrumbs() {
       {crumbs.map((crumb) => (
         <span key={crumb.href} className="inline-flex items-center gap-1.5">
           <Sep className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-          {crumb.isLast ? (
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
+          {crumb.isLast || CONTAINER_ONLY_ROUTES.has(crumb.href) ? (
+            <span
+              className={
+                crumb.isLast
+                  ? "font-semibold text-slate-800 dark:text-slate-200"
+                  : "px-1.5 py-0.5 text-slate-500 dark:text-slate-400"
+              }
+            >
               {crumb.label}
             </span>
           ) : (

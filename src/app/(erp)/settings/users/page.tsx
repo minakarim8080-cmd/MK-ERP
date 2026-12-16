@@ -19,7 +19,7 @@ import type {
 } from "@/types";
 
 export const metadata: Metadata = {
-  title: "المستخدمون والدعوات والكيانات القانونية | MK ERP",
+  title: "المستخدمون والدعوات والكيانات القانونية",
 };
 
 interface RawMembershipQueryRow {

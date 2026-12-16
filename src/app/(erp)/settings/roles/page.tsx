@@ -14,7 +14,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PermissionRecord } from "@/types";
 
 export const metadata: Metadata = {
-  title: "الأدوار والصلاحيات (RBAC) | MK ERP",
+  title: "الأدوار والصلاحيات (RBAC)",
 };
 
 interface RawRoleRow {

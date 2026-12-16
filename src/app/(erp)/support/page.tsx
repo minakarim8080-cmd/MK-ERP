@@ -12,7 +12,7 @@ import {
 import { getSupportHelpdeskData } from "@/lib/wave5/queries";
 
 export const metadata: Metadata = {
-  title: "خدمة العملاء وتذاكر الدعم (SLA) | MK ERP",
+  title: "خدمة العملاء وتذاكر الدعم (SLA)",
 };
 
 export default async function SupportPage() {

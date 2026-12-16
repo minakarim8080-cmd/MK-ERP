@@ -27,6 +27,8 @@ interface WarehousesManagerProps {
   postableAccounts: AccountRecord[];
   canManageWarehouses: boolean;
   canPostMovements: boolean;
+  initialItemId?: string;
+  initialWarehouseId?: string;
 }
 
 export function WarehousesManager({
@@ -36,10 +38,23 @@ export function WarehousesManager({
   postableAccounts,
   canManageWarehouses,
   canPostMovements,
+  initialItemId,
+  initialWarehouseId,
 }: WarehousesManagerProps) {
   const { pushToast } = useUiPreferences();
-  const [panel, setPanel] = useState<"warehouse" | "adjustment" | null>(null);
+  const [panel, setPanel] = useState<"warehouse" | "adjustment" | null>(
+    (initialItemId || initialWarehouseId) && canPostMovements
+      ? "adjustment"
+      : null
+  );
   const today = new Date().toISOString().slice(0, 10);
+
+  const defaultOffsetGl =
+    postableAccounts.find(
+      (a) => a.account_code === "311100" || a.account_code === "3101"
+    )?.id ??
+    postableAccounts.find((a) => a.account_type_code === "equity")?.id ??
+    "";
 
   const [whState, whAction, whPending] = useActionState(
     createWarehouseAction,
@@ -232,6 +247,7 @@ export function WarehousesManager({
 
             <select
               name="warehouse_id"
+              defaultValue={initialWarehouseId ?? warehouses.find((w) => w.is_active)?.id ?? ""}
               required
               className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
             >
@@ -247,6 +263,7 @@ export function WarehousesManager({
 
             <select
               name="item_id"
+              defaultValue={initialItemId ?? ""}
               required
               className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
             >
@@ -256,6 +273,18 @@ export function WarehousesManager({
                   {i.sku} — {i.name_ar}
                 </option>
               ))}
+            </select>
+
+            <select
+              name="reason_code"
+              defaultValue={initialItemId ? "opening_balance" : "count_variance"}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value="opening_balance">سبب: رصيد افتتاحي</option>
+              <option value="count_variance">سبب: فروق جرد دوري</option>
+              <option value="damage">سبب: تالف / هالك</option>
+              <option value="revaluation">سبب: إعادة تقييم</option>
+              <option value="other">سبب: تسوية أخرى</option>
             </select>
 
             <input
@@ -286,8 +315,9 @@ export function WarehousesManager({
 
             <select
               name="offset_gl_account_id"
+              defaultValue={defaultOffsetGl}
               required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 sm:col-span-2"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
             >
               <option value="">
                 حساب المقابل المحاسبي (مثال: أرصدة افتتاحية / فروق الجرد) *

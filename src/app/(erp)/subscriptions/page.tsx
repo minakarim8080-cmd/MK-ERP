@@ -13,7 +13,7 @@ import {
 import { getSubscriptionsWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "الاشتراكات والعقود الدورية | MK ERP",
+  title: "الاشتراكات والعقود الدورية",
 };
 
 export default async function SubscriptionsPage() {

@@ -13,7 +13,7 @@ import {
 import { getBiAnalyticsWorkbenchData } from "@/lib/wave9/queries";
 
 export const metadata: Metadata = {
-  title: "استوديو لوحات BI والتقارير المتكاملة | MK ERP",
+  title: "استوديو لوحات BI والتقارير المتكاملة",
 };
 
 export default async function AnalyticsStudioPage({

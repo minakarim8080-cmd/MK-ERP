@@ -13,7 +13,7 @@ import {
 import { getFieldOpsWorkbenchData } from "@/lib/wave9/queries";
 
 export const metadata: Metadata = {
-  title: "تتبع المناديب والزيارات الميدانية (GPS) | MK ERP",
+  title: "تتبع المناديب والزيارات الميدانية (GPS)",
 };
 
 export default async function FieldOpsPage() {

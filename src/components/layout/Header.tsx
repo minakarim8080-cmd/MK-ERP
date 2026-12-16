@@ -468,7 +468,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
                 className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-start hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
               >
                 <GitBranch className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
-                <span className="max-w-[110px] truncate text-xs font-medium text-slate-800 dark:text-slate-200 sm:max-w-[140px]">
+                <span className="max-w-[72px] truncate text-xs font-medium text-slate-800 dark:text-slate-200 sm:max-w-[140px]">
                   {activeBranchId === "all"
                     ? t.allBranches
                     : activeBranch?.name_ar || activeBranch?.name}
@@ -538,7 +538,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
         </div>
 
         {/* End side: Search + Quick Create + Lang + Theme + Notifications + Platform + User */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {/* Global Search Trigger */}
           <button
             type="button"
@@ -570,7 +570,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
                 type="button"
                 onClick={() => toggleMenu("quickCreate")}
                 aria-label={t.quickCreate}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 via-brand-600 to-indigo-600 px-3 text-xs font-semibold text-white shadow-sm shadow-brand-600/25 transition-all hover:brightness-105"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-700 via-brand-600 to-indigo-600 px-2.5 text-xs font-semibold text-white shadow-sm shadow-brand-600/25 transition-all hover:brightness-105 sm:px-3"
               >
                 <Plus className="h-4 w-4" />
                 <span className="hidden xl:inline">{t.quickCreate}</span>
@@ -612,7 +612,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
             onClick={toggleLocale}
             title={t.switchLang}
             aria-label={t.switchLang}
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="hidden h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:inline-flex"
           >
             <Globe className="h-3.5 w-3.5" />
             <span className="font-mono text-[11px]">
@@ -652,7 +652,7 @@ export function Header({ onOpenSearch, onOpenAppSwitcher }: HeaderProps) {
             </button>
 
             {openMenu === "notifications" ? (
-              <div className="absolute end-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+              <div className="absolute end-0 mt-2 w-80 max-w-[92vw] rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                   <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                     {t.notifications}

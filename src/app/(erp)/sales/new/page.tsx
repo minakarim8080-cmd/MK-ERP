@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { InvoiceForm } from "@/components/commercial/InvoiceForm";
 import { Card } from "@/components/ui/Card";
 import {
+  getAccountingOverview,
   getChartOfAccountsData,
   getCostCenters,
 } from "@/lib/accounting/queries";
@@ -13,6 +15,11 @@ import {
 import { getTaxRates } from "@/lib/commercial/queries";
 import { getItemsCatalog, getWarehouses } from "@/lib/inventory/queries";
 import { getCustomersWithBalances } from "@/lib/parties/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "فاتورة مبيعات جديدة",
+};
 
 export default async function NewSalesInvoicePage() {
   const ctx = await getSessionContext();
@@ -24,7 +31,8 @@ export default async function NewSalesInvoicePage() {
     );
   }
 
-  const [customers, warehouses, items, coa, costCenters, taxRates] =
+  const supabase = await createSupabaseServerClient();
+  const [customers, warehouses, items, coa, costCenters, taxRates, overview, balRes] =
     await Promise.all([
       getCustomersWithBalances(ctx.activeTenant.id),
       getWarehouses(ctx.activeTenant.id),
@@ -32,13 +40,24 @@ export default async function NewSalesInvoicePage() {
       getChartOfAccountsData(ctx.activeTenant.id),
       getCostCenters(ctx.activeTenant.id),
       getTaxRates(ctx.activeTenant.id),
+      getAccountingOverview(ctx.activeTenant.id),
+      supabase
+        .from("inventory_balances")
+        .select("warehouse_id, item_id, qty_on_hand, avg_unit_cost")
+        .eq("tenant_id", ctx.activeTenant.id),
     ]);
 
   const postableAccounts = coa.accounts.filter((a) => a.is_active && a.is_postable);
+  const stockBalances = (balRes.data ?? []).map((b) => ({
+    warehouse_id: String(b.warehouse_id),
+    item_id: String(b.item_id),
+    qty_on_hand: Number(b.qty_on_hand ?? 0),
+    avg_unit_cost: Number(b.avg_unit_cost ?? 0),
+  }));
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             إنشاء فاتورة مبيعات جديدة
@@ -66,6 +85,8 @@ export default async function NewSalesInvoicePage() {
         postableAccounts={postableAccounts}
         costCenters={costCenters}
         taxRates={taxRates}
+        openPeriods={overview.openPeriods}
+        stockBalances={stockBalances}
         defaultBranchId={
           ctx.activeBranchId !== "all" ? ctx.activeBranchId : null
         }

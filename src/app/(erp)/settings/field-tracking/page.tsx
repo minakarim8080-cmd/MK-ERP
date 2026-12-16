@@ -13,7 +13,7 @@ import {
 import { getFieldOpsWorkbenchData } from "@/lib/wave9/queries";
 
 export const metadata: Metadata = {
-  title: "إعدادات تتبع المناديب والنطاق الجغرافي | MK ERP",
+  title: "إعدادات تتبع المناديب والنطاق الجغرافي",
 };
 
 export default async function FieldTrackingSettingsPage() {

@@ -13,7 +13,7 @@ import {
 import { getMarketingWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "التسويق وأتمتة الحملات | MK ERP",
+  title: "التسويق وأتمتة الحملات",
 };
 
 export default async function MarketingPage({

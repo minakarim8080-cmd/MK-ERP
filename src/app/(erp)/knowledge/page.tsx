@@ -13,7 +13,7 @@ import {
 import { getKnowledgeWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "قاعدة المعرفة والأدلة | MK ERP",
+  title: "قاعدة المعرفة والأدلة",
 };
 
 export default async function KnowledgePage() {

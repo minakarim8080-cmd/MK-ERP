@@ -146,6 +146,13 @@ export function PosWorkbench({
   const [cardPaid, setCardPaid] = useState("");
   const [customerId, setCustomerId] = useState("");
   const [lastReceiptOrder, setLastReceiptOrder] = useState<string | null>(null);
+  const [lastShiftReport, setLastShiftReport] = useState<{
+    expectedCash: number;
+    countedCash: number;
+    cashVariance: number;
+    notes: string;
+    closedAt: string;
+  } | null>(null);
 
   useEffect(() => {
     if (termState.status !== "idle" && termState.message) {
@@ -246,7 +253,10 @@ export function PosWorkbench({
         Number(countedCash) || 0,
         closingNotes
       );
-      if (res.status === "success") setShowCloseShift(false);
+      if (res.status === "success") {
+        setShowCloseShift(false);
+        if (res.shiftReport) setLastShiftReport(res.shiftReport);
+      }
       pushToast({
         title: res.status === "success" ? "تم إقفال الوردية" : "تعذّر الإقفال",
         description: res.message ?? undefined,
@@ -368,6 +378,11 @@ export function PosWorkbench({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={activeShift ? "emerald" : "amber"}>
+              {activeShift
+                ? `وردية مفتوحة: ${activeShift.shift_number}`
+                : "لا توجد وردية مفتوحة"}
+            </Badge>
             <Badge variant="emerald">
               <span className="inline-flex items-center gap-1">
                 <Wifi className="h-3 w-3" />
@@ -585,6 +600,40 @@ export function PosWorkbench({
           </form>
         ) : null}
       </Card>
+
+      {!activeShift ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/35 dark:text-amber-100">
+          <div className="space-y-0.5">
+            <p className="font-bold">لا توجد وردية كاشير مفتوحة حاليًا</p>
+            <p className="text-[11px] text-amber-800 dark:text-amber-300">
+              {selectedTerminalId
+                ? "افتح وردية جديدة مباشرة لتفعيل إضافة الأصناف وإتمام البيع."
+                : "اختر نقطة بيع أولاً أو عرّف نقطة بيع جديدة ثم افتح وردية للبدء."}
+            </p>
+          </div>
+          {selectedTerminalId && canManageShifts ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={openingCash}
+                onChange={(e) => setOpeningCash(e.target.value)}
+                placeholder="عهدة البداية"
+                className="h-9 w-32 rounded-lg border border-amber-300 bg-white px-2.5 font-mono text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-slate-100"
+              />
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleOpenShift}
+                className="inline-flex h-9 items-center rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+              >
+                فتح وردية الآن
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Main Split Cashier Grid */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
@@ -888,6 +937,81 @@ export function PosWorkbench({
           </Card>
         </div>
       </div>
+
+      {lastShiftReport ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                تقرير إغلاق الوردية (Z-Report)
+              </h3>
+              <Badge
+                variant={
+                  lastShiftReport.cashVariance === 0
+                    ? "emerald"
+                    : lastShiftReport.cashVariance < 0
+                      ? "rose"
+                      : "amber"
+                }
+              >
+                {lastShiftReport.cashVariance === 0 ? "متطابق" : "يوجد فرق"}
+              </Badge>
+            </div>
+            <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+              <div className="flex justify-between">
+                <span className="text-slate-500">النقدية المتوقعة:</span>
+                <span className="font-mono font-bold">
+                  {formatMoney(lastShiftReport.expectedCash, currencyCode)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">النقدية المعدودة فعليًا:</span>
+                <span className="font-mono font-bold">
+                  {formatMoney(lastShiftReport.countedCash, currencyCode)}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-slate-200 pt-2 dark:border-slate-700">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  فرق النقدية (Variance):
+                </span>
+                <span
+                  className={`font-mono font-bold ${
+                    lastShiftReport.cashVariance < 0
+                      ? "text-rose-600"
+                      : lastShiftReport.cashVariance > 0
+                        ? "text-amber-600"
+                        : "text-emerald-600"
+                  }`}
+                >
+                  {formatMoney(lastShiftReport.cashVariance, currencyCode)}
+                </span>
+              </div>
+              {lastShiftReport.notes ? (
+                <p className="pt-1 text-[11px] text-slate-500">
+                  ملاحظات: {lastShiftReport.notes}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>طباعة</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLastShiftReport(null)}
+                className="rounded-lg bg-brand-700 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-800"
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {refundOrderTarget ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">

@@ -24,6 +24,23 @@ interface InvoiceEtaPanelProps {
   canSubmitEta: boolean;
 }
 
+const E_INVOICE_STATUS_LABELS: Record<string, string> = {
+  not_configured: "غير مفعّل",
+  not_submitted: "لم يُرسل",
+  draft: "مسودة",
+  pending: "قيد الانتظار",
+  ready: "جاهز للإرسال",
+  submitted: "تم الإرسال",
+  accepted: "مقبول",
+  rejected: "مرفوض",
+  retry_pending: "بانتظار إعادة الإرسال",
+  cancelled: "ملغي",
+};
+
+function getEtaStatusLabel(status: string): string {
+  return E_INVOICE_STATUS_LABELS[status] ?? status;
+}
+
 export function InvoiceEtaPanel({
   invoiceId,
   invoiceStatus,
@@ -75,7 +92,7 @@ export function InvoiceEtaPanel({
                     : "slate"
             }
           >
-            {eInvoiceStatus}
+            {getEtaStatusLabel(eInvoiceStatus)}
           </Badge>
           {eInvoiceUuid ? (
             <span className="font-mono text-[11px] text-slate-500">
@@ -147,7 +164,7 @@ export function InvoiceEtaPanel({
                 {s.environment} • {s.idempotency_key}
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant="slate">{s.status}</Badge>
+                <Badge variant="slate">{getEtaStatusLabel(s.status)}</Badge>
                 {s.rejection_reason ? (
                   <span className="text-rose-700">{s.rejection_reason}</span>
                 ) : null}

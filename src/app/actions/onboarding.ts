@@ -96,6 +96,11 @@ export async function onboardNewTenantAction(
     : undefined;
 
   if (row?.tenant_id) {
+    try {
+      await supabase.rpc("provision_tenant", { p_tenant_id: row.tenant_id });
+    } catch {
+      // Non-blocking fallback: Dashboard checklist can trigger provisioning if migration 072 is pending
+    }
     const cookieStore = await cookies();
     const opts = getContextCookieOptions();
     cookieStore.set(ACTIVE_TENANT_COOKIE, row.tenant_id, opts);

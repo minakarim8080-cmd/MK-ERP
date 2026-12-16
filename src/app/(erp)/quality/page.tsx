@@ -13,7 +13,7 @@ import {
 import { getQualityWorkbenchData } from "@/lib/wave7/queries";
 
 export const metadata: Metadata = {
-  title: "إدارة الجودة والفحص | MK ERP",
+  title: "إدارة الجودة والفحص",
 };
 
 export default async function QualityPage() {

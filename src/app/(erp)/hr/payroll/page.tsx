@@ -10,7 +10,7 @@ import {
 import { getPayrollWorkbenchData } from "@/lib/hr/payroll-queries";
 
 export const metadata: Metadata = {
-  title: "مسيرات الرواتب والأجور | MK ERP",
+  title: "مسيرات الرواتب والأجور",
 };
 
 export default async function HrPayrollPage() {

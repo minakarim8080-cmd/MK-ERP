@@ -12,7 +12,7 @@ import {
 import { getProjectsWorkbenchData } from "@/lib/wave5/queries";
 
 export const metadata: Metadata = {
-  title: "إدارة المشاريع وساعات العمل | MK ERP",
+  title: "إدارة المشاريع وساعات العمل",
 };
 
 export default async function ProjectsPage() {

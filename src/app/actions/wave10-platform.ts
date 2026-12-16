@@ -162,6 +162,14 @@ export async function provisionCompleteTenantAction(
     admin_bound: boolean;
   };
 
+  if (res?.tenant_id) {
+    try {
+      await supabase.rpc("provision_tenant", { p_tenant_id: res.tenant_id });
+    } catch {
+      // Non-blocking if migration 072 has not been applied yet
+    }
+  }
+
   revalidatePath("/platform");
   revalidatePath("/platform/tenants");
   revalidatePath("/platform/contracts");

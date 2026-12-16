@@ -10,7 +10,7 @@ import {
 } from "@/lib/auth/session-context";
 
 export const metadata: Metadata = {
-  title: "الموازنات التقديرية والانحرافات | MK ERP",
+  title: "الموازنات التقديرية والانحرافات",
 };
 
 export default async function BudgetsPage({

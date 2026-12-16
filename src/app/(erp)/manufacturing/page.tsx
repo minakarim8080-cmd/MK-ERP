@@ -9,7 +9,7 @@ import {
 import { getManufacturingWorkbenchData } from "@/lib/manufacturing/queries";
 
 export const metadata: Metadata = {
-  title: "التصنيع وقوائم المواد (MRP) | MK ERP",
+  title: "التصنيع وقوائم المواد (MRP)",
 };
 
 export default async function ManufacturingPage() {

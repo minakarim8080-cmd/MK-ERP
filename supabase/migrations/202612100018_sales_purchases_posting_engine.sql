@@ -677,4 +677,4 @@ revoke all on function public.reverse_purchase_invoice(uuid, date, text) from pu
 grant execute on function public.post_purchase_invoice(uuid) to authenticated;
 grant execute on function public.post_sales_invoice(uuid) to authenticated;
 grant execute on function public.reverse_sales_invoice(uuid, date, text) to authenticated;
-grant execute on function public.reverse_purchase_invoice(uuid) to authenticated;
+grant execute on function public.reverse_purchase_invoice(uuid, date, text) to authenticated;

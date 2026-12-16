@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, Boxes, Layers, Warehouse } from "lucide-react";
 import { InventorySubNav } from "@/components/inventory/InventorySubNav";
@@ -7,6 +8,10 @@ import { Card } from "@/components/ui/Card";
 import { formatAmountOnly, formatMoney } from "@/lib/accounting/format";
 import { getSessionContext } from "@/lib/auth/session-context";
 import { getInventoryDashboardData } from "@/lib/inventory/queries";
+
+export const metadata: Metadata = {
+  title: "المخزون والمستودعات",
+};
 
 export default async function InventoryPage() {
   const ctx = await getSessionContext();
